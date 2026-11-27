@@ -1,20 +1,20 @@
 # W07 Kết quả kiểm thử tích hợp (bản nháp chạy thử)
 
 **Người phụ trách:** Hoài Thương · [Issue #60](https://github.com/csc10014-team01/adaptive-learning/issues/60)
-**Ngày chạy:** 20/11/2026
-**Trạng thái:** Bản nháp. Đã chạy phần sinh và duyệt đề ở chế độ giả lập, qua API và qua giao diện (Hoài Thương chạy tay). Phần chấm AI chưa chạy được vì chưa có API.
+**Ngày chạy:** 20/11/2026 và 21/11/2026
+**Trạng thái:** Bản nháp. Đã chạy phần sinh và duyệt đề ở chế độ giả lập, qua API và qua giao diện (Hoài Thương chạy tay). Từ 21/11, `main` `10476c2` đã có trang và API chấm bài (PR #72); đã chạy thử trang `/grading` với Qwen3 4B thật (mục 2f).
 
 ## 1. Cấu hình chạy
 
 | Mục | Giá trị |
 |---|---|
-| Bản tích hợp | `main`, commit `bb8bf08` (sau PR #66, 20/11 10:30) |
+| Bản tích hợp | Giao diện và API giả lập chạy trên `main` `bb8bf08` (sau PR #66, 20/11 10:30). `pytest` và phần chấm lõi chạy trên `main` `e6da02b` (sau PR #70, 20/11 20:12, đã gộp vào nhánh `docs/w07-qa-evaluation`). Model mặc định của `main` mới là `qwen3:4b-q4_K_M` (trước là `qwen3:1.7b`) |
 | Chế độ sinh đề | **Giả lập** (`backend="fake"`, `profile_source="m3"`), không gọi Qwen |
 | Cách chạy | Gọi API qua `TestClient` trong tiến trình, cùng `create_app` mà `python -m src.ui --fake` dùng. Giao diện trình duyệt do Hoài Thương chạy tay, xem mục 2b. |
 | Indirect | `KORO_EXPERIMENTAL_INDIRECT=1` (mặc định của launcher) |
-| Chế độ chấm bài | Chưa có. `main` không có endpoint nộp bài hay chấm bài |
+| Chế độ chấm bài | `main` `10476c2` (sau PR #72, 21/11 07:46): trang `/grading`, endpoint `POST /api/v1/grading/jobs`, `GET .../jobs/{id}`, `GET .../jobs/{id}/result`. Chạy bằng `python -m src.ui --grading`, `GRADING_MODEL=qwen3:4b-q4_K_M` |
 | Môi trường | Python 3.13, FastAPI, môi trường sạch cài từ `requirements.txt` |
-| Test của repo | Máy Hoài Thương (Windows, `.venv`, 20/11): `589 passed, 1 skipped, 1 warning in 52.31s` (`pytest -q`). Cảnh báo là `StarletteDeprecationWarning` về `httpx` trong `fastapi.testclient`, không ảnh hưởng kết quả. Môi trường thử cũng chạy 590 test đạt. Commit trên máy Hoài Thương: `bb8bf08`, trùng bản tích hợp ở dòng trên |
+| Test của repo | Máy Hoài Thương (Windows, `.venv`, 20/11, `main` `e6da02b`): `603 passed, 1 skipped, 1 warning in 28.06s` (`pytest -q`). Trước đó trên `bb8bf08`: `589 passed, 1 skipped, 1 warning in 52.31s`. Sau khi gộp `main` `10476c2` (21/11): `1 failed, 859 passed, 2 skipped, 1 warning, 14 subtests passed in 110.21s`. Test lỗi: `tests/integration/test_teacher_ui.py::test_ui_config_requires_teacher_access_and_exposes_no_secrets` (`assert 11 == 8`, test đếm số đường dẫn API, chưa cập nhật sau khi thêm 3 endpoint chấm bài). Cảnh báo là `StarletteDeprecationWarning` về `httpx` trong `fastapi.testclient`, không ảnh hưởng kết quả |
 
 Đây là lần chạy trong môi trường thử, chỉ có giá trị tham khảo. Giao diện và pytest đã chạy lại trên máy Hoài Thương. Phần API giả lập qua TestClient vẫn do môi trường thử chạy.
 
@@ -79,18 +79,92 @@ Phát hiện thêm từ giao diện:
 - Hệ thống chỉ kiểm số liệu và cấu trúc, không kiểm tương đương ngữ nghĩa. Cảnh báo này nằm sẵn trong báo cáo ("semantic and cognitive equivalence are NOT verified"), nên một câu Indirect đổi nghĩa mà giữ số liệu vẫn có thể lọt qua. Ca EA0004 bị loại ở lần này là nhờ kiểm số liệu và kiểm sao chép.
 - Các mẫu khác bị loại nhiều hơn: EA0013 4/10, EA0012 3/15, EA0018 3/15, EA0017 2/20 (đều ở Indirect).
 
+## 2d. Phần chấm bài lõi (chưa qua API), `main` `e6da02b`
+
+`main` đã có `src/ai/answer_grading.py` (bộ ánh xạ sau khi AI tách bước), nhưng chưa có API nộp bài hoặc chấm bài. Hoài Thương chạy `scripts/grading/run_demo.py` (không gọi Qwen, dữ liệu giả lập, `allow_demo=True`):
+
+| Câu | Kết quả tổng thể | Khớp nhãn tham chiếu |
+|---|---|---|
+| QA0007 | CORRECT | Có |
+| QA0038 | CORRECT | Có |
+| QA0064 | INCORRECT | Có |
+| QA0102 | UNCERTAIN, `REFERENCE_UNVERIFIED` | Có |
+
+Tương ứng TC-W07-022, 023, 024, 026: **Một phần**, vì chỉ kiểm nhãn tổng thể, chưa kiểm các trường chi tiết (từng bước, nhận xét, mức, `requires_teacher`) và chưa qua API. Thời gian ánh xạ khoảng 0,0001 đến 0,0002 giây, không gồm thời gian Qwen tách bước. Tài liệu nhóm ghi QA0102 có đáp án DB 156 không khớp đề và lời giải (lỗi dữ liệu nguồn).
+
+## 2e. Chạy Qwen thật trên máy Hoài Thương (Qwen3 4B)
+
+### Indirect bật (TC-W07-011, 012)
+
+Cấu hình: Ollama 0.40.16, `qwen3:4b-q4_K_M` (mặc định mới của `main` `e6da02b`), `python -m src.ui` không `--fake`, `KORO_EXPERIMENTAL_INDIRECT` mặc định (bật). Máy Windows chạy CPU.
+
+| Mục | Kết quả |
+|---|---|
+| Thời gian sinh đề adaptive 4 câu | Khoảng 40 giây (đề đầu, có thể gồm thời gian nạp model). Cần đo thêm các đề sau |
+| Câu EA0004 gặp | 3 lần (câu 2, sinh lại hai lần) |
+
+| Lần | Tham số | Cách trình bày | Đánh giá |
+|---|---|---|---|
+| 1 | n = 11 | Indirect | Mơ hồ: "cần chụp bao nhiêu bức ảnh khác nhau để đảm bảo…" có nguy cơ hiểu thành số lượng tối thiểu. Đáp án 110 đúng |
+| 2 | n = 5 | Direct | Đúng, giống câu gốc. Indirect không được dùng, hệ thống quay về Direct |
+| 3 | n = 8 | Indirect | **Đổi nghĩa.** Đề hỏi số lần đi chơi tối đa trước khi chọn lại cặp đã đi chơi, thay cho "chọn một người từ A và một người từ B không phải cặp đôi đã cho". Đáp án trong đề là 56 và lời giải nói "n cặp bị loại vì là các cặp đôi đã cho", không khớp với lời văn của đề |
+
+Bổ sung (Indirect vẫn bật): sinh lại thêm 3 lần ra n = 10, 7, 11 đều Direct và đúng nghĩa. Tổng 6 câu EA0004 với Indirect bật: 2 câu Indirect (1 mơ hồ, 1 đổi nghĩa), 4 câu Direct đúng.
+
+Kết luận cho TC-W07-012: **Không đạt** với Indirect bật. Lỗi "đổi nghĩa làm đáp án không còn khớp đề" từng ghi nhận vẫn xảy ra với Qwen3 4B. Hệ thống chỉ hiện cảnh báo chung "chưa kiểm chứng đầy đủ về ngữ nghĩa toán học" và không chặn câu. Mẫu nhỏ (3 câu), chưa đủ để nêu tỷ lệ lỗi. So sánh với Indirect tắt ở bên dưới (TC-W07-013).
+
+### Indirect tắt (TC-W07-013)
+
+Cấu hình: như trên, thêm `KORO_EXPERIMENTAL_INDIRECT=0` (khởi động lại server lúc 23:26). Học sinh ST010, đề adaptive 4 câu. **Sinh đề: 22 giây.**
+
+| Lần | Tham số | Cách trình bày | Đáp án | Đánh giá |
+|---|---|---|---|---|
+| 1 | n = 8 | Direct | 56 | Đúng, giống câu gốc |
+| 2 | n = 7 | Direct | 42 | Đúng |
+| 3 | n = 12 | Direct | 132 | Đúng |
+| 4 | n = 11 | Direct | 110 | Đúng |
+| 5 | n = 5 | Direct | 20 | Đúng |
+
+Cả 5 lần chỉ dùng câu Direct đã xác minh, không hiện cảnh báo Indirect. Lời giải khớp đề (N = n² − n).
+
+So sánh:
+
+| Cấu hình | Số câu EA0004 | Câu Indirect | Câu có vấn đề |
+|---|---|---|---|
+| Indirect bật | 6 | 2 | 2 (1 mơ hồ, 1 đổi nghĩa) |
+| Indirect tắt | 5 | 0 | 0 |
+
+Kết luận cho TC-W07-013: **Đạt**. Tắt Indirect tránh được lỗi đổi nghĩa ở mẫu này. Mẫu nhỏ, chưa đủ để nêu tỷ lệ. Đề nghị nhóm (Nghi, Trân) dùng `KORO_EXPERIMENTAL_INDIRECT=0` cho demo, hoặc bổ sung kiểm tra ngữ nghĩa trước khi cho Indirect hiện ra. Thời gian sinh đề: 22 giây (đề đầu sau khi khởi động lại, ST010) so với khoảng 40 giây ở lần đầu có thể gồm nạp model. Hai số đo khác điều kiện nên chưa so sánh trực tiếp.
+
+## 2f. Chấm bài thật trên trang `/grading` (21/11, `main` `10476c2`)
+
+Cấu hình: Qwen3 4B (`qwen3:4b-q4_K_M`) qua Ollama, máy Windows CPU, dữ liệu thử nghiệm tổng hợp (không phải đề đã duyệt). Câu `SYN_SUM` (2 bút đỏ + 3 bút xanh, đáp án 5) và `SYN_PRODUCT` (3 áo × 2 quần, đáp án 6).
+
+| Ca | Bài làm | Kết quả | Thời gian | Đánh giá |
+|---|---|---|---|---|
+| Mẫu tổng hợp (job `G_feab5ebf…`) | SYN_SUM 2 + 3 = 5; SYN_PRODUCT 3 × 2 = 7 | CORRECT; INCORRECT, lỗi A008 ("Sai phép tính: 3 * 2 = 7; giá trị đúng là 6") | 60,4 giây; 40,4 giây (lần đầu, gồm nạp model) | Đúng nhãn mong đợi cả hai |
+| TC-W07-030 bỏ trống (job `G_7f77b128…`) | SYN_SUM để trống | INCORRECT, "Bài làm tự luận chưa đầy đủ.", không kỹ năng lỗi | 0,0 giây | Đạt, không gọi model |
+| TC-W07-031 cách giải khác (job `G_9dee676f…`) | SYN_SUM "đếm từng bút: 1, 2, 3, 4, 5" | CORRECT | 31,4 giây | Đạt |
+| TC-W07-026 bài mơ hồ (job `G_842562573…`) | SYN_PRODUCT "nhiều cách ghép lắm thầy ơi" | INCORRECT, "chưa trình bày cách đếm cụ thể", tổng kết "0 câu cần xem lại" | 26,6 giây | Chưa tái hiện UNCERTAIN |
+| TC-W07-034 mở lại job | Mở `G_842562573…` sau khi tải lại trang | 2/2 câu, SYN_SUM CORRECT 32,5 giây, tổng 59,1 giây, giống lần chấm đầu | không đổi | Đạt |
+
+Nhận xét:
+- Sau khi model đã nạp, mỗi câu mất khoảng 26 đến 33 giây.
+- Bài mơ hồ được chấm INCORRECT và hệ thống không chuyển giáo viên. Cần nhóm xác nhận đây là chủ đích, vì README nói chỉ dừng ở lỗi đầu tiên mỗi câu và không có điểm số.
+- Mẫu rất nhỏ (5 câu chấm), chưa đủ để nêu độ chính xác.
+- Chưa tạo được ca UNCERTAIN (chuyển giáo viên). Chưa xác nhận việc đọc lại kết quả sau khi dừng và chạy lại server (TC-W07-033). Chưa thử gửi lại cùng `idempotency_key` (TC-W07-032) và các ca gọi API không có token.
+
 ## 3. Ca chưa chạy và lý do
 
 | Ca | Lý do |
 |---|---|
 | TC-W07-002 | Cần người đối chiếu đáp án và lời giải rồi chấm 0–4 theo rubric. Bộ sinh giả lập dùng câu có sẵn trong ngân hàng nên không thay cho kết quả Qwen thật |
 | TC-W07-008, 043 | Chưa có cách gây lỗi sinh đề hoặc đề lỗi ở chế độ giả lập. TC-W07-009 chỉ có bằng chứng gián tiếp từ log 14/11 (mục 2c) |
-| TC-W07-011 | Chặn: máy Hoài Thương chưa cài Ollama (tiêu chí 1 chỉ yêu cầu "nếu có Ollama"). Đã đối chiếu kết quả có sẵn 14/11 (mục 2c) |
-| TC-W07-012, 013 | Đối chiếu từ kết quả có sẵn 14/11 (mục 2c), chưa tự chạy Qwen |
+| TC-W07-011 | Đã chạy một phần với Qwen3 4B (mục 2e), chưa đối chiếu hết các câu còn lại |
 | TC-W07-014 | Chờ có kết quả Qwen thật để tách hai bảng |
 | TC-W07-046 | Báo cáo tự động chỉ ghi "cần giáo viên đánh giá" cho C3, chưa có cảnh báo trùng lặp để đối chiếu. Cần người đọc toàn đề |
 | TC-W07-047 | Cần mở giao diện trình duyệt để xem công thức |
-| TC-W07-015 đến 036 | Chưa có API nộp bài và chấm bài |
+| TC-W07-015 đến 021, 025, 027 đến 029, 032 | Chưa chạy. API chấm bài đã có từ `main` `10476c2`, cần chạy tay hoặc qua API. TC-W07-025 có thể không còn áp dụng vì kết quả mới không có `observed_level` |
 
 ## 4. Phát hiện cần báo nhóm
 
@@ -102,10 +176,10 @@ Phát hiện thêm từ giao diện:
 
 ## 5. Lỗi chặn demo
 
-- Không có API nộp bài và chấm bài trên `main` (chặn toàn bộ GRD-01 đến GRD-04 và demo bước 3, 4).
-- `answer_grading.py` chỉ nằm ở nhánh `w07_grading`, chưa merge.
-- Chưa có contract API, kết quả kiểm tra Indirect và tài liệu giao diện W07.
-- Giao diện mới của Chi Mai ở nhánh `try-mapping-ui`, chưa merge, nên chưa kiểm tra giao diện.
+- Một test trên `main` đang đỏ: `test_teacher_ui.py` kiểm tra API công khai có đúng 8 đường dẫn, nay là 11 sau khi thêm chấm bài. Cần nhóm W08 cập nhật test.
+- Trang chấm bài nhận ngữ cảnh câu hỏi và bài làm gửi trực tiếp, không đọc đề đã duyệt trong DB. Chưa kiểm tra liên kết giữa đề đã duyệt ở trang sinh đề và bài nộp ở trang chấm bài.
+- Chưa tái hiện ca UNCERTAIN (chuyển giáo viên), nên chưa kiểm được luồng chấm tay.
+- Chưa có kiểm tra ngữ nghĩa cho Indirect (mục 2e). Đề xuất tắt Indirect khi demo.
 
 ## 6. Việc chuyển W08
 
