@@ -69,6 +69,20 @@ class ProvenanceChecks(unittest.TestCase):
         }
         self.verify(formatted)
 
+    def test_counting_setup_guidance_text_is_pinned(self):
+        self.rejected(
+            self.changed(ENGINE, "COUNTING_SETUP_GUIDANCE",
+                         lambda n: setattr(n.value, "value", n.value.value + " Changed.")),
+            "mismatching definition COUNTING_SETUP_GUIDANCE",
+        )
+
+    def test_counting_setup_extension_cannot_change_skill_routing(self):
+        def mutate(definition):
+            definition.body[0].value.right.test.ops[0] = ast.Lt()
+
+        self.rejected(self.changed(ENGINE, "skill_guidance", mutate),
+                      "mismatching definition skill_guidance")
+
     def test_prompt_text_change_fails_with_string_excerpt(self):
         changed = self.changed(
             ENGINE,
