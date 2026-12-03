@@ -105,7 +105,9 @@ def core_data(data: StaticDataAdapter) -> CoreData:
 
 
 def core_request(request):
-    return core.GenerateExamRequest.model_validate(request.model_dump())
+    return core.GenerateExamRequest.model_validate(
+        request.model_dump(exclude={"previous_exam_id", "previous_exam_revision"})
+    )
 
 
 class AdaptiveExamGenerator:
@@ -125,9 +127,10 @@ class AdaptiveExamGenerator:
     def plan(self, request, profile):
         return self.planner.plan(core_request(request), core_profile(profile))
 
-    def generate(self, request, profile):
+    def generate(self, request, profile, *, previous_sources=()):
+        preferences = {"previous_sources": previous_sources} if previous_sources else {}
         return public_exam(
-            self.service.generate(core_request(request), core_profile(profile)),
+            self.service.generate(core_request(request), core_profile(profile), **preferences),
             profile,
         )
 

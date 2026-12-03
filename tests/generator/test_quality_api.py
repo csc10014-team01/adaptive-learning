@@ -132,8 +132,17 @@ def test_regeneration_rechecks_whole_exam_resets_human_scores_and_preserves_inpu
         assert stale.status_code == 422 and client.get(base).json() == changed
         model.mode = "invalid_all"
         target = changed["questions"][target["order_index"] - 1]
-        failed = client.post(base + f"/questions/{target['question_id']}/regenerate", json={"expected_revision": 3})
-        assert failed.status_code == 502 and client.get(base).json() == changed
+        fallback = client.post(base + f"/questions/{target['question_id']}/regenerate", json={"expected_revision": 3})
+        assert fallback.status_code == 200, fallback.text
+        final = fallback.json()
+        replacement = final["questions"][target["order_index"] - 1]
+        assert replacement["source_ref"]["kind"] == "question"
+        assert replacement["source_ref"]["id"] != target["source_ref"]["id"]
+        assert final["quality_report"]["revision"] == 4
+        assert final["quality_report"]["human_review"] is None
+        assert final["quality_report"]["profile_snapshot"] == report["profile_snapshot"]
+        assert final["quality_report"]["request_snapshot"] == report["request_snapshot"]
+        assert client.app.state.exams.get_revision(exam["exam_id"], 3).model_dump(mode="json") == changed
 
 
 def test_strict_configuration_requires_scores_and_old_drafts_are_evaluated_on_approval(tmp_path):

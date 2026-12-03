@@ -55,127 +55,9 @@ class ExamAssembler:
             ),
             1,
         ):
-            if (
-                candidate.expression.source_id != item.source_key
-                or candidate.validation.status == "fail"
-                or candidate.validation.question != candidate.content
-            ):
-                raise ApiFailure(
-                    500,
-                    "EXAM_INTEGRITY_FAILED",
-                    "Candidate does not match an accepted source slot",
-                )
-            source = sources[item.source_key]
-            if item.source_kind == "question":
-                if (
-                    not isinstance(source, FixtureQuestion)
-                    or candidate.content != source.content
-                    or candidate.expression.source_text != source.content
-                ):
-                    raise ApiFailure(
-                        500,
-                        "EXAM_INTEGRITY_FAILED",
-                        "Question Bank content is immutable",
-                    )
-                skill_ids, level, topic = (
-                    source.skill_ids,
-                    source.cognitive_level,
-                    source.topic_id,
-                )
-                answer, steps, criteria = (
-                    source.answer,
-                    source.solution_steps,
-                    source.rubric_criteria,
-                )
-                digest, instance = source_digest(source), None
-            else:
-                if (
-                    not isinstance(source, InstantiatedTemplate)
-                    or candidate.expression.template_context is None
-                ):
-                    raise ApiFailure(
-                        500,
-                        "EXAM_INTEGRITY_FAILED",
-                        "Template instance proof is missing",
-                    )
-                if candidate.expression.template_context.instance != source.record:
-                    raise ApiFailure(
-                        500,
-                        "EXAM_INTEGRITY_FAILED",
-                        "Template instance does not match candidate",
-                    )
-                skill_ids, level, topic = (
-                    source.template.skill_ids,
-                    source.template.cognitive_level,
-                    source.template.topic_id,
-                )
-                answer, steps = source.answer, source.solution_steps
-                criteria = [
-                    "Áp dụng đúng quy tắc và tham số; giải thích và kết luận đúng."
-                ]
-                digest, instance = template_digest(source.template), source.record
-            duplicate_notes = [
-                f"Wording resembles question {q.order_index}; teacher must check for duplicate problems."
-                for q in questions
-                if near_duplicate(q.content_latex, candidate.content)
-            ]
-            if backend == "fake" and max(len(steps), len(criteria)) > units:
-                raise ApiFailure(
-                    409,
-                    "INSUFFICIENT_QUESTION_BANK",
-                    "Scoring fixture cannot fit the requested quarter-point budget",
-                )
-            step_units = allocate_units(units, len(steps))
-            questions.append(
-                ExamQuestion(
-                    question_id=("FQ_" if backend == "fake" else "QW_") + uuid4().hex,
-                    order_index=index,
-                    topic_tag=topic,
-                    skill_ids=skill_ids,
-                    cognitive_level=level,
-                    target_skill_id=item.target_skill_id,
-                    generate_type=candidate.expression.generate_type,
-                    expression_context_id=candidate.expression.context_id,
-                    content_latex=candidate.content,
-                    max_score=units / 4,
-                    source_ref={"kind": item.source_kind, "id": item.source_id},
-                    answer=answer,
-                    source_digest=digest,
-                    template_instance=instance,
-                    template_presentation=(
-                        candidate.expression.template_context.presentation
-                        if candidate.expression.template_context
-                        else None
-                    ),
-                    step_solutions=[
-                        {"step_number": i, "explanation": text, "score": score / 4}
-                        for i, (text, score) in enumerate(zip(steps, step_units), 1)
-                    ],
-                    rubric=[
-                        {"criteria": text, "sub_score": score / 4}
-                        for text, score in zip(
-                            criteria, allocate_units(units, len(criteria))
-                        )
-                    ],
-                    validation={
-                        "auto_status": "not_evaluated"
-                        if backend == "fake"
-                        else "needs_review",
-                        "teacher_approved": False,
-                        "review_notes": [
-                            "Source answers and cognitive labels require teacher review.",
-                            "Generic scoring rubric requires teacher review.",
-                            *candidate.validation.reasons,
-                            *duplicate_notes,
-                            (
-                                f"Planner {plan.policy_version}; personalized={plan.personalized}; "
-                                f"priority_count={plan.achieved_target_count}/{plan.target_count}."
-                            ),
-                            *item.reasons,
-                            *plan.warnings,
-                        ],
-                    },
-                )
+            self.append_question(
+                questions, item, candidate, sources[item.source_key], units,
+                index=index, backend=backend, plan=plan,
             )
         return ExamResponse(
             exam_id=("FE_" if backend == "fake" else "EX_") + uuid4().hex,
@@ -200,6 +82,131 @@ class ExamAssembler:
             planner_summary=PlannerSummary.model_validate(
                 {field: getattr(plan, field) for field in PlannerSummary.model_fields}
             ),
+        )
+
+    def append_question(self, questions, item, candidate, source, units, *, index, backend, plan=None):
+        """Shared source/proof/scoring assembly for creation and replacement."""
+        if (
+            candidate.expression.source_id != item.source_key
+            or candidate.validation.status == "fail"
+            or candidate.validation.question != candidate.content
+        ):
+            raise ApiFailure(
+                500,
+                "EXAM_INTEGRITY_FAILED",
+                "Candidate does not match an accepted source slot",
+            )
+        if item.source_kind == "question":
+            if (
+                not isinstance(source, FixtureQuestion)
+                or candidate.content != source.content
+                or candidate.expression.source_text != source.content
+            ):
+                raise ApiFailure(
+                    500,
+                    "EXAM_INTEGRITY_FAILED",
+                    "Question Bank content is immutable",
+                )
+            skill_ids, level, topic = (
+                source.skill_ids,
+                source.cognitive_level,
+                source.topic_id,
+            )
+            answer, steps, criteria = (
+                source.answer,
+                source.solution_steps,
+                source.rubric_criteria,
+            )
+            digest, instance = source_digest(source), None
+        else:
+            if (
+                not isinstance(source, InstantiatedTemplate)
+                or candidate.expression.template_context is None
+            ):
+                raise ApiFailure(
+                    500,
+                    "EXAM_INTEGRITY_FAILED",
+                    "Template instance proof is missing",
+                )
+            if candidate.expression.template_context.instance != source.record:
+                raise ApiFailure(
+                    500,
+                    "EXAM_INTEGRITY_FAILED",
+                    "Template instance does not match candidate",
+                )
+            skill_ids, level, topic = (
+                source.template.skill_ids,
+                source.template.cognitive_level,
+                source.template.topic_id,
+            )
+            answer, steps = source.answer, source.solution_steps
+            criteria = [
+                "Áp dụng đúng quy tắc và tham số; giải thích và kết luận đúng."
+            ]
+            digest, instance = template_digest(source.template), source.record
+        duplicate_notes = [
+            f"Wording resembles question {q.order_index}; teacher must check for duplicate problems."
+            for q in questions
+            if near_duplicate(q.content_latex, candidate.content)
+        ]
+        if backend == "fake" and max(len(steps), len(criteria)) > units:
+            raise ApiFailure(
+                409,
+                "INSUFFICIENT_QUESTION_BANK",
+                "Scoring fixture cannot fit the requested quarter-point budget",
+            )
+        step_units = allocate_units(units, len(steps))
+        questions.append(
+            ExamQuestion(
+                question_id=("FQ_" if backend == "fake" else "QW_") + uuid4().hex,
+                order_index=index,
+                topic_tag=topic,
+                skill_ids=skill_ids,
+                cognitive_level=level,
+                target_skill_id=item.target_skill_id,
+                generate_type=candidate.expression.generate_type,
+                expression_context_id=candidate.expression.context_id,
+                content_latex=candidate.content,
+                max_score=units / 4,
+                source_ref={"kind": item.source_kind, "id": item.source_id},
+                answer=answer,
+                source_digest=digest,
+                template_instance=instance,
+                template_presentation=(
+                    candidate.expression.template_context.presentation
+                    if candidate.expression.template_context
+                    else None
+                ),
+                step_solutions=[
+                    {"step_number": i, "explanation": text, "score": score / 4}
+                    for i, (text, score) in enumerate(zip(steps, step_units), 1)
+                ],
+                rubric=[
+                    {"criteria": text, "sub_score": score / 4}
+                    for text, score in zip(
+                        criteria, allocate_units(units, len(criteria))
+                    )
+                ],
+                validation={
+                    "auto_status": "not_evaluated"
+                    if backend == "fake"
+                    else "needs_review",
+                    "teacher_approved": False,
+                    "review_notes": [
+                        "Source answers and cognitive labels require teacher review.",
+                        "Generic scoring rubric requires teacher review.",
+                        *candidate.validation.reasons,
+                        *duplicate_notes,
+                        (
+                            f"Planner {plan.policy_version}; personalized={plan.personalized}; "
+                            f"priority_count={plan.achieved_target_count}/{plan.target_count}."
+                            if plan is not None else "Replacement preserves the selected skill and difficulty."
+                        ),
+                        *item.reasons,
+                        *(plan.warnings if plan is not None else []),
+                    ],
+                },
+            )
         )
 
     @staticmethod

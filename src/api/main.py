@@ -64,7 +64,7 @@ from src.exam_generator.api.schemas import (
 from src.exam_generator.orchestration.review_service import (
     approve_exam,
     check_revision,
-    require_template_regeneration,
+    require_question_regeneration,
     validate_regeneration,
 )
 from src.exam_generator.validation.exam_quality import ExamQualityEvaluator, QualityPolicy
@@ -326,6 +326,26 @@ def create_app(
         student = data.get_profile(payload.student_id)
         if student.grade_level != data.topic.grade_level:
             raise ApiFailure(409, "INSUFFICIENT_QUESTION_BANK", "Kh?ng c? c?u h?i cho kh?i l?p n?y.")
+        preferences = {}
+        if payload.previous_exam_id is not None:
+            previous = request.app.state.exams.get(payload.previous_exam_id)
+            if payload.previous_exam_revision is not None:
+                check_revision(previous, payload.previous_exam_revision)
+            if (
+                previous.student_id != payload.student_id
+                or previous.grade_level != student.grade_level
+                or previous.generation_mode != "adaptive"
+                or previous.topic_id not in payload.selected_topic_ids
+                or previous.total_questions != payload.total_questions
+                or previous.duration_minutes != payload.duration_minutes
+            ):
+                raise ApiFailure(
+                    409, "REGENERATION_REFERENCE_MISMATCH",
+                    "Đề tham chiếu phải thuộc cùng học sinh và cấu hình adaptive đang hiển thị.",
+                )
+            preferences["previous_sources"] = frozenset(
+                (q.source_ref.kind, q.source_ref.id) for q in previous.questions
+            )
         # Adaptive eligibility is decided per skill by the finalized Planner.
         if request.app.state.generator is None:
             state = request.app.state
@@ -347,6 +367,7 @@ def create_app(
                 service.generate(
                     payload.model_copy(deep=True),
                     student.model_copy(deep=True),
+                    **preferences,
                 )
             )
             expected = (
@@ -477,11 +498,12 @@ def create_app(
         store = request.app.state.exams
         current = store.get(exam_id)
         check_revision(current, payload.expected_revision)
-        require_template_regeneration(current, question_id)
+        require_question_regeneration(current, question_id)
         if request.app.state.generator is None:
             state = request.app.state
             service = AdaptiveExamGenerator(
-                data, state.qwen_client, fake=state.backend == "fake"
+                data, state.qwen_client, fake=state.backend == "fake",
+                relationships=state.relationships, instance_seed=state.instance_seed,
             )
         if not hasattr(service, "regenerate_question"):
             raise ApiFailure(

@@ -53,8 +53,11 @@ class SourceSelector:
         *,
         seed=0,
         excluded_templates=(),
+        previous_sources=(),
+        excluded_instances=(),
         audit=None,
     ):
+        previous_sources = frozenset(previous_sources)
         group_for = {s: g for g, members in allocation.groups.items() for s in members}
         n = sum(allocation.levels.values())
         units = []
@@ -67,7 +70,7 @@ class SourceSelector:
             if not any(allocation.skill_counts.get(s, 0) for s in template.skill_ids):
                 continue
             try:
-                instances = self.engine.instances(template, n, seed=seed)
+                instances = self.engine.instances(template, n, seed=seed, excluded=excluded_instances)
                 if not instances:
                     raise ValueError(
                         "no valid parameter instances in the bounded search"
@@ -89,7 +92,8 @@ class SourceSelector:
                 )
         if not units or not allocation.skill_levels:
             selected, group_for = QuestionSelector().select(
-                bank, allocation, locked, seen, warnings, audit=audit
+                bank, allocation, locked, seen, warnings, audit=audit,
+                previous_question_ids={sid for kind, sid in previous_sources if kind == "question"},
             )
             if templates:
                 warnings.append(
@@ -148,6 +152,12 @@ class SourceSelector:
                     int(actual != skill),
                     int(delta > 0),
                     int(group_for[actual] != group_for[skill]),
+                )
+                if previous_sources:
+                    # A new source ID wins only after skill/difficulty/group
+                    # constraints. Parameters do not make an old Template new.
+                    digits += (int((unit.kind, unit.identifier) in previous_sources),)
+                digits += (
                     int(unit.kind == "question" and level in LEVELS[:2]),
                     unit.ordinal,
                     int(unit.kind == "question" and unit.identifier in seen),

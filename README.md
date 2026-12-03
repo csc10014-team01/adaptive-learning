@@ -287,6 +287,12 @@ non-adaptive requests retain their manual distribution. New endpoints are
 existing teacher bearer authentication. Approval and regeneration require
 `expected_revision`. Whole-exam approval does not require individual checkboxes.
 
+Adaptive full-exam regeneration uses `POST /api/v1/exams/generate` with optional
+`previous_exam_id` and `previous_exam_revision`. The browser sends the displayed
+exam's ID/revision; the server loads its sources and prefers different source IDs
+within the same skill/difficulty constraints. Reuse remains allowed when capacity
+is limited or alternatives fail generation. The previous exam is preserved.
+
 Qwen uses local Ollama (`qwen3:4b-q4_K_M` by default). The launcher enables experimental
 Indirect wording; set `KORO_EXPERIMENTAL_INDIRECT=0` for verified-only behavior.
 Experimental semantic equivalence remains unproven and visible to the teacher.
