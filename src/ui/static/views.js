@@ -489,7 +489,7 @@ function questionCard(q, topics) {
   replace.append(svgIcon("i-refresh"), el("span", "Thay câu"));
   const actions = el("div", null, "fg-q-actions");
   actions.append(toggle);
-  if (q.source_ref.kind === "template") actions.append(replace);
+  if (dr.exam.generation_mode === "adaptive" || q.source_ref.kind === "template") actions.append(replace);
 
   card.append(head, el("p", q.content_latex, "fg-q-body"), actions, answer);
   card.append(gradingReviewEditor(q));
@@ -593,10 +593,13 @@ async function drReplace(questionId) {
 async function drRegenerateAll() {
   if (dr.busy) return;
   const exam = dr.exam;
-  const body = draftCtx.examId === exam.exam_id
+  const configuration = draftCtx.examId === exam.exam_id
     ? draftCtx.request
     : {...planBody(exam.student_id, exam.total_questions, exam.duration_minutes), generation_mode: exam.generation_mode, selected_topic_ids: [exam.topic_id],
       difficulty_distribution: exam.quality_report?.request_snapshot?.difficulty_distribution ?? null};
+  const body = exam.generation_mode === "adaptive"
+    ? {...configuration, previous_exam_id: exam.exam_id, previous_exam_revision: exam.revision}
+    : configuration;
   drBusy(true, "Đang tạo lại toàn bộ đề… Qwen có thể cần vài phút.");
   try {
     const fresh = await api("/api/v1/exams/generate", {method: "POST", body, timeout: genTimeout()});

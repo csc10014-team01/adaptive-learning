@@ -13,7 +13,8 @@
         {"id": "R1", "description": "Nhận diện hai nhóm lựa chọn loại trừ nhau và dùng quy tắc cộng.", "skill_ids": ["A001"]},
         {"id": "R2", "description": "Tính tổng và kết luận có 5 cách chọn.", "skill_ids": ["A001", "A008"]}
       ],
-      "skill_ids": ["A001", "A008"]
+      "skill_ids": ["A001", "A008"],
+      "target_skill_id": "A001"
     },
     {
       "question_id": "SYN_PRODUCT",
@@ -24,7 +25,8 @@
         {"id": "R1", "description": "Kết hợp một lựa chọn áo với một lựa chọn quần bằng quy tắc nhân.", "skill_ids": ["A002"]},
         {"id": "R2", "description": "Tính tích và kết luận có 6 bộ.", "skill_ids": ["A002", "A008"]}
       ],
-      "skill_ids": ["A002", "A008"]
+      "skill_ids": ["A002", "A008"],
+      "target_skill_id": "A002"
     }
   ],
   "answers": [

@@ -29,4 +29,4 @@ def test_new_teacher_views_review_and_grading_handoff():
     script = Path(__file__).resolve().parents[1] / "ui/teacher_workflow.test.cjs"
     result = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert json.loads(result.stdout)["passed"] == 4
+    assert json.loads(result.stdout)["passed"] == 8

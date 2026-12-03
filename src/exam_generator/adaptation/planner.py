@@ -325,6 +325,7 @@ class RuleBasedPlanner:
         *,
         seed=0,
         excluded_templates=(),
+        previous_sources=(),
     ) -> ExamPlan:
         """E. Integrate selection, achieved quotas, explanations, and warnings."""
         allocation = self.build_allocation_plan(request, profile)
@@ -363,6 +364,7 @@ class RuleBasedPlanner:
             warnings,
             seed=seed,
             excluded_templates=excluded_templates,
+            previous_sources=previous_sources,
             audit=audit,
         )
         questions = []

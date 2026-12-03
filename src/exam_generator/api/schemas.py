@@ -266,6 +266,11 @@ class ExamQuestion(StudentQuestion):
             self.grading_context.question_id != self.question_id
             or self.grading_context.question_text != self.content_latex
             or self.grading_context.skill_ids != self.skill_ids
+            or (
+                self.target_skill_id is not None
+                and self.grading_context.target_skill_id is not None
+                and self.grading_context.target_skill_id != self.target_skill_id
+            )
         ):
             raise ValueError("Grading context must bind to this exact question and skills")
         if self.template_instance is not None and self.source_ref.kind != "template":

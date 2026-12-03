@@ -297,7 +297,7 @@ function renderExam(exam) {
       });
       label.append(checkbox, element("span", "Đã kiểm tra câu hỏi, đáp án và rubric (tùy chọn)")); actions.append(label);
     }
-    if (question.source_ref.kind === "template" && question.template_instance) {
+    if (exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && question.template_instance)) {
       const regenerate = element("button", "Tạo lại câu này", "secondary review-control");
       regenerate.type = "button";
       regenerate.setAttribute("aria-label", `Tạo lại câu ${question.order_index}`);

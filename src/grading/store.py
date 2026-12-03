@@ -11,7 +11,7 @@ from uuid import uuid4
 from src.api.data_adapter import ApiFailure
 from src.grading.engine import GRADING_REVISION
 
-INTEGRATION_REVISION = "W08-2026-11-21-teacher-workflow-v2"
+INTEGRATION_REVISION = "C03a-primary-skill-step0-v2"
 
 
 def now():
@@ -29,9 +29,13 @@ def encode(value):
 
 
 def fingerprint(payload):
-    return hashlib.sha256(
-        encode(payload.model_dump(mode="json")).encode("utf-8")
-    ).hexdigest()
+    body = payload.model_dump(mode="json")
+    # Adding an optional input field must not invalidate identical retries of
+    # persisted pre-C03a experimental requests. Explicit targets still hash.
+    for question in body.get("questions", []):
+        if question.get("target_skill_id") is None:
+            question.pop("target_skill_id", None)
+    return hashlib.sha256(encode(body).encode("utf-8")).hexdigest()
 
 
 class GradingStore:

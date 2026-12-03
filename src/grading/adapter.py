@@ -57,6 +57,26 @@ def normalize_grading_reference(text):
     return None
 
 
+def context_with_primary(context, target_skill_id=None):
+    """Use the frozen question target, or the documented legacy sole-skill rule.
+
+    Reviewed/experimental contexts can also supply an explicit target. Never
+    select among multiple linked skills or consult a newer question bank.
+    """
+    if (
+        target_skill_id is not None
+        and context.target_skill_id is not None
+        and target_skill_id != context.target_skill_id
+    ):
+        raise ValueError("Reviewed primary skill does not match the snapshot target")
+    primary = target_skill_id if target_skill_id is not None else context.target_skill_id
+    if primary is None and len(context.skill_ids) == 1:
+        (primary,) = context.skill_ids
+    if primary is None:
+        raise ValueError("Multi-skill grading context requires explicit target_skill_id")
+    return QuestionContext.model_validate({**context.model_dump(), "target_skill_id": primary})
+
+
 def prepare_grading_review(exam, reviews):
     """Bind explicitly reviewed grading data to the server-owned question text."""
     from src.grading.engine import parse, value
@@ -74,13 +94,16 @@ def prepare_grading_review(exam, reviews):
             reference = normalize_grading_reference(review.reference_answer)
             if reference is None:
                 raise ValueError(f"Nhập đáp án chấm của {question.question_id} dưới dạng số hoặc biểu thức được hỗ trợ.")
-            contexts[question.question_id] = QuestionContext(
-                question_id=question.question_id,
-                question_text=question.content_latex,
-                reference_answer=reference,
-                reference_solution=question.answer.explanation,
-                rubric=review.rubric,
-                skill_ids=question.skill_ids,
+            contexts[question.question_id] = context_with_primary(
+                QuestionContext(
+                    question_id=question.question_id,
+                    question_text=question.content_latex,
+                    reference_answer=reference,
+                    reference_solution=question.answer.explanation,
+                    rubric=review.rubric,
+                    skill_ids=question.skill_ids,
+                ),
+                question.target_skill_id,
             )
             original = normalize_grading_reference(question.answer.correct_answer)
             if original is not None and value(parse(original)) != value(parse(reference)):
@@ -190,11 +213,18 @@ class ExamStoreSnapshots:
 
 def normalize_request(payload, snapshots: ApprovedSnapshotRepository):
     if isinstance(payload, ExperimentalRequest):
+        try:
+            questions = [context_with_primary(q) for q in payload.questions]
+        except ValueError as exc:
+            raise ApiFailure(
+                422, "GRADING_CONTEXT_NOT_READY",
+                "Câu có nhiều kỹ năng cần target_skill_id tường minh thuộc skill_ids.",
+            ) from exc
         return GradingContext(
             mode="experimental",
             test_id=payload.test_id,
             student_id=payload.student_id,
-            questions=payload.questions,
+            questions=questions,
             answers=payload.answers,
         )
     snapshot = snapshots.load(payload.exam_id, payload.exam_revision)
@@ -244,13 +274,14 @@ def normalize_request(payload, snapshots: ApprovedSnapshotRepository):
                 or context.question_text != question["content_latex"]
                 or context.skill_ids != question["skill_ids"]):
                 raise ValueError("Reviewed grading context does not bind to this snapshot")
-            contexts.append(context)
+            contexts.append(context_with_primary(context, question.get("target_skill_id")))
         except (KeyError, TypeError, ValueError, ValidationError) as exc:
             raise ApiFailure(
                 409,
                 "GRADING_CONTEXT_NOT_READY",
                 "Snapshot chưa có grading context được hỗ trợ. Cần rubric [{id, description, skill_ids}], "
                 "mapping kỹ năng từng tiêu chí và đáp án tham chiếu thuộc tập biểu thức được hỗ trợ; "
+                "câu có nhiều kỹ năng cần target_skill_id tường minh. "
                 "criteria/sub_score hoặc step/description không đủ. Dùng chế độ thử nghiệm với context tường minh.",
             ) from exc
     return GradingContext(

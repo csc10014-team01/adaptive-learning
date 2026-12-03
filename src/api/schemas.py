@@ -187,9 +187,17 @@ class GenerateExamRequest(ContractModel):
     duration_minutes: Annotated[int, Field(strict=True, ge=1, le=180)]
     difficulty_distribution: DifficultyDistribution | None = None
     advanced_options: AdvancedOptions = Field(default_factory=AdvancedOptions)
+    # Optional reference for adaptive full-exam regeneration. Source IDs are
+    # resolved server-side, never accepted from the browser.
+    previous_exam_id: Identifier | None = None
+    previous_exam_revision: Annotated[int, Field(strict=True, ge=1)] | None = None
 
     @model_validator(mode="after")
     def distribution_policy(self) -> Self:
+        if self.previous_exam_revision is not None and self.previous_exam_id is None:
+            raise ValueError("Previous revision requires previous_exam_id")
+        if self.previous_exam_id is not None and self.generation_mode != "adaptive":
+            raise ValueError("Full-exam source preferences apply only to adaptive regeneration")
         if (
             self.generation_mode == "adaptive"
             and self.difficulty_distribution is not None
@@ -260,6 +268,11 @@ class ExamQuestion(StudentQuestion):
             self.grading_context.question_id != self.question_id
             or self.grading_context.question_text != self.content_latex
             or self.grading_context.skill_ids != self.skill_ids
+            or (
+                self.target_skill_id is not None
+                and self.grading_context.target_skill_id is not None
+                and self.grading_context.target_skill_id != self.target_skill_id
+            )
         ):
             raise ValueError("Grading context must bind to this exact question and skills")
         if self.template_instance is not None and self.source_ref.kind != "template":

@@ -45,12 +45,17 @@ class QuestionContext(Contract):
     reference_solution: Text | None = None
     rubric: Annotated[list[RubricStep], Field(min_length=1, max_length=32)]
     skill_ids: Skills
+    # Same explicit primary target as ExamQuestion. Optional only for reading
+    # legacy contexts; admission resolves a sole skill or rejects ambiguity.
+    target_skill_id: Skill | None = None
 
     @model_validator(mode="after")
     def valid_context(self) -> Self:
         from src.grading.engine import parse, value
 
         unique(self.skill_ids, "question skills")
+        if self.target_skill_id is not None and self.target_skill_id not in self.skill_ids:
+            raise ValueError("Target skill must belong to question skill_ids")
         unique([r.id for r in self.rubric], "rubric IDs")
         # Frozen v11 always permits A008 for verified false source arithmetic.
         if any(set(r.skill_ids) - set(self.skill_ids) - {"A008"} for r in self.rubric):
@@ -147,6 +152,7 @@ class StepResult(Contract):
 
 
 class GradingError(Contract):
+    # Zero marks missing work; mathematical errors retain their assessed step.
     step: int
     error_type: Literal[
         "ARITHMETIC_ERROR", "METHOD_OR_CONDITION_ERROR", "INCOMPLETE_SOLUTION"
