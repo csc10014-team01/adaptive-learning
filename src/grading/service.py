@@ -25,9 +25,9 @@ def blank_row(case):
         overall_result="INCORRECT",
         errors=[
             {
-                "step": 1,
+                "step": 0,
                 "error_type": "INCOMPLETE_SOLUTION",
-                "skill_ids": [],
+                "skill_ids": [case["target_skill_id"]],
                 "reason": INCOMPLETE_REASON,
             }
         ],
@@ -177,6 +177,19 @@ class GradingService:
                     client=self.client,
                 )
             )
+            result = row["grading_result"]
+            if (
+                result["grading_status"] == "AI_GRADED"
+                and result["overall_result"] == "INCORRECT"
+            ):
+                for error in result["errors"]:
+                    if error["error_type"] == "INCOMPLETE_SOLUTION":
+                        # Attribution follows the accepted verdict, never the
+                        # model proposal or a failed evidence/repair check.
+                        # Zero marks missing work only in the error record;
+                        # retain real assessed steps and their source spans.
+                        error["step"] = 0
+                        error["skill_ids"] = [question.target_skill_id]
             rows.append(row)
             output = compact(context, rows)
             if self.stopping.is_set():

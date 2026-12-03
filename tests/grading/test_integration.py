@@ -244,7 +244,8 @@ def test_progress_full_feedback_and_frozen_results(tmp_path, payload):
         release_second.set()
 
 
-def test_blank_is_incorrect_with_no_model_call_or_invented_skill(tmp_path, payload):
+@pytest.mark.parametrize("answer_text", ["", " \n\t "])
+def test_blank_is_incorrect_with_primary_skill_and_no_model_call(tmp_path, payload, answer_text):
     calls = []
 
     def transport(*args):
@@ -252,10 +253,14 @@ def test_blank_is_incorrect_with_no_model_call_or_invented_skill(tmp_path, paylo
         raise AssertionError("No inference for blank answers")
 
     for answer in payload["answers"]:
-        answer["student_answer"] = " \n\t "
+        answer["student_answer"] = answer_text
+    for question in payload["questions"]:
+        question["skill_ids"].reverse()  # Primary is deliberately not first.
+        assert question["target_skill_id"] != question["skill_ids"][0]
     with TestClient(setup_app(tmp_path, transport)) as client:
         done = wait_job(client, post(client, payload))
     assert not calls
+    targets = {q["question_id"]: q["target_skill_id"] for q in payload["questions"]}
     for question in done["result"]["submissions"]:
         grade = question["grading_result"]
         assert (
@@ -263,8 +268,22 @@ def test_blank_is_incorrect_with_no_model_call_or_invented_skill(tmp_path, paylo
             and grade["final_answer_correct"] is None
         )
         assert grade["errors"][0]["reason"] == INCOMPLETE_REASON
-        assert grade["errors"][0]["skill_ids"] == []
+        assert grade["errors"][0]["error_type"] == "INCOMPLETE_SOLUTION"
+        assert grade["errors"][0]["step"] == 0
+        assert grade["errors"][0]["skill_ids"] == [targets[question["question_id"]]]
+        assert len(grade["errors"]) == 1
+        assert grade["step_results"] == []
         assert question["answer"] == []
+    assert all(q["inference_calls"] == 0 for q in done["metadata"]["questions"])
+    first = done["result"]["submissions"][0]["grading_result"]
+    print("C03A_OUTPUT " + json.dumps({
+        "case": "blank" if answer_text == "" else "whitespace",
+        "question_skill_ids": payload["questions"][0]["skill_ids"],
+        "primary_skill_id": payload["questions"][0]["target_skill_id"],
+        "overall_result": first["overall_result"],
+        "errors": [{k: first["errors"][0][k] for k in ("step", "error_type", "skill_ids")}],
+        "assessed_steps": [], "qwen_calls": len(calls),
+    }))
 
 
 @pytest.mark.parametrize(
@@ -418,6 +437,7 @@ def approved_snapshot(payload):
                 },
                 "rubric": q["rubric"],
                 "skill_ids": q["skill_ids"],
+                "target_skill_id": q["target_skill_id"],
             }
             for q in payload["questions"]
         ],

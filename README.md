@@ -348,8 +348,17 @@ rejects competing workers on the same machine. Do not share this SQLite worker a
 
 `COMPLETED` means all questions were processed and persisted; some may be `UNCERTAIN`.
 An AI/provider failure never becomes a student error. Explicit blank answers are
-`INCORRECT` with `Bài làm tự luận chưa đầy đủ.` and no wrong skill IDs; missing answer
-records are rejected. There are no numeric grading scores, overrides or profile updates.
+`INCORRECT` / `INCOMPLETE_SOLUTION` with `Bài làm tự luận chưa đầy đủ.` and exactly
+the question's primary skill in `errors[].skill_ids`. The application applies the
+same attribution after a non-blank incomplete verdict passes the frozen engine's
+evidence checks. Both cases use `errors[].step = 0` as a missing-work marker;
+real assessed `step_results` are preserved without adding a synthetic step.
+Internal model `skill_errors` remain evidence-based and unchanged.
+The primary comes from the approved question/Template instance's `target_skill_id`;
+experimental multi-skill contexts must supply that field explicitly. Legacy
+sole-skill contexts use their sole skill; ambiguous multi-skill contexts return
+`GRADING_CONTEXT_NOT_READY`. Missing answer records are rejected. There are no
+numeric grading scores, overrides or profile updates.
 
 Jobs, original text, exact context and compact results persist in
 `data/runtime/grading.db`. At the first grading access after restart, previously

@@ -109,6 +109,12 @@ async function run() {
     assert.ok(h.nodes.results.textContent.includes('CORRECT'));
     assert.ok(h.nodes.results.textContent.includes('UNCERTAIN · Chưa kết luận'));
     assert.ok(h.nodes.results.textContent.includes('Dịch vụ AI không sẵn sàng'));
+    const incomplete = job();
+    incomplete.result.submissions[0].grading_result = {overall_result: 'INCORRECT', errors: [
+      {step: 0, error_type: 'INCOMPLETE_SOLUTION', skill_ids: ['A001'], reason: 'Bài làm tự luận chưa đầy đủ.'},
+    ]};
+    h.render(incomplete);
+    assert.ok(h.nodes.results.textContent.includes('Lỗi đầu tiên · bước 0:'));
     assert.equal(h.nodes.feedback.hidden, false); passed++;
   }
   {
