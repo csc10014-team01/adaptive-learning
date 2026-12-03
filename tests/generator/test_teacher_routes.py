@@ -14,7 +14,9 @@ def test_teacher_ui_is_served_and_exposes_public_contract_names():
         assert index.headers["cache-control"] == "no-store"
         javascript = client.get("/ui/assets/app.js")
         assert javascript.status_code == 200
-        assert "profile.student_name" in javascript.text
+        views = client.get("/ui/assets/views.js")
+        assert views.status_code == 200
+        assert "profile.student_name" in views.text
         assert "template_presentation" in javascript.text
         config = client.get(
             "/ui/config", headers={"Authorization": "Bearer route-test"}
@@ -22,7 +24,7 @@ def test_teacher_ui_is_served_and_exposes_public_contract_names():
         assert config.status_code == 200
         assert config.json()["backend"] == "fake"
         assert config.json()["profile_source"] == "json"
-        assert "route-test" not in index.text + javascript.text + config.text
+        assert "route-test" not in index.text + javascript.text + views.text + config.text
 
 
 @pytest.mark.parametrize(

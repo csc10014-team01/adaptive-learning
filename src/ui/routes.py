@@ -15,12 +15,17 @@ def mount_ui(app, require_teacher):
         return FileResponse(
             ASSETS / "index.html",
             headers={
-                "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; "
+                "Content-Security-Policy": "default-src 'self'; script-src 'self'; "
+                "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
                 "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
                 "Referrer-Policy": "no-referrer",
                 "X-Content-Type-Options": "nosniff",
             },
         )
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return FileResponse(ASSETS / "favicon-mira.svg", media_type="image/svg+xml")
 
     @app.get(
         "/ui/config", dependencies=[Depends(require_teacher)], include_in_schema=False
