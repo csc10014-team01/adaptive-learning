@@ -148,6 +148,7 @@ function showView(name, studentId) {
     if (id === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  $("teacher-content").scrollTop = 0;
   window.scrollTo(0, 0);
   if ($("detail-topbar").hidden) return;
   const id = enc(studentId ?? "");

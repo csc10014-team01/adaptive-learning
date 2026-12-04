@@ -385,6 +385,29 @@ body[data-view="config"] .fg-step-line { width: 24px; }
 @media (max-width: 1100px) {
   .fg-cols, .fg-panels, .fg-cols:is(.draft-columns, .config-columns) { grid-template-columns: minmax(0, 1fr); }
 }
+@media (width > 900px) {
+  body, .teacher-shell { height: 100dvh; overflow: hidden; }
+  .teacher-shell { grid-template-columns: 260px minmax(0, 1fr); }
+  .sidebar {
+    justify-content: space-between;
+    min-height: 0;
+    padding: 24px 16px 18px;
+    gap: 16px;
+  }
+  .sidebar > * { flex-shrink: 0; }
+  .sidebar .logo { margin-bottom: 14px; }
+  .sidebar-nav { gap: 10px; }
+  .sidebar-nav a { height: 48px; padding-block: 3px; gap: 8px; font-size: 15px; }
+  .sidebar-nav a[aria-disabled="true"] { gap: 6px; }
+  .teacher-surface {
+    height: calc(100dvh - 24px);
+    min-height: 0;
+    margin: 12px 12px 12px 0;
+    padding: 28px 36px;
+    overflow-y: auto;
+  }
+  .teacher-surface > * { flex-shrink: 0; }
+}
 @media (max-width: 900px) {
   .teacher-shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; min-height: 0; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; }
