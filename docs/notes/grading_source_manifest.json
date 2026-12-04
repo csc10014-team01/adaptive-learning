@@ -47,7 +47,8 @@
     "grade_question: injectable client keyword only",
     "call_model: injectable request function only",
     "transport: configurable Ollama base URL",
-    "exam_payload invoked unchanged; test/student IDs supplied at outer adapter; benchmark repeat/complete omitted, processing completion represented in job metadata"
+    "exam_payload invoked unchanged; test/student IDs supplied at outer adapter; benchmark repeat/complete omitted, processing completion represented in job metadata",
+    "C03: shared, pinned counting-setup guidance in initial and grading-repair prompts; historical source and replay payload hashes retained"
   ],
   "structural_comparison": {
     "version": "same-interpreter-ast-v1",
@@ -103,8 +104,12 @@
         "NoRedirect",
         "QwenClient",
         "request"
+      ],
+      "src/grading/engine.py": [
+        "COUNTING_SETUP_GUIDANCE"
       ]
     },
-    "injection_policy": "Exact client=None / request_fn=None keyword-only parameters; exact full call statements at their frozen reference AST paths. No other normalization."
+    "injection_policy": "Exact client=None / request_fn=None keyword-only parameters; exact full call statements at their frozen reference AST paths. No other normalization. C03 additionally permits only the SHA-256-pinned COUNTING_SETUP_GUIDANCE string prepended by skill_guidance; all other prompt and validator definitions remain frozen.",
+    "c03_counting_setup_guidance_sha256": "65b59e978086f451df6e7ff1450cb5a5fc61067e48b8f19b15d1b8b242550a58"
   }
 }

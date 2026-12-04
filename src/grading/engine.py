@@ -265,8 +265,23 @@ def allowed_skill_ids(c):
 
 
 
+COUNTING_SETUP_GUIDANCE = """Before choosing a diagnosis, COPY the student's actual counting action into evidence,
+including preceding assessed student text in source order. Compare that action with the
+question constraint, using the rubric as the evaluation standard. Rubric/reference text
+is never evidence from student_answer. Check the calculation and counting setup separately:
+when the written calculation is numerically TRUE but the counting setup violates a condition
+or method, choose METHOD_OR_CONDITION_ERROR with only independently supported skill errors.
+Do not count the same violated constraint again as a separate multiplication-method fault.
+When the setup is valid but the written calculation is numerically FALSE, choose
+ARITHMETIC_ERROR with only the arithmetic skill, not METHOD_OR_CONDITION_ERROR.
+Use INCOMPLETE_SOLUTION only for missing required work without a demonstrated mathematical
+error at that action. Recheck the complete argument before rejecting an intermediate count.
+
+"""
+
+
 def skill_guidance(c):
-    return SKILL_GUIDANCE if {'A002', 'A009'} <= set(allowed_skill_ids(c)) else BASELINE_SKILL_GUIDANCE
+    return COUNTING_SETUP_GUIDANCE + (SKILL_GUIDANCE if {'A002', 'A009'} <= set(allowed_skill_ids(c)) else BASELINE_SKILL_GUIDANCE)
 
 
 

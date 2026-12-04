@@ -29,15 +29,21 @@ def envelope(proposal, model=MODEL):
 
 
 @pytest.mark.parametrize("saved", REPLAYS, ids=lambda x: x["name"])
-def test_recorded_payloads_and_compact_outcomes_match_frozen_standalone(saved):
+def test_recorded_outcomes_and_payloads_except_authorized_prompt_prefix(saved):
     calls = []
 
     def transport(path, payload, timeout):
         index = len(calls)
         assert path == "/api/generate" and timeout == 120
         digest = hashlib.sha256(
-            json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()
+            # Historical bytes stay pinned; C03 adds only this shared prefix to
+            # grading prompts. Extraction-only repairs retain their old bytes.
+            json.dumps({**payload, "prompt": payload["prompt"].replace(engine.COUNTING_SETUP_GUIDANCE, "")},
+                       ensure_ascii=False, sort_keys=True).encode()
         ).hexdigest()
+        assert payload["prompt"].count(engine.COUNTING_SETUP_GUIDANCE) == int(
+            not payload["prompt"].startswith("Extraction repair only.")
+        )
         assert digest == saved["payload_sha256"][index]
         calls.append(payload)
         return {
@@ -70,7 +76,7 @@ def test_recorded_payloads_and_compact_outcomes_match_frozen_standalone(saved):
         assert "gold" not in data and "case_id" not in data
 
 
-def test_all_extracted_definitions_match_frozen_ast_except_explicit_injection():
+def test_frozen_definitions_match_except_authorized_transport_and_prompt_prefix():
     try:
         assert verify_repository(ROOT) == 38
     except ProvenanceError as exc:

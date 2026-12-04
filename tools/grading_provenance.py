@@ -3,6 +3,8 @@
 Both sides are parsed/dumped by this interpreter. No cross-version AST hash or
 canonicalization is used. This module uses only the standard library and never
 imports/executes the reference, application code, benchmarks or Ollama.
+Only exact transport injections and the pinned C03 prompt prefix are authorized;
+the historical source snapshot and all other definitions remain unchanged.
 """
 
 import argparse
@@ -211,6 +213,16 @@ def verify_sources(reference_bytes, sources, manifest):
             errors.append(
                 f"{module}: unexpected definitions: {', '.join(sorted(unexpected))}"
             )
+        if module == "src/grading/engine.py":
+            guidance = actual.get("COUNTING_SETUP_GUIDANCE")
+            if (
+                not isinstance(guidance, ast.Assign)
+                or not isinstance(guidance.value, ast.Constant)
+                or not isinstance(guidance.value.value, str)
+                or hashlib.sha256(guidance.value.value.encode()).hexdigest()
+                != spec["c03_counting_setup_guidance_sha256"]
+            ):
+                errors.append(f"{module}: mismatching definition COUNTING_SETUP_GUIDANCE")
         for name in sorted(set(names) & set(actual)):
             try:
                 checked = (
@@ -218,6 +230,17 @@ def verify_sources(reference_bytes, sources, manifest):
                     if name in INJECTIONS
                     else actual[name]
                 )
+                if name == "skill_guidance":
+                    # C03 authorizes only this shared prompt prefix. Compare the
+                    # complete function before undoing that exact expression.
+                    expected = copy.deepcopy(reference[name])
+                    expected.body[0].value = ast.BinOp(
+                        left=ast.Name(id="COUNTING_SETUP_GUIDANCE", ctx=ast.Load()),
+                        op=ast.Add(), right=expected.body[0].value,
+                    )
+                    if dump(expected) != dump(checked):
+                        raise ProvenanceError("mismatching definition skill_guidance: unauthorized prompt extension")
+                    checked = reference[name]
                 if dump(reference[name]) != dump(checked):
                     errors.append(
                         f"{module}: mismatching definition {name}: "
