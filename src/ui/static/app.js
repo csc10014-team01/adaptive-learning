@@ -63,8 +63,9 @@ async function api(path, {method = "GET", body, timeout = 15000} = {}) {
         EXAM_QUALITY_NEEDS_REVIEW: "Cấu hình hiện tại yêu cầu đánh giá W06 đầy đủ trước khi duyệt đề.",
         INVALID_QUALITY_REVIEW: "Đánh giá W06 gửi lên chưa hợp lệ hoặc thuộc nội dung đề cũ. Kiểm tra lại phiên bản, điểm và bằng chứng.",
         EXAM_REVISION_CONFLICT: "Đề đã thay đổi ở phiên khác. Bấm Tải lại bản mới nhất rồi kiểm tra lại từng câu trước khi duyệt.",
-        REGENERATION_UNSUPPORTED: "Tạo lại câu cần backend Qwen. Đề demo không hỗ trợ thao tác này.",
-        EXAM_NOT_FOUND: "Không tìm thấy mã đề này. Đề demo sẽ mất khi khởi động lại server."
+        NO_ELIGIBLE_REPLACEMENT: "Không có câu thay thế phù hợp. Đề hiện tại được giữ nguyên.",
+        REGENERATION_UNSUPPORTED: "Backend không hỗ trợ tạo lại câu này.",
+        EXAM_NOT_FOUND: "Không tìm thấy mã đề này trong kho đề của server."
       }[code];
       const details = (data.error?.details || []).map((d) => `${d.field}: ${d.reason}`).join("\n");
       const error = new Error([help || data.error?.message || "Yêu cầu chưa thực hiện được.", `[${code}]`, help ? data.error?.message : "", details].filter(Boolean).join("\n"));
@@ -152,6 +153,10 @@ function warnings(items) {
   const details = element("details", null, "warnings");
   details.append(element("summary", `${items.length} lưu ý từ hệ thống`));
   const list = element("ul"); for (const item of items) list.append(element("li", item)); details.append(list); return details;
+}
+
+function canReplaceQuestion(exam, question) {
+  return exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && Boolean(question.template_instance));
 }
 
 function approvalReady(exam) {
@@ -247,7 +252,7 @@ function renderExam(exam) {
       });
       label.append(checkbox, element("span", "Đã kiểm tra câu hỏi, đáp án và rubric (tùy chọn)")); actions.append(label);
     }
-    if (exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && question.template_instance)) {
+    if (canReplaceQuestion(exam, question)) {
       const regenerate = element("button", "Tạo lại câu này", "secondary review-control");
       regenerate.type = "button";
       regenerate.setAttribute("aria-label", `Tạo lại câu ${question.order_index}`);

@@ -510,7 +510,7 @@ $("cf-cancel").addEventListener("click", () => { location.hash = "#/students"; }
 /* ═══════════════════════════════════════════════════════════
    MÀN 3: BẢN NHÁP & XEM TRƯỚC
 ═══════════════════════════════════════════════════════════ */
-const dr = {studentId: null, exam: null, profile: null, topics: [], seq: 0, busy: false};
+const dr = {studentId: null, exam: null, profile: null, topics: [], seq: 0, busy: false, stale: false};
 
 function questionCard(q, topics) {
   const card = el("article", null, "fg-q");
@@ -539,7 +539,7 @@ function questionCard(q, topics) {
   replace.append(svgIcon("i-refresh"), el("span", "Thay câu"));
   const actions = el("div", null, "fg-q-actions");
   actions.append(toggle);
-  if (q.source_ref.kind === "template") actions.append(replace);
+  if (canReplaceQuestion(dr.exam, q)) actions.append(replace);
 
   card.append(head, el("p", q.content_latex, "fg-q-body"), actions, answer);
   return card;
@@ -571,13 +571,19 @@ function renderDraft() {
   }));
   renderStrategy("dr", plan, topics, counts);
   $("dr-edit").href = `#/generator?student=${enc(exam.student_id)}`;
+  updateDraftControls();
+}
+
+function updateDraftControls() {
+  for (const button of $("view-draft").querySelectorAll('[data-act="replace"]')) button.disabled = dr.busy || dr.stale;
+  for (const id of ["dr-regen-all", "dr-save", "dr-review"]) $(id).disabled = dr.busy || dr.stale;
+  $("dr-refresh").hidden = !dr.stale;
+  $("dr-refresh").disabled = dr.busy;
 }
 
 function drBusy(on, message) {
   dr.busy = on;
-  for (const b of $("view-draft").querySelectorAll("[data-act]")) b.disabled = on;
-  $("dr-regen-all").disabled = on;
-  $("dr-save").disabled = on;
+  updateDraftControls();
   if (on) setAlert("dr", "ok", message);
 }
 
@@ -595,7 +601,7 @@ async function loadDraftView(studentId, examId) {
     if (seq !== dr.seq || view.current !== "draft") return;
     if (exam.student_id !== studentId) throw new Error("Mã đề này không thuộc học sinh đang xem.");
     acceptExam(exam);
-    Object.assign(dr, {exam, profile, topics: topicsResp.items});
+    Object.assign(dr, {exam, profile, topics: topicsResp.items, stale: false});
     renderDraft();
     setLoading("draft", false);
   } catch (err) {
@@ -604,7 +610,7 @@ async function loadDraftView(studentId, examId) {
 }
 
 async function drReplace(questionId) {
-  if (dr.busy) return;
+  if (dr.busy || dr.stale) return;
   const number = dr.exam.questions.find((q) => q.question_id === questionId)?.order_index;
   drBusy(true, `Đang thay câu ${number}… Qwen có thể cần vài phút.`);
   try {
@@ -614,29 +620,34 @@ async function drReplace(questionId) {
     setAlert("dr", "ok", `Đã thay câu ${number}. Đề quay về trạng thái chờ giáo viên duyệt (phiên bản ${exam.revision}).`);
   } catch (err) {
     if (isAuthError(err)) { showFull("forbidden", err.message); return; }
+    if (err.code === "EXAM_REVISION_CONFLICT") dr.stale = true;
     setAlert("dr", "error", err.message);
   } finally { drBusy(false); }
 }
 
 async function drRegenerateAll() {
-  if (dr.busy) return;
+  if (dr.busy || dr.stale) return;
   const exam = dr.exam;
   const standardDistribution = exam.generation_mode === "default_blueprint"
     ? Object.fromEntries(LEVEL_KEYS.map((level) => [level,
       100 * exam.questions.filter((question) => question.cognitive_level === level).length / exam.total_questions]))
     : null;
-  const body = draftCtx.examId === exam.exam_id
+  const config = draftCtx.examId === exam.exam_id
     ? draftCtx.request
     : {...planBody(exam.student_id, exam.total_questions, exam.duration_minutes), generation_mode: exam.generation_mode, selected_topic_ids: [exam.topic_id],
       difficulty_distribution: exam.quality_report?.request_snapshot?.difficulty_distribution ?? standardDistribution};
+  const body = exam.generation_mode === "adaptive"
+    ? {...config, previous_exam_id: exam.exam_id, previous_exam_revision: exam.revision}
+    : config;
   drBusy(true, "Đang tạo lại toàn bộ đề… Qwen có thể cần vài phút.");
   try {
     const fresh = await api("/api/v1/exams/generate", {method: "POST", body, timeout: genTimeout()});
     acceptExam(fresh);
-    Object.assign(draftCtx, {request: body, examId: fresh.exam_id});
+    Object.assign(draftCtx, {request: config, examId: fresh.exam_id});
     if (view.current === "draft") location.hash = `#/students/${enc(fresh.student_id)}/exams/${enc(fresh.exam_id)}`;
   } catch (err) {
     if (isAuthError(err)) { showFull("forbidden", err.message); return; }
+    if (err.code === "EXAM_REVISION_CONFLICT") dr.stale = true;
     setAlert("dr", "error", err.message);
   } finally { drBusy(false); }
 }
@@ -652,11 +663,14 @@ $("dr-questions").addEventListener("click", (e) => {
   } else if (button.dataset.act === "replace") drReplace(card.dataset.questionId);
 });
 $("dr-regen-all").addEventListener("click", drRegenerateAll);
+$("dr-refresh").addEventListener("click", () => {
+  if (!dr.busy && dr.exam) loadDraftView(dr.studentId, dr.exam.exam_id);
+});
 $("dr-save").addEventListener("click", () => {
   if (dr.exam) setAlert("dr", "ok", `Bản nháp đã được lưu tự động khi tạo đề. Mở lại bất cứ lúc nào bằng mã ${dr.exam.exam_id} (phiên bản ${dr.exam.revision || 1}).`);
 });
 $("dr-review").addEventListener("click", () => {
-  if (!dr.exam || dr.busy) return;
+  if (!dr.exam || dr.busy || dr.stale) return;
   acceptExam(dr.exam);
   location.hash = "#/review";
 });
