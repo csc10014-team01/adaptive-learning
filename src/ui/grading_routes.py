@@ -18,7 +18,7 @@ def mount_grading_ui(app, require_teacher):
                 "student_id": exam.student_id,
                 "title": exam.title,
             }
-            for exam in request.app.state.exams.list_gradable_revisions(50)
+            for exam in request.app.state.exams.list_gradable_revisions()
         ]}
 
     @app.get("/grading", include_in_schema=False)

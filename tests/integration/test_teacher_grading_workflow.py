@@ -60,6 +60,33 @@ def wait(client, job_id):
     pytest.fail("Grading job did not complete")
 
 
+@pytest.mark.parametrize("persistent", [False, True], ids=["memory", "sqlite"])
+def test_grading_picker_lists_ready_revisions_only(tmp_path, persistent):
+    app = create_app(
+        backend="fake", profile_source="json", teacher_token="workflow-test",
+        exam_db=tmp_path / "exams.db" if persistent else None,
+        grading_config=GradingConfig(db_path=tmp_path / "grading.db"),
+    )
+    with TestClient(app, headers=HEADERS) as client:
+        assert client.get("/ui/grading/exams").json() == {"items": []}
+        expected = []
+        for with_context in (True, False, True):
+            generated = client.post("/api/v1/exams/generate", json=REQUEST)
+            assert generated.status_code == 200, generated.text
+            exam = generated.json()
+            body = review(exam) if with_context else {"expected_revision": exam["revision"]}
+            approved = client.post(f"/api/v1/exams/{exam['exam_id']}/approve", json=body)
+            assert approved.status_code == 200, approved.text
+            if with_context:
+                expected.insert(0, {
+                    "exam_id": exam["exam_id"],
+                    "exam_revision": approved.json()["revision"],
+                    "student_id": exam["student_id"],
+                    "title": exam["title"],
+                })
+        assert client.get("/ui/grading/exams").json() == {"items": expected}
+
+
 def test_generate_approve_grade_retry_and_reopen_after_restart(tmp_path):
     calls = []
     with TestClient(application(tmp_path, calls), headers=HEADERS) as client:

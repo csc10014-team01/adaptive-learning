@@ -126,9 +126,20 @@ def approved_input(exam_id, revision, snapshots):
     except (KeyError, TypeError, ValueError) as exc:
         raise ApiFailure(409, "GRADING_CONTEXT_NOT_READY", "Snapshot chưa có thông tin học sinh/câu hỏi hợp lệ.") from exc
     context = normalize_request(payload, snapshots)
+    questions = {question["question_id"]: question for question in snapshot["questions"]}
     return {
         "exam_id": exam_id, "exam_revision": revision, "student_id": context.student_id,
-        "questions": [{"question_id": q.question_id, "question_text": q.question_text} for q in context.questions],
+        "title": snapshot.get("title"),
+        "grade_level": snapshot.get("grade_level"),
+        "questions": [
+            {
+                "question_id": q.question_id,
+                "question_text": q.question_text,
+                "cognitive_level": questions[q.question_id].get("cognitive_level"),
+                "max_score": questions[q.question_id].get("max_score"),
+            }
+            for q in context.questions
+        ],
         "answers": [a.model_dump() for a in context.answers],
     }
 

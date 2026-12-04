@@ -175,6 +175,16 @@ class InMemoryExamStore:
                 raise ApiFailure(404, "EXAM_REVISION_NOT_FOUND", "Không tìm thấy phiên bản đề đã yêu cầu.")
             return snapshot.model_copy(deep=True)
 
+    def list_gradable_revisions(self) -> list[ExamResponse]:
+        """Read approved revisions with complete grading contexts, newest first."""
+        with self._lock:
+            return [
+                exam.model_copy(deep=True)
+                for exam in reversed(self._revisions.values())
+                if exam.status == "approved" and exam.questions
+                and all(question.grading_context is not None for question in exam.questions)
+            ]
+
     def replace(self, exam: ExamResponse, *, expected_revision: int) -> None:
         exam = ExamResponse.model_validate(exam)
         if exam.revision != expected_revision + 1:
