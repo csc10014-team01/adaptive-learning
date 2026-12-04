@@ -70,6 +70,30 @@ class SQLiteExamStore:
             raise ApiFailure(404, "EXAM_REVISION_NOT_FOUND", "Không tìm thấy phiên bản đề đã yêu cầu.")
         return ExamResponse.model_validate_json(row[0])
 
+    def list_gradable_revisions(self) -> list[ExamResponse]:
+        """Read approved revisions with complete grading contexts, newest first."""
+        if not self.path.exists():
+            return []
+        connection = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)
+        try:
+            if not connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='exam_revisions'"
+            ).fetchone():
+                return []
+            rows = connection.execute(
+                """SELECT body FROM exam_revisions
+                   WHERE json_extract(body, '$.status') = 'approved'
+                     AND json_array_length(body, '$.questions') > 0
+                     AND NOT EXISTS (
+                         SELECT 1 FROM json_each(body, '$.questions') AS question
+                         WHERE json_type(question.value, '$.grading_context') IS NOT 'object'
+                     )
+                   ORDER BY rowid DESC""",
+            ).fetchall()
+        finally:
+            connection.close()
+        return [ExamResponse.model_validate_json(body) for (body,) in rows]
+
     def replace(self, exam: ExamResponse, *, expected_revision: int) -> None:
         """Compare-and-swap prevents a slow regeneration overwriting teacher review."""
         exam = ExamResponse.model_validate(exam)

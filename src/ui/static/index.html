@@ -4,99 +4,166 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Không gian thử nghiệm tạo đề Toán theo hồ sơ học sinh.">
-  <title>Math Studio · Tạo đề ôn tập</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232d5b50'/%3E%3Ctext x='20' y='29' font-size='29' text-anchor='middle' fill='white'%3EΣ%3C/text%3E%3C/svg%3E">
+  <title>MIRA — Trợ lý ôn tập Toán thích ứng</title>
+  <link rel="icon" type="image/svg+xml" href="/ui/assets/favicon-mira.svg" />
   <link rel="stylesheet" href="/ui/assets/style.css">
+  <link rel="stylesheet" href="/ui/assets/figma.css">
+  <script src="/ui/assets/theme.js" defer></script>
   <script src="/ui/assets/app.js" defer></script>
   <script src="/ui/assets/views.js" defer></script>
 </head>
-<body data-view="home">
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Math Studio"><span class="brand-icon">∑</span><span>Math Studio<small>PERSONALIZED ASSESSMENT</small></span></a>
-    <div class="top-right"><span class="pill" id="connection-state">Chưa kết nối</span><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></div>
-  </header>
-  <main class="workspace" id="view-home" data-view="home">
-    <section class="intro">
-      <div><p class="eyebrow">KHÔNG GIAN GIÁO VIÊN</p><h1>Một đề ôn tập.<br><span>Đúng nhu cầu học sinh.</span></h1><p class="intro-note">Chọn hồ sơ, thiết lập yêu cầu và xem bản nháp đề Toán.</p></div>
-      <div class="subject-note"><span class="subject-mark">ƒ(x)</span><span>TOÁN LỚP 10<strong>Đại số tổ hợp</strong><small id="runtime-label">Thử nghiệm tạo đề</small></span></div>
-    </section>
 
-    <section class="connection-card" aria-labelledby="connection-title">
-      <div><h2 id="connection-title">Kết nối phiên làm việc</h2><p id="connection-help">Nhập teacher token của backend, hoặc mở UI bằng lệnh <code>python -m src.ui</code>.</p></div>
-      <form id="connect-form" class="connect-form"><label class="sr-only" for="teacher-token">Teacher token</label><input id="teacher-token" type="password" placeholder="Teacher token" autocomplete="off" required><button class="secondary" id="connect-button" type="submit">Kết nối</button></form>
-    </section>
-
-    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-    <div id="demo-notice" class="notice warning" hidden>Chế độ Demo/Fixture: dùng cùng planner và chính sách chọn nguồn. Câu có sẵn giữ nguyên; câu từ mẫu hiển thị đề đã gán tham số. Không gọi AI hoặc tự xác nhận tương đương ngữ nghĩa.</div>
-
-    <div class="studio-grid">
-      <aside class="controls">
-        <form id="exam-form" class="panel">
-          <div class="panel-heading"><span class="step">01</span><div><h2>Thiết lập đề</h2><p>Bắt đầu từ hồ sơ học sinh</p></div></div>
-          <fieldset id="exam-fields" disabled>
-            <label for="student">Học sinh <span id="student-count" class="muted"></span></label>
-            <select id="student" required><option value="">Kết nối để tải danh sách</option></select>
-            <a id="open-profile" class="open-profile-link" href="#/">
-              <span>Xem hồ sơ chi tiết (3 màn)</span>
-              <span class="open-profile-arrow">↗</span>
-            </a>
-            <div id="profile" class="profile"><p class="muted">Mastery và evidence sẽ xuất hiện khi bạn chọn học sinh.</p></div>
-            <label for="topic">Chủ đề</label><select id="topic" required><option value="">Chưa tải chủ đề</option></select>
-            <p class="field-help">Kỹ năng cần ôn và độ khó được xác định tự động từ mastery và evidence. Chỉ dùng khung chẩn đoán mặc định khi chưa có kỹ năng nào đủ evidence.</p>
-            <div class="two-col"><div><label for="question-count">Số câu</label><input id="question-count" type="number" min="1" max="10" step="1" value="4" required></div><div><label for="duration">Thời gian (phút)</label><input id="duration" type="number" min="1" max="180" step="1" value="45" required></div></div>
-            <div class="actions"><button type="button" id="plan-button" class="secondary">Xem kế hoạch</button><button type="submit" id="generate-button" class="primary">Tạo đề <span aria-hidden="true">↗</span></button></div>
-            <p class="field-help">Câu hỏi có sẵn được giữ nguyên. Chỉ câu sinh từ mẫu có nút Tạo lại. Mọi đề mới đều cần giáo viên kiểm tra.</p>
-          </fieldset>
-        </form>
-        <form id="retrieve-form" class="panel retrieve"><label for="exam-id">Mở đề đã lưu</label><div class="inline-form"><input id="exam-id" placeholder="Nhập mã EX_… hoặc FE_…" autocomplete="off" required><button id="retrieve-button" type="submit" class="secondary" disabled>Mở</button></div></form>
-      </aside>
-
-      <section class="panel output" aria-labelledby="output-title" aria-busy="false" id="output">
-        <div class="output-top"><div><p class="eyebrow">BẢN XEM TRƯỚC</p><h2 id="output-title">Từ hồ sơ đến đề ôn tập</h2></div><button id="download-button" type="button" class="quiet" disabled>Tải JSON ↓</button></div>
-        <div class="tabs" role="tablist" aria-label="Nội dung kết quả"><button id="exam-tab" type="button" role="tab" aria-selected="true" aria-controls="exam-pane" class="active">Đề ôn tập</button><button id="plan-tab" type="button" role="tab" aria-selected="false" aria-controls="plan-pane" tabindex="-1">Kế hoạch chọn câu</button></div>
-        <div id="loading" class="loading" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span><div><strong id="loading-title">Đang xử lý…</strong><p><span id="elapsed">0</span> giây · <span id="loading-help">Vui lòng giữ trang mở.</span></p></div></div>
-        <div id="exam-pane" role="tabpanel" aria-labelledby="exam-tab"><div class="empty-state"><div class="empty-icon">∑</div><h3>Đề tiếp theo bắt đầu ở đây</h3><p>Chọn một học sinh ở bên trái, xem kế hoạch<br>hoặc tạo đề để kiểm tra luồng hoạt động.</p><div class="empty-steps"><span>01 · Hồ sơ</span><span>02 · Chọn câu</span><span>03 · Bản nháp</span></div></div></div>
-        <div id="plan-pane" role="tabpanel" aria-labelledby="plan-tab" hidden><div class="empty-state"><div class="empty-icon">≡</div><h3>Hiểu lý do chọn từng câu</h3><p>Bấm “Xem kế hoạch” để xem phân bố kỹ năng,<br>độ khó và các câu nguồn mà planner đã chọn.</p></div></div>
-      </section>
-    </div>
-    <footer>Math Studio <span>·</span> AI-Powered Personalized Mathematics Assessment System <span>·</span> Local workspace</footer>
-  </main>
-  <svg class="ic-sprite" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="i-tri-left" viewBox="0 0 24 24"><path d="M17 4v16L5 12z"/></symbol>
-      <symbol id="i-tri-right" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></symbol>
-      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
-      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
-      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
-      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></symbol>
-      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
-      <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
-      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
-    </defs>
-  </svg>
-
-  <!-- ═══════════════════════════════════════════════════════════
-       KHUNG CHUNG CỦA 3 MÀN: #fg-shell
-       Màn hiện tại do JS đặt tại  document.body.dataset.view  (home | profile | config | draft)
-       Mỗi màn là một <section data-view="..."> trong .fg-card
-  ═══════════════════════════════════════════════════════════ -->
-  <div class="fg-shell" id="fg-shell" data-nav="track" hidden>
-    <aside class="fg-side">
-      <div class="fg-logo" role="img" aria-label="Logo">Logo</div>
-      <nav class="fg-nav" aria-label="Điều hướng chính">
-        <a class="fg-nav-item" id="nav-create" href="#/"><span>Tạo đề ôn tập</span></a>
-        <a class="fg-nav-item" id="nav-track" href="#/"><span>Theo dõi học sinh</span></a>
+<body data-view="dashboard">
+  <div class="teacher-shell">
+    <aside class="sidebar">
+      <a class="logo" href="#/dashboard" aria-label="MIRA — Dashboard">
+        <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 626.59 506.16" class="brand-mark" aria-hidden="true" focusable="false">
+          <path d="m198.05,398.91c-2.11-12.86,3.23-23.82,7.62-35.62,7.81.96,15.74,1.65,23.56,2.95,14.61,2.43,28.64,6.86,42.13,12.99,9.24,4.2,16.57,10.58,21.83,19.28.94,1.55,2.12,1.88,3.77,1.45,5.09-1.33,10.14-2.86,15.3-3.83,11.59-2.18,21.14,2.73,29.51,9.85,10.22,8.7,19.94,18,29.82,27.09,8.91,8.19,17.68,16.54,26.67,24.64,4.27,3.85,9.26,6.65,14.77,8.53,4.55,1.55,9,3.37,13.5,5.05,4.64,1.73,6.11,1.13,7.69-3.44,10.46-30.18,23.02-59.53,35.81-88.76,8.1-18.52,16.79-36.82,26.06-54.78,5.44-10.55,12.55-20.23,19.11-30.63,5.91,2.62,11.65,4.97,17.21,7.69,3.45,1.69,3.24,2.43,1.14,5.59-4.97,7.44-9.8,14.99-14.58,22.55-8.02,12.7-16.22,25.29-23.81,38.23-3.97,6.76-6.98,14.11-10.1,21.33-3.65,8.44-7.29,16.91-10.34,25.58-5.72,16.27-10.84,32.74-16.52,49.02-4.44,12.72-8.01,25.63-9.98,38.96-.2,1.35-.75,2.1-2.16,2.61-3.87,1.43-7.67.94-11.52.12-10.94-2.35-21.38-5.86-30.84-12.08-6.79-4.46-13.9-8.43-20.87-12.61-9.38-5.64-17.55-12.71-25.22-20.5-10.89-11.07-22.45-21.39-35.28-30.25-6.86-4.74-14.55-7.1-22.44-9.1-.67-.17-1.65.13-2.26.54-2.51,1.71-4.8,3.79-7.44,5.26-1.47.82-3.57,1.28-5.18.93-6.55-1.43-13.09-3.01-19.48-4.99-2.87-.89-4.78-3.25-5.52-6.49-1.97-8.61-6.89-12.36-15.85-13.01-14.21-1.04-28.4-2.31-42.59-3.52-1.14-.1-2.27-.4-3.52-.62Z" stroke-width="0" fill="currentColor" />
+          <path d="m186.18,347.21c7.48-4.65,12.96-10.52,18.12-16.86,21.54-26.47,39.61-55.51,61.04-82.04,11.15-13.81,22.78-27.23,34.13-40.87,1.3-1.57,2.18-3.48,3.31-5.2,3.85-5.9,7.68-11.82,11.61-17.66.49-.73,1.49-1.38,2.36-1.55,1.44-.28,3.03-.46,4.43-.13,10.15,2.39,20.58,4.07,30.33,7.6,16.15,5.85,28.78,16.49,37.23,31.73,1.44,2.59,3.12,5.06,4.88,7.44.48.65,1.84,1.3,2.47,1.07,8.74-3.21,17.74-2.08,26.61-1.42,12.31.92,24.59,2.4,36.85,3.86,7.29.87,13.65,4.53,20.16,7.61,9.83,4.67,19.54,9.72,27.91,16.69,5.17,4.3,9.35,9.8,13.87,14.85.39.43.38,1.84-.02,2.28-16.26,18.04-27.35,39.18-37.2,61.13-15.13,33.74-30.43,67.41-43.66,101.96-3.56,9.29-6.78,18.71-10.15,28.06-.25.68-.51,1.36-.76,2.03-14.23-4.13-27.43-9.64-37.91-20.52-5.56-5.78-11.78-10.94-17.91-16.15-7.73-6.57-14.98-13.5-21.28-21.53-3.69-4.69-8.31-8.79-13.02-12.51-6.97-5.5-15.31-7.36-23.98-5.98-7.24,1.16-14.31,3.33-21.73,5.12-1.19-1.91-2.94-4.39-4.34-7.06-4.23-8.03-10.65-13.91-18.11-18.77-4.43-2.88-9.51-3.76-14.67-4.24-5.52-.51-11.19-.37-16.54-1.61-11.01-2.56-22.13-4.09-33.31-5.51-5.3-.67-10.56-2.89-15.42-5.26-2.25-1.1-3.51-4.23-5.3-6.55Zm123.33,30.63c16.17-1.91,30.39,3.58,44.12,10.85,2.33,1.23,4.49,2.83,6.54,4.51,9.48,7.76,17.45,17.03,25.34,26.31,7.13,8.39,13.18,17.74,22.27,24.29,3.82,2.75,7.81,5.3,11.93,7.56,2.6,1.43,3.65.64,4.34-2.25,1.92-8.05,3.8-16.11,5.75-24.14,3.69-15.14,9.97-29.35,16.2-43.53,4.23-9.63,8.96-19.06,13.87-28.37,3.9-7.39,8.69-14.32,12.6-21.71,6.69-12.63,14.16-24.73,22.35-36.44,4.78-6.83,8.86-14.14,13.52-21.67-1.9-1.66-3.62-3.45-5.62-4.83-4.16-2.86-8.49-5.46-12.71-8.22-15.65-10.26-32.64-17.34-51.08-20.44-9.04-1.52-18.3-1.71-27.43-2.82-6.58-.8-12.3,1.02-17.57,4.7-3.46,2.41-6.85,4.93-10.17,7.53-2.15,1.68-4.01,3.74-6.17,5.4-18.49,14.25-32.49,32.31-44.1,52.32-9.68,16.68-16.78,34.55-23.92,52.42-2.52,6.31-1.62,12.09-.06,18.54Zm-108.5-33.41c.95.38,1.6.71,2.28.92,9.1,2.8,18.2,5.57,27.3,8.38,5.81,1.79,11.47,2.02,17.57.66,16.45-3.65,30.62,1,42.29,13.19.2.21.51.32.41.26,14.47-57.02,47.06-100.74,96.17-132.38-.72-1.28-1.35-2.43-2-3.57-.7-1.22-1.28-2.52-2.13-3.62-13.71-17.69-31.45-29.44-52.86-35.76-3.33-.98-6.72-1.82-9.98-3.01-2.3-.84-3.51-.1-4.69,1.8-2,3.24-4,6.51-6.38,9.46-2.56,3.17-5.67,5.89-8.34,8.98-3.03,3.52-5.85,7.21-8.73,10.86-25.91,32.85-49.88,67.11-73.7,101.49-4.52,6.52-9.46,12.74-14.25,19.08-.83,1.1-1.86,2.06-2.96,3.26Z" stroke-width="0" fill="currentColor" />
+          <path d="m107.38,104.15c-.89-5.69-.12-10.96,3.12-15.35,3.87-5.25,8.01-10.35,12.5-15.08,9.91-10.42,21.96-18.09,35.03-23.65,9.54-4.06,19.87-6.32,29.92-9.12,12.06-3.36,24.29-6.12,36.25-9.77,5.07-1.55,9.67-4.64,14.4-7.18.54-.29.94-2.12.75-2.25-.92-.61-2.11-1.3-3.12-1.2-3.53.36-7.01,1.27-10.55,1.55-23.66,1.91-46.52,7.12-68.61,15.85-17.23,6.81-33.23,15.82-48.32,26.52-4.25,3.01-8.87,5.68-12.56,9.28-4.94,4.8-9.47,10.12-13.57,15.67-3.86,5.23-7.25,10.87-10.25,16.64-3.72,7.16-5.67,14.84-4.1,23.05.44,2.28,1.29,4.14,3.42,5.48,2.82,1.78,4.11,6.47,2.97,9.58-1.94,5.3-7.31,6.23-10.93,1.91-3.59-4.29-4.71-9.39-4.93-14.82-.39-9.77,1.42-19.08,4.89-28.22,7.77-20.49,20.03-37.84,35.77-52.93,8.69-8.34,17.31-16.76,27.65-23.07,18.14-11.07,37.37-19.28,58.54-22.67C206.16,1.08,226.79-.44,247.51.11c7.38.2,14.72,2.23,22.07,3.45,10.75,1.79,20.53,6.51,30.51,10.47,13.69,5.43,26.59,12.4,37.76,22.22.68.6,1.32,1.25,1.94,1.93,5.84,6.38,3.64,14.7-4.64,17.52-7.25,2.47-14.36-.44-17.73-7.43-1.44-2.98-2.73-6.07-3.69-9.23-2.31-7.59-7.55-12.44-14.51-15.42-4.63-1.98-9.53-3.4-14.42-4.64-1.39-.35-3.69.32-4.67,1.37-17.57,18.78-39.53,29.45-64.15,35.58-25.88,6.45-51.16,14.8-75.66,25.41-11.09,4.8-21.8,10.25-29.98,19.55-.97,1.11-1.97,2.18-2.96,3.28Z" stroke-width="0" fill="currentColor" />
+          <path d="m58.27,207.75c-1.08,2.18-2.2,4.47-3.34,6.75-4.82,9.63-12.06,16.83-21.31,22.35-13.65,8.14-30.24-.96-33.08-15.51-.91-4.66-.86-9.2,1.68-13.48,3.17-5.34,9.47-5.7,12.61-.32,1.39,2.38,1.79,5.42,2.28,8.23.32,1.84-.01,3.79,0,5.7,0,3,2.83,6.46,5.94,7.16,5.75,1.29,10.81-.23,15.35-3.85,5.59-4.45,8.42-10.74,11.53-16.91,3.69-7.34,5.2-15.34,7.65-23.07,1.06-3.35,2.94-6.47,4.69-9.56,7.9-13.93,29.79-15.36,40.29-7.46,6.05,4.56,11.91,8.97,14.89,16.21,2.36,5.74,3.85,11.61,2.65,17.9-.1.5.53,1.53,1.04,1.71,3.82,1.36,7.71,2.53,11.55,3.85,3.22,1.11,6.4,1.98,9.91,1.95,4.48-.04,5.25,1.05,4.52,5.4-.7,4.15-1.59,8.28-2.42,12.41-.11.56-.26,1.18-.59,1.62-.7.92-1.53,1.75-2.3,2.62-.44-1.01-.85-2.02-1.33-3.01-.35-.72-.62-1.62-1.2-2.07-3.96-3-7.9-6.06-12.05-8.78-2.61-1.71-5.55-2.95-8.42-4.22-.49-.22-1.74.23-2.02.72-2.75,4.81-5.38,9.69-8.36,15.15,4.06,1.63,8.29,3.74,12.75,5.02,4.76,1.36,9.74,1.95,14.63,2.84.46.08.99-.04,1.46-.17,3.33-.93,4.12-.48,3.27,2.86-.92,3.66-2.67,7.11-3.96,10.68-1.09,3.01-2.59,5.72-5.22,7.65-.47.35-1.12.45-1.69.67-.1-.52-.26-1.04-.29-1.56-.29-5.39-3.5-8.91-7.83-11.36-6.05-3.42-12.31-6.46-18.29-9.57-4.04,4.36-7.96,8.6-11.98,12.93.22.25.38.56.64.7,5.36,2.8,10.68,5.69,16.11,8.34,4.84,2.36,10.05,3.3,15.44,3.42,1.04.02,2.06.72,3.09,1.11-.54,1.05-.81,2.49-1.67,3.08-4.17,2.84-8.49,5.46-12.78,8.13-.56.35-1.2.62-1.84.75-4.68.96-5.72,1.4-5.29-3.91.17-2.12-.62-3.34-2.38-4.43-5.43-3.36-10.78-6.84-16.1-10.36-1.14-.76-1.86-.71-2.74.28-1.97,2.22-4,4.37-6.15,6.71.62.5,1,.93,1.47,1.17,18.07,9.49,32.23,23.28,43.32,40.19,4.8,7.32,8.66,15.26,12.94,22.92.28.5.49,1.06.65,1.61.47,1.64.45,3.2-1.26,4.12-1.83.98-3.24.07-4.29-1.37-2.09-2.89-4.08-5.85-6.12-8.77-4.65-6.66-9.02-13.53-14.06-19.88-3.48-4.39-7.79-8.14-11.88-12.02-3.97-3.77-8-7.49-12.26-10.93-3.33-2.69-7.02-4.92-10.58-7.32-1.97-1.33-3.49-.77-4.89,1.06-5.82,7.59-7.16,16.24-6.05,25.43.42,3.52.77,7.22,3.6,9.82.9.83,2.36,1.04,3.56,1.53.41-1.03.58-2.25,1.26-3.04,1.32-1.54,2.7-3.42,4.47-4.11,3.91-1.54,8.4.94,10.82,5.39,5.12,9.4.59,22.26-9.5,26.96-15.62,7.27-33.24-3.2-34.8-20.64-.74-8.22,1.23-15.86,4.95-23.05,4.22-8.17,8.75-16.18,13.06-24.3.3-.56.2-1.64-.17-2.15-.61-.85-1.5-1.58-2.42-2.09-4.64-2.56-9.31-5.07-14.02-7.5-1.83-.94-1.5-2.25-1.11-3.79.41-1.64,1.41-1.96,2.79-1.43,4.87,1.85,9.83,3.51,14.55,5.68,6.6,3.04,6.43,3.14,10.93-2.64,5.65-7.26,11.81-14.14,17.11-21.64,6.84-9.67,13.04-19.8,19.52-29.72,2.39-3.66,2.53-7.9,2.7-11.98.08-2.12-1.07-4.47-2.21-6.41-1.24-2.12-3.11-3.86-4.68-5.79-5.18-6.33-11.86-8.49-19.78-7.1-5.5.97-10.86,2.44-15.52,5.68-1.1.77-2.32,1.87-2.72,3.07-2.28,6.92-4.35,13.91-6.4,20.9-.13.43.45,1.41.93,1.63,6.27,2.97,12.59,5.86,19.05,8.84,4-4.21,4.76-9.76,4.21-15.58-.14-1.46-1.31-2.82-1.98-4.24-1.32-2.78-1.94-5.66-.97-8.67,1.33-4.17,4.79-5.71,8.85-4.02,5.78,2.41,8.56,8.22,6.29,14.09-1.97,5.1-4.25,10.1-6.77,14.95-4.32,8.3-8.48,16.75-13.59,24.56-3.25,4.97-8.01,8.98-12.29,13.23-.81.81-2.39,2.46-3.82.69-1.26-1.56-.41-3.14.69-4.51,2.01-2.53,4.21-4.93,6-7.61,3.66-5.48,7.11-11.12,10.8-16.94-6.89-3.35-13.19-6.4-19.67-9.55Zm-1.18,117.36c-1.04-4.51-2.5-9.01-3.03-13.62-.52-4.57-.11-9.25-.11-14.6-1.72,7.03-4.16,13.32-2.4,20.03.88,3.35,2.74,6.28,5.54,8.18Z" stroke-width="0" fill="currentColor" />
+          <path d="m551.92,230.13c3.21-1.62,6.5-3.08,9.6-4.87,15.13-8.76,28.47-19.71,35.94-35.79,7.94-17.1,11.12-35.31,8.59-54.32-1.43-10.74-3.94-21.07-9.95-30.19-8.18-12.41-19.58-20.79-33.56-25.71-1.41-.49-2.89-.81-4.23-1.45-7.33-3.47-14.54-1.46-21.83.19-9.15,2.08-18.39,3.85-27.83,3.27-4.53-.28-9.12-.84-13.49-1.98-10.89-2.85-16.96-12.05-15.96-23.48,1.37-15.59,12.75-26.57,28.32-28.08,27.31-2.64,51.14,5.92,72.62,22.08,16.68,12.54,29.88,28.07,38.02,47.42,14.15,33.66,10.05,65.8-9.02,96.41-6.39,10.26-14.58,19-24.58,25.77-9.06,6.14-19,10.49-30.14,11.34-.81.06-1.64-.07-2.46-.11-.01-.17-.03-.35-.04-.52Zm60.26-62c.28.09.57.18.85.27,1.47-6.09,3.42-12.11,4.34-18.29,3.01-20.17,1.82-39.83-9.83-57.44-2.96-4.47-6.98-8.54-11.31-11.71-9.33-6.84-25.94-9.51-37.49-6.82,1.15.29,2.1.54,3.06.76,17.95,4.21,32.27,13.64,41.98,29.5,7.26,11.87,9.48,25.18,10.34,38.78.53,8.39.11,16.74-1.94,24.95Z" stroke-width="0" fill="currentColor" />
+          <path d="m132.8,298.58c1.05-2.87,1.77-5.22,2.78-7.43.84-1.83.52-3.04-1.29-3.82-3.26-1.42-6.53-2.83-9.83-4.17-.49-.2-1.12-.02-1.68-.06-3.62-.26-7.24-.46-10.85-.85-.8-.09-1.52-.87-2.84-1.67,2.17-1.02,3.83-1.85,5.53-2.58,4.82-2.08,10.06-3.32,13.81-7.48,5.7-6.3,12.64-11.75,15.23-20.23,3.38-11.09,6.25-22.33,9.33-33.51.26-.95.45-1.92.68-2.88.25-.13.5-.26.75-.39.73,1.11,1.86,2.14,2.12,3.36.57,2.65.65,5.4,1.06,8.1.12.79.43,1.88,1.02,2.23,2.71,1.59,5.54,2.96,8.5,4.49,1.17-1.86,2.16-3.78,3.49-5.42.84-1.05,2.18-1.69,3.29-2.52.52,1.22,1.35,2.41,1.5,3.68,1.04,8.98,3.54,17.54,7.21,25.76,4.5,10.08,10.69,19.06,18.14,27.2.71.77,1.36,1.6,1.7,2.91-.86-.36-1.74-.67-2.57-1.1-8.6-4.48-17.22-8.93-25.77-13.5-1.73-.92-3.33-2.17-4.8-3.48-1.43-1.27-3.03-1.82-4.47-.69-.95.74-2.01,2.66-1.65,3.43.53,1.16,2.17,1.93,3.49,2.58,1.74.86,3.68,1.32,5.43,2.17,9.75,4.76,19.47,9.59,29.19,14.41.34.17.63.44,1.62,1.15-1.47.19-2.26.42-3.02.36-5.13-.39-10.25-1.25-15.37-1.18-12.03.18-24.03.93-35.47,5.25-5.1,1.93-10.24,3.74-16.22,5.91Z" stroke-width="0" fill="currentColor" />
+          <path d="m551.83,215.31c-7.24-.47-12.02-2.14-14.87-7.25-2.74-4.92-1.89-11.5,2.75-15.99,3.22-3.12,7.03-5.81,10.97-7.96,5.07-2.77,10.59-4.7,15.82-7.2,2.9-1.38,5.74-2.99,8.38-4.82,5.52-3.84,9.08-9.04,10.5-15.72.26-1.22,1.74-3.27,2.28-3.16,2.1.45,1.29,2.48,1.22,3.92-.3,6.19-.09,12.49-1.19,18.54-2.9,15.87-10.76,28.63-25.52,36.18-3.67,1.88-7.9,2.67-10.35,3.46Z" stroke-width="0" fill="currentColor" />
+          <path d="m388.75,112.92c-.22,2.34-1.07,4.71-3.56,5.84-5.45,2.47-8.46,7.14-11.26,12.03-1.6,2.8-2.94,5.63-2.97,9.04,0,1.33-1.3,2.66-2.01,3.99-.98-1.31-2.31-2.48-2.84-3.95-.75-2.05-.86-4.33-1.31-6.5-.88-4.24-4.06-6.21-7.83-6.99-3.3-.69-6.77-1.9-10.14.22-.35.22-1.7-.42-2.03-.98-1.45-2.48.31-7.47,2.94-8.78,4.45-2.21,8.51-5.15,10.24-9.84,1.4-3.77,1.5-8.02,2.25-12.04.34-1.84.79-3.67,1.37-5.45.19-.58.99-1.38,1.45-1.35.55.04,1.17.8,1.53,1.39,1.65,2.76,3.11,5.64,4.84,8.34,3.89,6.05,9.15,10.07,16.56,10.88,2.11.23,2.63,2.02,2.75,4.15Zm-19.66,14.72c2.43-3.57,4.78-7.13,7.26-10.6,1.03-1.45.92-2.14-.6-3.32-2.71-2.11-5.17-4.57-7.49-7.11-1.64-1.79-2.87-3.95-3.99-5.53-1.72,5.29-3.51,10.81-5.33,16.41,5.85.72,8.17,5.48,10.15,10.15Z" stroke-width="0" fill="currentColor" />
+          <path d="m446.47,150.83c.82,3.25,1.43,6.24,2.35,9.12,1.23,3.84,3.29,7.19,6.3,9.97,3.66,3.38,2.84,7-1.97,8.25-7.16,1.87-12.98,5.6-17.63,11.36-.79.98-2.41,1.28-3.65,1.89-.52-1.31-1.37-2.59-1.48-3.94-.19-2.29.26-4.63.13-6.93-.21-3.72-1.98-6.61-5.26-8.49-1.57-.9-2.97-1.98-2.78-4.03.2-2.22,1.98-2.85,3.76-3.43,7.02-2.27,13.09-5.95,17.61-11.92.19-.26.43-.5.69-.67.54-.36,1.11-.68,1.93-1.18Zm-9.3,28.11c3.05-1.95,6.56-4.18,9.67-6.17-1.39-4.39-2.77-8.71-4.03-12.68-3.5,2.81-7.21,5.78-10.48,8.4,1.59,3.44,3.22,6.96,4.83,10.45Z" stroke-width="0" fill="currentColor" />
+          <path d="m313.82,53.31c.12,4.74-1.73,7.75-4.56,8.59-2.77.82-5.89-.53-7.52-3.88-1.17-2.41-1.9-5.12-2.35-7.78-1.2-7.12-4.81-12.36-11.18-15.8-.97-.52-1.51-1.83-2.24-2.78,1.24-.49,2.55-1.54,3.7-1.39,4.91.64,9.47,2.36,13.32,5.6,5.82,4.88,10.12,10.67,10.83,17.44Z" stroke-width="0" fill="currentColor" />
+          <path d="m116,72.96c-2.43,2.76-4.82,5.55-7.29,8.27-3.82,4.2-5.72,9.22-6.54,14.75-.57,3.83-1.92,7.35-4.62,10.25-2.55,2.74-6.09,3.68-8.73,2.26-2.62-1.4-3.86-4.63-2.67-8.28.84-2.56,2-5.12,3.55-7.31,5.77-8.22,13.44-14.3,22.29-18.94,1.19-.63,2.52-.99,3.79-1.48.08.16.16.32.24.48Z" stroke-width="0" fill="currentColor" />
+          <path d="m415.2,37.82c1.59,6.55,5.05,11.23,10.47,14.62,2.52,1.58,2.71,3.72.47,5.69-4.43,3.9-7.09,8.64-7.81,14.53-.09.78-1.24,1.43-1.89,2.13-.62-.63-1.47-1.15-1.83-1.9-2.14-4.43-5.01-7.95-10.15-8.95-1.67-.32-3.67-.77-3.55-2.76.08-1.27,1.28-2.72,2.37-3.63,5.49-4.57,9.91-9.72,10.83-17.16.11-.89.72-1.72,1.1-2.57Zm6.15,17.51c-1.93-2.36-4.09-5-6.01-7.35-2.31,3.72-4.73,7.62-6.95,11.2,2.36,2.13,4.75,4.31,6.76,6.12,1.86-2.99,4-6.44,6.2-9.97Z" stroke-width="0" fill="currentColor" />
+          <path d="m22.53,200.96c1.08-.06,1.94-.09,2.8-.15,2.44-.16,4.89-.19,7.3-.55,1.79-.27,2.61.27,2.41,2.03-.49,4.32.1,8.41,2.15,12.29.26.49.01,1.24,0,1.87-.6-.03-1.3.12-1.79-.14-1.46-.76-2.9-1.6-4.25-2.55-1.71-1.2-3.17-1.51-4.84.17-.53.53-1.75.37-2.66.52-.14-.91-.71-2.08-.35-2.68,1.98-3.27,1.52-6.3-.38-9.35-.2-.31-.2-.74-.38-1.47Zm4.66,4.43c-.86,4,2.14,3.18,4.1,3.84v-4.07c-1.48.09-2.76.16-4.1.24Z" stroke-width="0" fill="currentColor" />
+          <path d="m15.21,188.22c2.12.06,4.83,3.05,4.81,5.29-.02,2.54-3.26,5.98-5.51,5.85-2.42-.14-5.27-2.97-5.24-5.19.05-3.05,3.04-6.04,5.94-5.96Z" stroke-width="0" fill="currentColor" />
+        </svg>
+        <span>MIRA</span>
+      </a>
+      <nav class="sidebar-nav" aria-label="Điều hướng chính">
+        <a id="nav-dashboard" role="link" aria-disabled="true"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg></span>Dashboard <small class="gr-soon">Sắp có</small></a>
+        <a id="nav-track" href="#/students"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-users"/></svg></span>Theo dõi học sinh</a>
+        <a id="nav-create" href="#/generator"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard"/></svg></span>Tạo đề ôn tập</a>
+        <a id="nav-grading" href="/grading"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard-check"/></svg></span>Chấm bài</a>
       </nav>
+      <form id="connect-form" class="connection-form">
+        <label for="teacher-token">Teacher token</label>
+        <input id="teacher-token" type="password" autocomplete="off" required>
+        <button class="primary" id="connect-button" type="submit">Kết nối</button>
+      </form>
+      <div class="gr-sidebar-bottom">
+        <div class="theme-picker">
+          <button id="theme-toggle" type="button" aria-label="Đổi bảng màu" aria-expanded="false" aria-controls="theme-options"><svg class="ic" width="32" height="32" aria-hidden="true"><use href="#i-palette"/></svg></button>
+          <div id="theme-options" class="theme-options" hidden></div>
+        </div>
+        <span class="gr-avatar" aria-hidden="true"><svg class="ic" width="22" height="22"><use href="#i-user"/></svg></span>
+      </div>
     </aside>
 
-    <div class="fg-card">
-      <div class="fg-topbar">
+    <main class="teacher-surface" id="teacher-content">
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <section id="view-grading" class="screen gr-view" data-view="grading" aria-labelledby="gr-title" hidden>
+        <header class="gr-header">
+          <div><h1 id="gr-title">Chấm bài</h1><p>Xem bài làm, đánh giá và phản hồi cho học sinh</p></div>
+          <button type="button" aria-describedby="gr-unavailable" disabled>Danh sách bài tập → <small class="gr-soon">Sắp có</small></button>
+        </header>
+        <p id="gr-unavailable" class="gr-summary" role="status">API giáo viên chưa cung cấp danh sách bài tập và bài nộp để chấm.</p>
+        <div class="gr-columns">
+          <section class="gr-panel" aria-labelledby="gr-list-title">
+            <h2 id="gr-list-title">Bài nộp</h2>
+            <p>Chưa có nguồn dữ liệu bài nộp.</p>
+          </section>
+          <section class="gr-panel" aria-labelledby="gr-answer-title">
+            <h2 id="gr-answer-title">Bài làm của học sinh</h2>
+            <p>Nội dung bài làm và hướng dẫn chấm sẽ hiện khi có bài nộp.</p>
+          </section>
+          <section class="gr-panel" aria-labelledby="gr-score-title">
+            <h2 id="gr-score-title">Điểm bài làm</h2>
+            <p>Điểm từng câu và nhận xét cần dữ liệu bài nộp.</p>
+          </section>
+        </div>
+        <footer class="gr-footer">
+          <p id="gr-actions-unavailable">API chưa hỗ trợ lưu điểm hoặc trả bài.</p>
+          <div class="gr-actions">
+            <button type="button" aria-describedby="gr-actions-unavailable" disabled>Lưu nháp</button>
+            <button type="button" class="gr-return" aria-describedby="gr-actions-unavailable" disabled>Trả bài &amp; tiếp theo →</button>
+          </div>
+        </footer>
+      </section>
+
+      <section id="view-dashboard" class="screen" aria-labelledby="dashboard-title">
+        <header class="screen-header">
+          <h1 id="dashboard-title">Dashboard</h1>
+          <div class="inline-fields">
+            <select id="dashboard-grade" aria-label="Lọc Dashboard theo lớp"><option value="">Tất cả lớp</option></select>
+            <select aria-label="Khoảng thời gian"><option>Tuần này</option></select>
+          </div>
+        </header>
+        <div class="kpi-grid">
+          <article class="card kpi"><h2>Tổng học sinh</h2><strong id="dashboard-total">--</strong></article>
+          <article class="card kpi"><h2>Hoàn thành ôn tập</h2><strong>-- / --</strong></article>
+          <article class="card kpi"><h2>Cần hỗ trợ</h2><strong>--</strong></article>
+        </div>
+        <div class="charts-grid">
+          <article class="card chart">
+            <h2>Tiến độ ôn tập trong tuần</h2>
+            <p class="muted">Số học sinh hoàn thành bài ôn tập</p>
+            <div class="chart-legend">Hoàn thành</div>
+            <div class="chart-axis" aria-hidden="true">
+              <span>30</span><i></i><span>20</span><i></i><span>10</span><i></i><span>0</span><i></i>
+              <div class="chart-days"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span></div>
+            </div>
+          </article>
+          <article class="card chart">
+            <h2>Kỹ năng cần củng cố</h2>
+            <div class="skill-tracks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </article>
+        </div>
+        <section class="card data-card" aria-labelledby="attention-title">
+          <header class="screen-header"><h2 id="attention-title">Học sinh cần quan tâm</h2><a class="inline-link" href="#/students">Xem tất cả →</a></header>
+          <div class="table-wrap"><table aria-labelledby="attention-title"><thead><tr><th scope="col">Học sinh</th><th scope="col">Lớp</th><th scope="col">Nội dung cần củng cố</th><th scope="col">Thao tác</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
+        </section>
+        <footer id="dashboard-updated" class="muted" hidden></footer>
+      </section>
+
+      <section id="view-students" class="screen" aria-labelledby="students-title" hidden>
+        <header class="screen-header">
+          <h1 id="students-title">Danh sách hồ sơ học sinh</h1>
+          <div class="inline-fields">
+            <button type="button" disabled title="API chưa hỗ trợ nhập danh sách">Nhập danh sách</button>
+            <button type="button" class="primary" disabled title="API chưa hỗ trợ thêm học sinh">+ Thêm học sinh</button>
+          </div>
+        </header>
+        <div class="kpi-grid">
+          <article class="card kpi"><h2>Tổng học sinh</h2><strong id="students-total">--</strong></article>
+          <article class="card kpi"><h2>Hồ sơ đầy đủ</h2><strong id="students-full">--</strong></article>
+          <article class="card kpi"><h2>Hồ sơ cần bổ sung</h2><strong id="students-incomplete">--</strong></article>
+        </div>
+        <div id="student-tabs" class="filter-tabs" role="group" aria-label="Lọc trạng thái">
+          <button type="button" data-filter="all" aria-pressed="true">Tất cả học sinh (0)</button>
+          <button type="button" data-filter="support" aria-pressed="false">Cần hỗ trợ (0)</button>
+          <button type="button" data-filter="incomplete" aria-pressed="false">Chưa đủ dữ liệu (0)</button>
+        </div>
+        <div class="card data-card">
+          <div class="student-toolbar inline-fields">
+            <input id="student-search" type="search" aria-label="Tìm theo tên hoặc mã học sinh" placeholder="Tìm theo tên hoặc mã học sinh…">
+            <select id="student-grade" aria-label="Lớp"><option value="">Tất cả lớp</option></select>
+            <select id="student-ability" aria-label="Mức độ năng lực"><option value="">Mức độ năng lực</option><option value="support">Cần hỗ trợ</option><option value="achieved">Đạt yêu cầu</option><option value="unknown">Chưa đánh giá</option></select>
+            <select id="student-completeness" aria-label="Dữ liệu hồ sơ"><option value="">Hồ sơ</option><option value="full">Đầy đủ</option><option value="incomplete">Cần bổ sung</option></select>
+            <span id="student-count-filtered" class="muted" role="status"></span>
+          </div>
+          <p id="roster-status" class="muted roster-status" role="status" hidden></p>
+          <div class="table-wrap"><table aria-labelledby="students-title"><thead><tr><th scope="col">Học sinh</th><th scope="col">Lớp</th><th scope="col">Bài đã làm</th><th scope="col">Mức độ năng lực</th><th scope="col">Dữ liệu hồ sơ</th><th scope="col">Thao tác</th></tr></thead><tbody id="student-rows"></tbody></table></div>
+          <div class="screen-header pagination"><p id="student-range" class="muted"></p><nav id="student-pages" class="inline-fields" aria-label="Phân trang học sinh"></nav></div>
+        </div>
+      </section>
+
+      <section id="view-review" class="screen" aria-label="Duyệt đề ôn tập" hidden>
+        <section class="card result-card" id="output" aria-labelledby="result-title" aria-busy="false">
+          <header class="screen-header"><h2 id="result-title">Kết quả</h2><button id="download-button" type="button" disabled>Tải JSON</button></header>
+          <div class="filter-tabs" role="tablist" aria-label="Kết quả tạo đề"><button id="exam-tab" type="button" role="tab" aria-selected="true" aria-controls="exam-pane">Bản nháp</button><button id="plan-tab" type="button" role="tab" aria-selected="false" aria-controls="plan-pane" tabindex="-1">Kế hoạch</button></div>
+          <div id="loading" class="operation-status" role="status" hidden><strong id="loading-title"></strong><p><span id="elapsed">0</span> giây · <span id="loading-help"></span></p></div>
+          <div id="exam-pane" role="tabpanel" aria-labelledby="exam-tab"><p class="empty muted">Bản nháp đề sẽ xuất hiện tại đây.</p></div>
+          <div id="plan-pane" role="tabpanel" aria-labelledby="plan-tab" hidden><p class="empty muted">Đề này chưa có kế hoạch để hiển thị.</p></div>
+        </section>
+      </section>
+      <div class="fg-topbar" id="detail-topbar" hidden>
         <a class="fg-pill fg-back" id="fg-back" href="#/"><svg class="ic ic-fill" width="22" height="22"><use href="#i-tri-left"/></svg><span id="fg-back-text">Quay lại</span></a>
         <ol class="fg-steps" id="fg-steps" aria-label="Các bước" hidden>
           <li id="step-1"><svg class="ic" width="16" height="16" id="step-1-icon"><use href="#i-check-circle"/></svg><a id="step-1-link" href="#/">1. Cấu hình</a></li>
@@ -110,7 +177,7 @@
         <svg class="ic" width="44" height="44"><use href="#i-lock"/></svg>
         <h2>Không có quyền truy cập</h2>
         <p id="fg-forbidden-msg">Teacher token không hợp lệ hoặc phiên làm việc đã hết hạn.</p>
-        <a class="fg-pill fg-pill-solid" href="#/">Quay lại và kết nối lại</a>
+        <a class="fg-pill fg-pill-solid" href="#/dashboard">Về Dashboard</a>
       </div>
       <div class="fg-full" id="fg-error" role="alert" hidden>
         <svg class="ic" width="44" height="44"><use href="#i-alert"/></svg>
@@ -119,20 +186,18 @@
         <button type="button" class="fg-pill fg-pill-solid" id="fg-error-retry">Thử lại</button>
       </div>
 
-      <!-- ═════════ MÀN 1: HỒ SƠ HỌC SINH  #/students/{id} ═════════ -->
       <section class="fg-view" id="view-profile" data-view="profile" aria-label="Hồ sơ học sinh" hidden>
         <div class="fg-skel" id="pf-skel" aria-hidden="true">
-          <div class="fg-sk fg-skeleton-1"></div>
-          <div class="fg-panels fg-skeleton-2"><div class="fg-sk fg-skeleton-3"></div><div class="fg-sk fg-skeleton-3"></div></div>
+          <div class="fg-sk"></div>
+          <div class="fg-panels"><div class="fg-sk"></div><div class="fg-sk"></div></div>
         </div>
         <div class="fg-body" id="pf-body">
           <div class="fg-headcard">
-            <div class="fg-name" id="pf-name">—</div>
+            <h1 class="fg-name" id="pf-name">—</h1>
             <div class="fg-info">
               <div class="fg-grade" id="pf-grade">Lớp —</div>
               <div class="fg-datastatus"><svg class="ic" width="15" height="15" id="pf-data-icon"><use href="#i-check-circle"/></svg><span id="pf-data-label">—</span></div>
             </div>
-            <div class="fg-vline" aria-hidden="true"></div>
             <div class="fg-stats">
               <div class="fg-stat"><span class="fg-stat-l">Số bài kiểm tra đã làm</span><span class="fg-stat-v" id="pf-exams">—</span></div>
               <div class="fg-stat"><span class="fg-stat-l">Kỹ năng đủ dữ liệu</span><span class="fg-stat-v" id="pf-ratio">—</span></div>
@@ -158,25 +223,19 @@
             <ol id="pf-log-list"></ol>
           </details>
 
-          <div class="fg-footer fg-footer-end">
+          <div class="fg-footer">
             <button type="button" class="fg-pill fg-cta" id="pf-generate"><span>Tạo đề ôn tập thích ứng</span><svg class="ic ic-fill" width="22" height="22"><use href="#i-tri-right"/></svg></button>
           </div>
         </div>
       </section>
 
-      <!-- ═════════ MÀN 2: CẤU HÌNH SINH ĐỀ  #/students/{id}/generate ═════════ -->
-      <section class="fg-view" id="view-config" data-view="config" aria-label="Cấu hình sinh đề" hidden>
-        <div class="fg-skel" id="cf-skel" aria-hidden="true">
-          <div class="fg-sk fg-skeleton-4"></div>
-          <div class="fg-sk fg-skeleton-1"></div>
-          <div class="fg-cols fg-skeleton-5"><div class="fg-sk fg-skeleton-6"></div><div class="fg-sk fg-skeleton-6"></div></div>
-        </div>
+      <section class="fg-view" id="view-config" data-view="config" aria-labelledby="config-title" hidden>
         <div class="fg-body" id="cf-body">
-          <h1 class="fg-title">Tạo đề ôn tập thích ứng</h1>
-          <div class="fg-headcard fg-headcard-cfg">
+          <h1 class="fg-title" id="config-title">Tạo đề ôn tập thích ứng</h1>
+          <div class="fg-headcard">
             <span class="fg-label-pill">Cấu hình sinh đề Toán tự luận cho:</span>
             <div class="fg-headright">
-              <div class="fg-name" id="cf-name">—</div>
+              <select class="fg-name" id="cf-student" aria-label="Chọn học sinh" disabled><option value="">Kết nối để tải học sinh</option></select>
               <div class="fg-info">
                 <div class="fg-grade" id="cf-grade">Lớp —</div>
                 <div class="fg-datastatus"><svg class="ic" width="15" height="15" id="cf-data-icon"><use href="#i-check-circle"/></svg><span id="cf-data-label">—</span></div>
@@ -184,21 +243,19 @@
             </div>
           </div>
 
-          <div class="fg-cols">
-            <div class="fg-stack fg-col-main">
+          <div class="fg-cols config-columns">
+            <div class="fg-stack">
               <!-- 1. Chế độ -->
               <section class="fg-card-in" aria-labelledby="cf-s1">
                 <h3 class="fg-sec" id="cf-s1"><span class="fg-num">1</span>Chế độ sinh đề</h3>
                 <div class="fg-modes" role="radiogroup" aria-label="Chế độ sinh đề">
-                  <label class="fg-mode is-selected" data-mode="adaptive">
+                  <label class="fg-mode">
                     <input type="radio" name="cf-mode" value="adaptive" checked>
-                    <span class="fg-radio" aria-hidden="true"></span>
                     <span class="fg-mode-t"><strong>Thích ứng theo lỗ hổng kiến thức</strong><small>Ưu tiên kỹ năng cần củng cố từ hồ sơ học sinh.</small></span>
                   </label>
-                  <label class="fg-mode is-disabled" data-mode="default_blueprint">
-                    <input type="radio" name="cf-mode" value="default_blueprint" disabled>
-                    <span class="fg-radio" aria-hidden="true"></span>
-                    <span class="fg-mode-t"><strong>Sử dụng khung chuẩn <em class="fg-soon">Sắp có</em></strong><small>Phân bố câu hỏi theo cấu trúc đề có sẵn.</small></span>
+                  <label class="fg-mode">
+                    <input type="radio" name="cf-mode" value="default_blueprint">
+                    <span class="fg-mode-t"><strong>Sử dụng khung chuẩn</strong><small>Phân bố câu hỏi theo cấu trúc đề có sẵn.</small></span>
                   </label>
                 </div>
               </section>
@@ -268,43 +325,38 @@
           </div>
           <div class="fg-busy" id="cf-busy" role="status" aria-live="polite" hidden><span class="fg-spin" aria-hidden="true"></span><span>Đang tạo đề… <span id="cf-elapsed">0</span> giây. Vui lòng giữ trang mở.</span></div>
 
-          <div class="fg-footer">
+          <div class="fg-footer config-footer">
             <button type="button" class="fg-pill fg-ghost" id="cf-cancel"><svg class="ic" width="18" height="18"><use href="#i-x"/></svg><span>Hủy</span></button>
             <button type="button" class="fg-pill fg-cta" id="cf-start" disabled><span id="cf-start-text">Bắt đầu tạo đề</span><svg class="ic" width="20" height="20"><use href="#i-wand"/></svg></button>
           </div>
         </div>
       </section>
 
-      <!-- ═════════ MÀN 3: BẢN NHÁP & XEM TRƯỚC  #/students/{id}/exams/{examId} ═════════ -->
-      <section class="fg-view" id="view-draft" data-view="draft" aria-label="Xem lại đề ôn tập" hidden>
+      <section class="fg-view" id="view-draft" data-view="draft" aria-labelledby="draft-title" hidden>
         <div class="fg-skel" id="dr-skel" aria-hidden="true">
-          <div class="fg-sk fg-skeleton-7"></div>
-          <div class="fg-sk fg-skeleton-8"></div>
-          <div class="fg-cols fg-skeleton-5"><div class="fg-sk fg-skeleton-9"></div><div class="fg-sk fg-skeleton-9"></div></div>
+          <div class="fg-sk"></div>
+          <div class="fg-sk"></div>
+          <div class="fg-cols draft-columns"><div class="fg-sk"></div><div class="fg-sk"></div></div>
         </div>
         <div class="fg-body" id="dr-body">
-          <h1 class="fg-title">Xem lại đề ôn tập thích ứng</h1>
-          <p class="fg-meta" id="dr-meta"></p>
-          <p class="fg-text" id="dr-quality-status" role="status"></p>
-          <div class="fg-headcard fg-headcard-dr">
-            <span class="fg-for">Đề ôn tập dành cho</span>
-            <div class="fg-name fg-name-sm" id="dr-name">—</div>
-            <div class="fg-info fg-info-sm">
-              <div class="fg-grade" id="dr-grade">Lớp —</div>
+          <header class="draft-heading">
+            <h1 class="fg-title" id="draft-title">Xem lại đề ôn tập thích ứng</h1>
+            <div class="draft-student">
+              <strong id="dr-name">—</strong>
+              <span id="dr-grade">Lớp —</span>
               <div class="fg-datastatus"><svg class="ic" width="14" height="14" id="dr-data-icon"><use href="#i-check-circle"/></svg><span id="dr-data-label">—</span></div>
             </div>
-            <div class="fg-vline fg-vline-sm" aria-hidden="true"></div>
-            <div class="fg-info fg-info-sm"><div class="fg-subject" id="dr-subject">Toán · Lớp 10</div><div class="fg-subject-sub" id="dr-subject-sub"></div></div>
-          </div>
+            <p class="fg-meta" id="dr-meta"></p>
+          </header>
 
           <div class="fg-alert" id="dr-alert" role="alert" hidden><div class="fg-alert-msg" id="dr-alert-msg"></div></div>
 
-          <div class="fg-cols fg-cols-dr">
+          <div class="fg-cols draft-columns">
             <div class="fg-stack fg-qlist" id="dr-questions"></div>
             <aside class="fg-stack fg-aside-dr">
               <div class="fg-card-in fg-side-card" aria-labelledby="dr-st">
                 <h3 class="fg-side-title" id="dr-st"><svg class="ic" width="21" height="21"><use href="#i-clipboard"/></svg>Tóm tắt đề ôn tập</h3>
-                <dl class="fg-kv fg-kv-sm">
+                <dl class="fg-kv">
                   <div><dt>Môn học</dt><dd id="dr-sum-subject">Toán · Lớp 10</dd></div>
                   <div><dt>Hình thức</dt><dd>Tự luận</dd></div>
                   <div><dt>Số câu · Thời lượng</dt><dd id="dr-sum-qd">—</dd></div>
@@ -314,7 +366,7 @@
                 <div class="fg-stack fg-stack-sm">
                   <h4 class="fg-sub">Phân bố mức độ</h4>
                   <div class="fg-bar fg-bar-sm" id="dr-dist-bar" aria-hidden="true"></div>
-                  <dl class="fg-kv fg-kv-sm" id="dr-dist-list"></dl>
+                  <dl class="fg-kv" id="dr-dist-list"></dl>
                 </div>
                 <hr class="fg-hr">
                 <div class="fg-stack fg-stack-sm">
@@ -335,16 +387,48 @@
             </aside>
           </div>
 
-          <div class="fg-footer">
-            <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-approve">Duyệt đề và rubric chấm</button>
-            <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-refresh">Tải lại bản mới nhất</button>
+          <details class="fg-card-in draft-grading" id="dr-grading-review" hidden>
+            <summary>Kiểm tra đáp án và tiêu chí chấm</summary>
+            <p class="fg-text">Kiểm tra đáp án và tiêu chí tạo từ các bước giải trước khi giao đề. Đáp án chấm cần là số hoặc biểu thức được hệ thống hỗ trợ.</p>
+            <div class="fg-stack" id="dr-grading-references"></div>
+          </details>
+          <div class="fg-footer draft-footer">
+            <p id="dr-delivery-status" class="draft-delivery-status" role="status" hidden></p>
             <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-save"><svg class="ic" width="18" height="18"><use href="#i-save"/></svg><span>Lưu bản nháp</span></button>
-            <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-deliver" disabled><span>Nhập bài làm và chấm</span><svg class="ic ic-fill" width="20" height="20"><use href="#i-tri-right"/></svg></button>
+            <div class="inline-fields">
+              <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-refresh" hidden>Tải lại bản mới nhất</button>
+              <a class="fg-pill fg-ghost fg-pill-sm" id="dr-return-profile" hidden>Quay lại Hồ sơ học sinh</a>
+              <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-open-grading" hidden>Mở trang chấm bài →</button>
+              <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-deliver" disabled><span id="dr-deliver-text">Duyệt &amp; Giao đề</span><svg class="ic ic-fill" width="20" height="20" aria-hidden="true"><use href="#i-tri-right"/></svg></button>
+            </div>
           </div>
         </div>
       </section>
-    </div>
+    </main>
   </div>
-
+  <svg class="ic-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m2 4a4 4 0 0 1 3 4v2"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a1.5 1.5 0 0 0 1-2.6 1.5 1.5 0 0 1 1-2.6h2a4 4 0 0 0 4-4C21 7 17 3 12 3Z"/><path d="M7.5 12h.01M9 7.5h.01M14 7.5h.01M17 11h.01" stroke-width="2.8"/></symbol>
+      <symbol id="i-tri-left" viewBox="0 0 24 24"><path d="M17 4v16L5 12z"/></symbol>
+      <symbol id="i-tri-right" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+      <symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2m-7 9 2 2 4-4"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    </defs>
+  </svg>
 </body>
 </html>

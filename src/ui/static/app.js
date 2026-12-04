@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const levels = {recognition: "Nhận biết", understanding: "Thông hiểu", application: "Vận dụng", advanced_application: "Vận dụng cao"};
 const strategies = {focused_practice: "Luyện tập kỹ năng cần củng cố", diagnostic_review: "Thăm dò năng lực", advanced_review: "Ôn tập nâng cao", standard: "Đề chuẩn"};
 const skillStates = {NO_DATA: "Chưa có dữ liệu", PARTIAL: "Cần thêm evidence", WEAK: "Cần củng cố", ACHIEVED: "Đạt mục tiêu"};
-const state = {token: "", connected: false, busy: false, students: [], topics: [], profile: null, config: null, exam: null, plan: null, tab: "exam", acceptedQuestions: new Set(), reviewStale: false};
+const state = {token: "", connected: false, busy: false, students: [], topics: [], config: null, exam: null, plan: null, tab: "exam", acceptedQuestions: new Set(), reviewStale: false};
 const initialExam = $("exam-pane").cloneNode(true);
 const initialPlan = $("plan-pane").cloneNode(true);
 
@@ -23,11 +23,9 @@ function announce(message, kind = "") {
 }
 
 function setControls() {
-  $("exam-fields").disabled = !state.connected || state.busy;
+  $("nav-grading").href = state.connected ? `/grading#token=${encodeURIComponent(state.token)}` : "/grading";
   $("teacher-token").disabled = state.busy;
   $("connect-button").disabled = state.busy;
-  $("retrieve-button").disabled = !state.connected || state.busy;
-  $("exam-id").disabled = state.busy;
   $("download-button").disabled = state.busy || !(state.tab === "exam" ? state.exam : state.plan);
   $("output").setAttribute("aria-busy", String(state.busy));
   document.querySelectorAll(".review-control").forEach((node) => {
@@ -66,8 +64,9 @@ async function api(path, {method = "GET", body, timeout = 15000} = {}) {
         EXAM_QUALITY_NEEDS_REVIEW: "Cấu hình hiện tại yêu cầu đánh giá W06 đầy đủ trước khi duyệt đề.",
         INVALID_QUALITY_REVIEW: "Đánh giá W06 gửi lên chưa hợp lệ hoặc thuộc nội dung đề cũ. Kiểm tra lại phiên bản, điểm và bằng chứng.",
         EXAM_REVISION_CONFLICT: "Đề đã thay đổi ở phiên khác. Bấm Tải lại bản mới nhất rồi kiểm tra lại từng câu trước khi duyệt.",
-        REGENERATION_UNSUPPORTED: "Tạo lại câu cần backend Qwen. Đề demo không hỗ trợ thao tác này.",
-        EXAM_NOT_FOUND: "Không tìm thấy mã đề này. Đề demo sẽ mất khi khởi động lại server."
+        NO_ELIGIBLE_REPLACEMENT: "Không có câu thay thế phù hợp. Đề hiện tại được giữ nguyên.",
+        REGENERATION_UNSUPPORTED: "Backend không hỗ trợ tạo lại câu này.",
+        EXAM_NOT_FOUND: "Không tìm thấy mã đề này trong kho đề của server."
       }[code];
       const details = (data.error?.details || []).map((d) => `${d.field}: ${d.reason}`).join("\n");
       const error = new Error([help || data.error?.message || "Yêu cầu chưa thực hiện được.", `[${code}]`, help ? data.error?.message : "", details].filter(Boolean).join("\n"));
@@ -104,75 +103,28 @@ function skillName(id) {
   return state.topics.flatMap((t) => t.skills).find((s) => s.skill_id === id)?.name || id || "—";
 }
 
-function formatMastery(record) {
-  if (!record) return "--/4";
-  if (!Number.isInteger(record.evidence_count) || record.evidence_count < 0) throw new Error("Evidence trong hồ sơ không hợp lệ.");
-  if (record.evidence_count === 0) return "--/4";
-  if (!Number.isFinite(record.mastery_score)) throw new Error("Hồ sơ có evidence nhưng thiếu điểm mastery hợp lệ.");
-  return `${record.mastery_score.toFixed(2)} / 4`;
-}
-
-async function loadProfile() {
-  state.profile = null;
-  $("profile").replaceChildren(element("p", "Đang tải hồ sơ…", "muted"));
-  if (!$("student").value) { $("profile").replaceChildren(element("p", "Chưa có học sinh để chọn.", "muted")); return; }
-  let profile;
-  try {
-    profile = await api(`/api/v1/students/${encodeURIComponent($("student").value)}/profile`);
-    profile.skill_mastery.forEach(formatMastery);
-  }
-  catch (error) { $("profile").replaceChildren(element("p", "Không tải được hồ sơ. Hãy chọn lại học sinh hoặc kết nối lại.", "muted")); throw error; }
-  state.profile = profile;
-  const heading = element("div", null, "profile-header");
-  heading.append(element("strong", profile.student_name), element("span", `Lớp ${profile.grade_level}`, "muted"));
-  const rows = state.topics.find((t) => t.topic_id === $("topic").value)?.skills || [];
-  $("profile").replaceChildren(heading);
-  for (const skill of rows) {
-    const record = profile.skill_mastery.find((s) => s.skill_id === skill.skill_id);
-    const row = element("div", null, "skill-row");
-    const label = element("div", skill.name);
-    label.append(element("small", `${skill.skill_id} · ${record?.evidence_count ?? 0} evidence`));
-    row.append(label, element("div", formatMastery(record), "skill-score"));
-    $("profile").append(row);
-  }
-  $("profile").append(element("p", `${profile.learning_history.length} bài trong lịch sử · Evidence được ghi theo từng kỹ năng.`, "field-help"));
-}
-
 async function connect() {
   state.token = $("teacher-token").value.trim();
   state.connected = false;
-  state.profile = null;
+  state.students = [];
+  state.studentsUpdatedAt = null;
   clearResults();
-  $("connection-state").textContent = "Chưa kết nối";
-  $("connection-state").classList.remove("connected");
-  $("demo-notice").hidden = true;
+  window.dispatchEvent(new Event("teacher-session-change"));
   try {
     const [students, topics, config] = await Promise.all([api("/api/v1/students"), api("/api/v1/topics"), api("/ui/config")]);
-    state.students = students.items; state.topics = topics.items; state.config = config;
-    $("student").replaceChildren(...state.students.map((s) => { const option = element("option", `${s.student_name} · ${s.student_id}`); option.value = s.student_id; return option; }));
-    $("topic").replaceChildren(...state.topics.map((t) => { const option = element("option", t.topic_name); option.value = t.topic_id; return option; }));
-    $("student-count").textContent = `(${state.students.length} hồ sơ)`;
+    state.students = students.items;
+    state.topics = topics.items;
+    state.config = config;
+    state.studentsUpdatedAt = new Date();
     state.connected = true;
-    $("connection-state").textContent = "Đã kết nối backend";
-    $("connection-state").classList.add("connected");
-    $("connection-title").textContent = "Phiên làm việc đã kết nối";
-    $("connection-help").textContent = `${state.students.length} hồ sơ · Token chỉ giữ trong bộ nhớ trang. Tải lại trang cần nhập token hoặc mở lại từ launcher.`;
-    $("runtime-label").textContent = config.backend === "qwen" ? `Model cấu hình: ${config.model}` : "Demo · Không gọi AI";
-    $("demo-notice").hidden = config.backend !== "fake";
     $("teacher-token").value = "";
-    $("teacher-token").placeholder = "Nhập token khác để kết nối lại";
-    await loadProfile();
+    $("connect-form").hidden = true;
+    window.dispatchEvent(new Event("teacher-session-change"));
   } catch (error) {
-    if (!state.connected) { state.token = ""; $("student").replaceChildren(element("option", "Kết nối để tải danh sách")); $("profile").replaceChildren(element("p", "Chưa tải hồ sơ.", "muted")); }
+    state.token = "";
+    $("connect-form").hidden = false;
     throw error;
   }
-}
-
-function requestBody() {
-  if (!$("exam-form").reportValidity()) return null;
-  if (!state.profile || state.profile.student_id !== $("student").value) throw new Error("Hãy tải hồ sơ học sinh trước khi tạo đề.");
-  return {student_id: $("student").value, generation_mode: "adaptive", selected_topic_ids: [$("topic").value],
-    total_questions: Number($("question-count").value), duration_minutes: Number($("duration").value)};
 }
 
 function switchTab(tab, focus = false) {
@@ -202,6 +154,45 @@ function warnings(items) {
   const details = element("details", null, "warnings");
   details.append(element("summary", `${items.length} lưu ý từ hệ thống`));
   const list = element("ul"); for (const item of items) list.append(element("li", item)); details.append(list); return details;
+}
+
+function canReplaceQuestion(exam, question) {
+  return exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && Boolean(question.template_instance));
+}
+
+function gradingReference(answer) {
+  // W08 limits integer literals to 1,000,000. Split a larger integer losslessly.
+  const match = /^([+-]?)([1-9]\d{6,17})$/.exec(answer);
+  if (!match || match[2] === "1000000") return answer;
+  const [, sign, digits] = match;
+  const chunks = digits.match(/\d{1,6}(?=(?:\d{6})*$)/g);
+  const expression = chunks.slice(1).reduce((prefix, chunk) => `(${prefix}*1000000+${Number(chunk)})`, chunks[0]);
+  return sign === "-" ? `-${expression}` : expression;
+}
+
+function gradingContexts(exam, references) {
+  return exam.questions.map((question) => {
+    const label = `Câu ${question.order_index}`;
+    const reference = references.get(question.question_id).value.trim();
+    if (!reference || reference.length > 180) throw new Error(`${label}: nhập đáp án chấm dài từ 1 đến 180 ký tự.`);
+    const skills = question.skill_ids;
+    const primary = question.target_skill_id ?? (skills.length === 1 ? skills[0] : null);
+    if (!primary || !skills.includes(primary)) throw new Error(`${label}: đề thiếu kỹ năng chính cho rubric chấm.`);
+    const rubric = question.grading_context?.rubric ?? question.step_solutions.map((step, index) => ({
+      id: `R${index + 1}`, description: step.explanation.trim(), skill_ids: [primary],
+    }));
+    if (!rubric.length || rubric.length > 32 || rubric.some((step) => !step.description || step.description.length > 16000)) {
+      throw new Error(`${label}: lời giải nguồn chưa đủ để lập rubric chấm.`);
+    }
+    return {question_id: question.question_id, reference_answer: gradingReference(reference), rubric};
+  });
+}
+
+function approveWithGrading(exam, references) {
+  return api(`/api/v1/exams/${encodeURIComponent(exam.exam_id)}/approve`, {
+    method: "POST",
+    body: {expected_revision: exam.revision, grading_contexts: gradingContexts(exam, references)},
+  });
 }
 
 function approvalReady(exam) {
@@ -297,7 +288,7 @@ function renderExam(exam) {
       });
       label.append(checkbox, element("span", "Đã kiểm tra câu hỏi, đáp án và rubric (tùy chọn)")); actions.append(label);
     }
-    if (exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && question.template_instance)) {
+    if (canReplaceQuestion(exam, question)) {
       const regenerate = element("button", "Tạo lại câu này", "secondary review-control");
       regenerate.type = "button";
       regenerate.setAttribute("aria-label", `Tạo lại câu ${question.order_index}`);
@@ -351,29 +342,11 @@ function acceptExam(exam) {
   renderExam(exam);
   state.plan = exam.planner_summary ? {...exam.planner_summary, questions: exam.questions.map((q) => ({source_id: q.source_ref.id, source_kind: q.source_ref.kind, source_status: "stored", target_skill_id: q.target_skill_id, cognitive_level: q.cognitive_level}))} : null;
   if (state.plan) renderPlan(state.plan);
-  else $("plan-pane").replaceChildren(element("div", "Đề này không kèm planner summary. Bạn có thể xem kế hoạch riêng từ cấu hình bên trái.", "result-body"));
+  else $("plan-pane").replaceChildren(element("div", "Đề này không kèm kế hoạch.", "result-body"));
   switchTab("exam");
 }
 
 $("connect-form").addEventListener("submit", (event) => { event.preventDefault(); operation("Đang kết nối và tải hồ sơ…", connect); });
-$("student").addEventListener("change", () => { clearResults(); operation("Đang tải hồ sơ học sinh…", loadProfile); });
-$("topic").addEventListener("change", () => { clearResults(); operation("Đang tải dữ liệu kỹ năng…", loadProfile); });
-$("exam-form").addEventListener("input", clearResults);
-$("plan-button").addEventListener("click", () => {
-  let body; try { body = requestBody(); } catch (error) { announce(error.message, "error"); return; } if (!body) return;
-  operation("Đang lập kế hoạch chọn câu…", async () => { state.plan = await api("/api/v1/exams/plan", {method: "POST", body}); renderPlan(state.plan); switchTab("plan"); announce("Đã lập kế hoạch. Chưa gọi Qwen và chưa lưu đề."); });
-});
-$("exam-form").addEventListener("submit", (event) => {
-  event.preventDefault(); let body; try { body = requestBody(); } catch (error) { announce(error.message, "error"); return; } if (!body) return;
-  operation("Đang tạo đề ôn tập…", async () => {
-    const timeout = (Number(state.config?.generation_timeout_seconds) || 180) * 1000 + 20000;
-    const exam = await api("/api/v1/exams/generate", {method: "POST", body, timeout});
-    acceptExam(exam); announce(`Đã tạo và lưu bản nháp ${exam.total_questions} câu. Mã đề: ${exam.exam_id}`);
-  }, state.config?.backend === "qwen");
-});
-$("retrieve-form").addEventListener("submit", (event) => { event.preventDefault(); const id = $("exam-id").value.trim(); if (!id) return;
-  operation("Đang mở đề đã lưu…", async () => { acceptExam(await api(`/api/v1/exams/${encodeURIComponent(id)}`)); announce("Đã mở đề đã lưu."); });
-});
 for (const tab of ["exam", "plan"]) {
   $(`${tab}-tab`).addEventListener("click", () => switchTab(tab));
   $(`${tab}-tab`).addEventListener("keydown", (event) => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { event.preventDefault(); switchTab(event.key === "Home" ? "exam" : event.key === "End" ? "plan" : tab === "exam" ? "plan" : "exam", true); } });
@@ -390,5 +363,5 @@ const bootstrapRoute = new URLSearchParams(window.location.hash.slice(1)).get("r
 if (bootstrapToken) history.replaceState(null, "", window.location.pathname + window.location.search);
 setControls();
 if (bootstrapToken) { $("teacher-token").value = bootstrapToken; operation("Đang kết nối phiên local…", connect).then(() => {
-  if (state.connected && bootstrapRoute && /^\/students\/[^/]+(?:\/exams\/[^/]+)?$/.test(bootstrapRoute)) window.location.hash = bootstrapRoute;
+  if (state.connected && bootstrapRoute && /^\/(?:dashboard|students(?:\/[^/]+(?:\/exams\/[^/]+)?)?|generator)$/.test(bootstrapRoute)) window.location.hash = bootstrapRoute;
 }); }

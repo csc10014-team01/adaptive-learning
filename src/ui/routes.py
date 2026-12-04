@@ -12,7 +12,8 @@ ASSETS = Path(__file__).resolve().parent / "static"
 
 
 def mount_ui(app, require_teacher):
-    mount_grading_ui(app)
+    mount_grading_ui(app, require_teacher)
+
     @app.get("/", include_in_schema=False)
     def index():
         return FileResponse(
@@ -24,6 +25,10 @@ def mount_ui(app, require_teacher):
                 "X-Content-Type-Options": "nosniff",
             },
         )
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return FileResponse(ASSETS / "favicon-mira.svg", media_type="image/svg+xml")
 
     @app.get(
         "/ui/config", dependencies=[Depends(require_teacher)], include_in_schema=False
