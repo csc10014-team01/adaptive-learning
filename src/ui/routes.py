@@ -12,7 +12,7 @@ ASSETS = Path(__file__).resolve().parent / "static"
 
 
 def mount_ui(app, require_teacher):
-    mount_grading_ui(app)
+    mount_grading_ui(app, require_teacher)
 
     @app.get("/", include_in_schema=False)
     def index():

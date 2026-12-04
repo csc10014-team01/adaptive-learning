@@ -67,6 +67,7 @@ def test_generate_approve_grade_retry_and_reopen_after_restart(tmp_path):
         assert response.status_code == 200, response.text
         exam = response.json()
         base = f"/api/v1/exams/{exam['exam_id']}"
+        assert client.get("/ui/grading/exams").json() == {"items": []}
         assert client.get(base + "/grading-context?revision=1").json()["error"]["code"] == "GRADING_EXAM_NOT_APPROVED"
         response = client.post(base + "/approve", json=review(exam))
         assert response.status_code == 200, response.text
@@ -77,7 +78,10 @@ def test_generate_approve_grade_retry_and_reopen_after_restart(tmp_path):
         assert prepared.status_code == 200, prepared.text
         prepared = prepared.json()
         assert prepared["student_id"] == REQUEST["student_id"]
+        assert prepared["grade_level"] == 10
         assert len(prepared["questions"]) == 2
+        assert prepared["questions"][0]["max_score"] == approved["questions"][0]["max_score"]
+        assert prepared["questions"][0]["cognitive_level"] == approved["questions"][0]["cognitive_level"]
         assert all(a["student_answer"] == "" for a in prepared["answers"])
         assert client.get(base + "/grading-context?revision=99").status_code == 404
 
@@ -90,6 +94,10 @@ def test_generate_approve_grade_retry_and_reopen_after_restart(tmp_path):
         client.app.state.exams.replace(ExamResponse.model_validate(newer), expected_revision=2)
         assert client.get(base + "/grading-context?revision=2").status_code == 200
         assert client.get(base + "/grading-context?revision=3").status_code == 409
+        assert client.get("/ui/grading/exams").json() == {"items": [{
+            "exam_id": exam["exam_id"], "exam_revision": 2,
+            "student_id": exam["student_id"], "title": exam["title"],
+        }]}
 
         request = {
             "mode": "approved_snapshot", "idempotency_key": "workflow-submission-1",

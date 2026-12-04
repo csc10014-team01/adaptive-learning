@@ -510,7 +510,7 @@ $("cf-cancel").addEventListener("click", () => { location.hash = "#/students"; }
 /* ═══════════════════════════════════════════════════════════
    MÀN 3: BẢN NHÁP & XEM TRƯỚC
 ═══════════════════════════════════════════════════════════ */
-const dr = {studentId: null, exam: null, profile: null, topics: [], seq: 0, busy: false, stale: false};
+const dr = {studentId: null, exam: null, profile: null, topics: [], seq: 0, busy: false, stale: false, delivering: false, references: new Map()};
 
 function questionCard(q, topics) {
   const card = el("article", null, "fg-q");
@@ -559,6 +559,7 @@ function renderDraft() {
   ].join("  ·  ");
 
   $("dr-questions").replaceChildren(...exam.questions.map((q) => questionCard(q, topics)));
+  renderGradingReferences(exam);
 
   /* Tóm tắt: số liệu tính từ chính các câu trong đề, không lấy từ kế hoạch */
   const counts = Object.fromEntries(LEVEL_KEYS.map((k) => [k, exam.questions.filter((q) => q.cognitive_level === k).length]));
@@ -574,11 +575,65 @@ function renderDraft() {
   updateDraftControls();
 }
 
+function renderGradingReferences(exam) {
+  const review = $("dr-grading-review");
+  const container = $("dr-grading-references");
+  review.hidden = exam.status !== "pending_teacher_review";
+  review.open = false;
+  dr.references.clear();
+  container.replaceChildren();
+  if (review.hidden) return;
+  for (const question of exam.questions) {
+    const field = el("div", null, "draft-grading-field");
+    const label = el("label", `Đáp án chấm câu ${question.order_index} · ${question.max_score} điểm`);
+    const input = el("input");
+    input.id = `dr-reference-${question.order_index}`;
+    input.maxLength = 180;
+    input.value = question.grading_context?.reference_answer ?? question.answer.correct_answer;
+    label.htmlFor = input.id;
+    const criteria = el("ol");
+    const descriptions = question.grading_context?.rubric.map((step) => step.description)
+      ?? question.step_solutions.map((step) => step.explanation);
+    for (const description of descriptions) criteria.append(el("li", description));
+    field.append(label, input, criteria);
+    container.append(field);
+    dr.references.set(question.question_id, input);
+  }
+}
+
+function gradingReady(exam) {
+  return exam?.status === "approved" && exam.questions.length > 0 && exam.questions.every((question) => question.grading_context);
+}
+
 function updateDraftControls() {
+  const approved = dr.exam?.status === "approved";
+  const ready = gradingReady(dr.exam);
+  const eligible = approvalReady(dr.exam);
+  const locked = dr.busy || dr.stale;
   for (const button of $("view-draft").querySelectorAll('[data-act="replace"]')) button.disabled = dr.busy || dr.stale;
-  for (const id of ["dr-regen-all", "dr-save", "dr-review"]) $(id).disabled = dr.busy || dr.stale;
+  for (const id of ["dr-regen-all", "dr-save"]) $(id).disabled = locked;
+  $("dr-save").hidden = approved;
   $("dr-refresh").hidden = !dr.stale;
   $("dr-refresh").disabled = dr.busy;
+  $("dr-deliver").hidden = approved;
+  $("dr-deliver").disabled = locked || !eligible || !state.connected;
+  $("dr-deliver-text").textContent = dr.delivering ? "Đang duyệt và giao đề…" : "Duyệt & Giao đề";
+  $("dr-open-grading").hidden = !ready;
+  $("dr-open-grading").disabled = locked || !state.connected;
+  const back = $("dr-return-profile");
+  back.hidden = !approved;
+  if (approved) back.href = `#/students/${enc(dr.exam.student_id)}`;
+  const status = $("dr-delivery-status");
+  status.classList.toggle("is-ready", ready);
+  if (ready) {
+    status.textContent = `Đã duyệt & Giao đề cho học sinh ${dr.profile.student_name} (${dr.exam.student_id}) ✓`;
+  } else if (approved) {
+    status.textContent = "Phiên bản này đã duyệt nhưng thiếu rubric chấm. Chọn Tạo lại toàn bộ đề để duyệt bản nháp mới.";
+  } else {
+    status.textContent = eligible ? "" : "Đề chưa đủ điều kiện duyệt. Kiểm tra báo cáo chất lượng hoặc tạo lại đề.";
+  }
+  status.hidden = !status.textContent;
+  for (const input of dr.references.values()) input.disabled = dr.busy || dr.stale;
 }
 
 function drBusy(on, message) {
@@ -666,13 +721,40 @@ $("dr-regen-all").addEventListener("click", drRegenerateAll);
 $("dr-refresh").addEventListener("click", () => {
   if (!dr.busy && dr.exam) loadDraftView(dr.studentId, dr.exam.exam_id);
 });
+async function deliverDraft() {
+  if (dr.busy || dr.stale || !state.connected || !approvalReady(dr.exam)) return;
+  const exam = dr.exam;
+  const seq = dr.seq;
+  dr.delivering = true;
+  drBusy(true, "Đang lưu rubric và duyệt đề…");
+  try {
+    const approved = await approveWithGrading(exam, dr.references);
+    if (seq !== dr.seq) return;
+    dr.exam = approved;
+    acceptExam(approved);
+    renderDraft();
+    setAlert("dr", "", "");
+  } catch (err) {
+    if (seq !== dr.seq) return;
+    if (isAuthError(err)) { showFull("forbidden", err.message); return; }
+    if (err.code === "EXAM_REVISION_CONFLICT") dr.stale = true;
+    else $("dr-grading-review").open = true;
+    setAlert("dr", "error", err.message);
+  } finally {
+    dr.delivering = false;
+    drBusy(false);
+    if (seq === dr.seq && view.current === "draft" && gradingReady(dr.exam)) $("dr-open-grading").focus();
+  }
+}
+
+$("dr-deliver").addEventListener("click", deliverDraft);
+$("dr-open-grading").addEventListener("click", () => {
+  if (dr.busy || dr.stale || !state.connected || !gradingReady(dr.exam)) return;
+  const {exam_id, revision} = dr.exam;
+  window.location.assign(`/grading?exam_id=${enc(exam_id)}&revision=${revision}#token=${enc(state.token)}`);
+});
 $("dr-save").addEventListener("click", () => {
   if (dr.exam) setAlert("dr", "ok", `Bản nháp đã được lưu tự động khi tạo đề. Mở lại bất cứ lúc nào bằng mã ${dr.exam.exam_id} (phiên bản ${dr.exam.revision || 1}).`);
-});
-$("dr-review").addEventListener("click", () => {
-  if (!dr.exam || dr.busy || dr.stale) return;
-  acceptExam(dr.exam);
-  location.hash = "#/review";
 });
 
 /* ═══════════════════════════════════════════════════════════
@@ -722,63 +804,6 @@ function handleRoute() {
 
 window.addEventListener("hashchange", handleRoute);
 setTimeout(handleRoute, 0);
-
-const themes = {
-  default: "Gốc",
-  "light-violet": "Sáng — Xanh tím",
-  "dark-pinkblue": "Tối — Hồng xanh",
-  "dark-yellowpurple": "Tối — Vàng tím",
-};
-const themeKey = "math-studio-theme";
-const themeToggle = $("theme-toggle");
-const themeOptions = $("theme-options");
-let activeTheme = "default";
-let themeSlots = Object.keys(themes).slice(1);
-try {
-  const saved = JSON.parse(localStorage.getItem(themeKey));
-  if (Array.isArray(saved?.slots)) {
-    const order = [saved.active, ...saved.slots];
-    if (order.length === 4 && new Set(order).size === 4 && order.every((key) => Object.hasOwn(themes, key))) {
-      activeTheme = saved.active;
-      themeSlots = saved.slots;
-    }
-  }
-} catch { /* The current page can still use the palette. */ }
-
-function toggleThemePicker(open) {
-  themeOptions.hidden = !open;
-  themeToggle.setAttribute("aria-expanded", String(open));
-}
-
-function renderTheme() {
-  document.documentElement.dataset.theme = activeTheme;
-  themeToggle.title = `Bảng màu hiện tại: ${themes[activeTheme]}`;
-  themeOptions.replaceChildren(...themeSlots.map((key, index) => {
-    const dot = el("button", null, "theme-dot");
-    dot.type = "button";
-    dot.dataset.theme = key;
-    dot.title = themes[key];
-    dot.setAttribute("aria-label", themes[key]);
-    dot.addEventListener("click", () => {
-      themeSlots[index] = activeTheme;
-      activeTheme = key;
-      try { localStorage.setItem(themeKey, JSON.stringify({active: activeTheme, slots: themeSlots})); }
-      catch { /* The theme still applies to this page. */ }
-      renderTheme();
-      themeOptions.children[index].focus();
-    });
-    return dot;
-  }));
-}
-
-themeToggle.addEventListener("click", () => toggleThemePicker(themeOptions.hidden));
-themeToggle.parentElement.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    themeToggle.focus();
-    toggleThemePicker(false);
-  }
-});
-renderTheme();
 
 const roster = {tab: "all", page: 1, pageSize: 10, details: new Map(), pending: 0};
 const tabLabels = {all: "Tất cả học sinh", support: "Cần hỗ trợ", incomplete: "Chưa đủ dữ liệu"};

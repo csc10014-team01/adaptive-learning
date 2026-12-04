@@ -1,8 +1,9 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const state = {token: "", connected: false, busy: false, context: null, applied: "", editors: [],
-  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null, answerMode: ""};
+const state = {token: "", connected: false, busy: false, loadingExam: false, exams: [], editors: [],
+  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null};
+let connecting = false;
 
 function node(tag, text, className) {
   const result = document.createElement(tag);
@@ -19,11 +20,14 @@ function notice(message, error = false) {
 }
 
 function controls() {
-  $("start").disabled = !state.connected || state.busy;
+  $("connect-form").hidden = connecting || state.connected;
+  $("connection").setAttribute("data-connected", String(state.connected));
+  $("start").disabled = !state.connected || state.busy || state.loadingExam;
   $("download").disabled = !state.envelope || state.envelope.metadata.state !== "COMPLETED";
   $("output").setAttribute("aria-busy", String(state.busy));
-  $("load-approved").disabled = !state.connected || state.busy;
-  $("import-approved").disabled = state.busy;
+  $("load-approved").disabled = !state.connected || state.busy || state.loadingExam;
+  $("start").disabled ||= !state.approved;
+  $("approved-picker").disabled = !state.connected || state.busy || state.loadingExam || !state.exams.length;
   $("load-history").disabled = !state.connected;
 }
 
@@ -51,19 +55,19 @@ function answerEditors(data) {
       ids.length !== answerIds.length || ids.some(id => !answerIds.includes(id))) throw new Error("Phải có đúng một bản ghi answer cho mỗi question_id; không thêm, thiếu hoặc trùng câu.");
   const editors = [];
   const container = node("div");
-  data.questions.forEach(q => {
+  data.questions.forEach((q, index) => {
     const answer = data.answers.find(a => a.question_id === q.question_id);
     if (typeof answer.student_answer !== "string") throw new Error(`Thiếu student_answer dạng văn bản cho ${q.question_id}.`);
     const section = node("section", undefined, "answer-editor");
-    section.append(node("h3", q.question_id), node("p", q.question_text));
-    const label = node("label", "Bài làm nguyên văn");
+    const heading = node("div", undefined, "inline");
+    heading.append(node("h3", `Câu ${index + 1}`));
+    if (levelLabels[q.cognitive_level]) heading.append(node("span", levelLabels[q.cognitive_level], "badge"));
+    if (Number.isFinite(q.max_score)) heading.append(node("span", `Tối đa ${q.max_score.toLocaleString("vi-VN")} điểm`, "badge"));
+    section.append(heading, node("p", q.question_text));
+    const label = node("label", `Bài làm câu ${index + 1}`);
     const editor = node("textarea");
     editor.id = `answer-${editors.length}`; label.htmlFor = editor.id;
     editor.value = answer.student_answer;
-    editor.addEventListener("input", () => {
-      if (state.answerMode === "approved_snapshot") $("approved-answers").value = JSON.stringify(
-        state.editors.map(e => ({question_id: e.question_id, student_answer: e.editor.value})), null, 2);
-    });
     section.append(label, editor); container.append(section);
     editors.push({question_id: q.question_id, editor});
   });
@@ -72,61 +76,100 @@ function answerEditors(data) {
   $("answer-editors").hidden = false;
 }
 
-function applyInput() {
-  const data = JSON.parse($("input-json").value);
-  if (data.mode !== "experimental" || !Array.isArray(data.questions) || !Array.isArray(data.answers) ||
-      data.questions.length < 1 || data.questions.length > 10) throw new Error("Cần experimental request với questions và answers (1–10 câu).");
-  answerEditors(data);
-  state.context = data; state.applied = $("input-json").value; state.answerMode = "experimental";
-  notice("Đã nạp dữ liệu thử nghiệm. Có thể sửa trực tiếp bài làm nguyên văn bên dưới.");
+const levelLabels = {recognition: "Nhận biết", understanding: "Thông hiểu", application: "Vận dụng", advanced_application: "Vận dụng cao"};
+
+async function loadExamList() {
+  const {items} = await api("/ui/grading/exams");
+  state.exams = items;
+  const placeholder = node("option", items.length ? "Chọn đề và học sinh…" : "Chưa có đề sẵn sàng chấm");
+  placeholder.value = "";
+  $("approved-picker").replaceChildren(placeholder, ...items.map((exam, index) => {
+    const option = node("option", `${exam.title} · ${exam.student_id} · rev ${exam.exam_revision}`);
+    option.value = String(index);
+    return option;
+  }));
+  const selected = items.findIndex(exam => exam.exam_id === state.approved?.exam_id && exam.exam_revision === state.approved.exam_revision);
+  $("approved-picker").value = selected < 0 ? "" : String(selected);
+  controls();
 }
 
 async function loadApproved() {
+  if (state.loadingExam || state.busy) return;
   const id = $("exam-id").value.trim();
   const revision = Number($("revision").value);
   if (!id || !Number.isInteger(revision) || revision < 1) throw new Error("Nhập mã đề và revision nguyên dương.");
-  const data = await api(`/api/v1/exams/${encodeURIComponent(id)}/grading-context?revision=${revision}`);
-  if (state.answerMode === "approved_snapshot" && state.approved?.exam_id === data.exam_id && state.approved.exam_revision === data.exam_revision) {
-    const existing = new Map(state.editors.map(e => [e.question_id, e.editor.value]));
-    data.answers = data.answers.map(a => ({...a, student_answer: existing.get(a.question_id) ?? a.student_answer}));
+  state.loadingExam = true;
+  controls();
+  try {
+    const data = await api(`/api/v1/exams/${encodeURIComponent(id)}/grading-context?revision=${revision}`);
+    const sameRevision = state.approved?.exam_id === data.exam_id && state.approved.exam_revision === data.exam_revision;
+    if (sameRevision) {
+      const existing = new Map(state.editors.map(e => [e.question_id, e.editor.value]));
+      data.answers = data.answers.map(a => ({...a, student_answer: existing.get(a.question_id) ?? a.student_answer}));
+    }
+    answerEditors(data);
+    state.approved = data;
+    if (!sameRevision) {
+      state.envelope = null;
+      $("progress").max = data.questions.length;
+      $("progress").value = 0;
+      $("job-id").value = "";
+      $("status").textContent = "Chưa bắt đầu";
+      $("job-label").textContent = `Đề ${data.exam_id} · revision ${data.exam_revision}`;
+      $("time").textContent = "";
+      $("retry-hint").textContent = "";
+      $("job-history").replaceChildren();
+      $("feedback").hidden = true;
+      $("results").replaceChildren(node("p", "Kết quả từng câu sẽ xuất hiện ở đây.", "empty"));
+    }
+    $("exam-title").textContent = data.title || "Đề đã duyệt";
+    const summary = [
+      ["Mã đề", data.exam_id], ["Revision", data.exam_revision], ["Học sinh", data.student_id],
+      ["Môn học", data.grade_level ? `Toán · Lớp ${data.grade_level}` : "Toán"], ["Số câu", data.questions.length],
+    ];
+    $("exam-details").replaceChildren(...summary.map(([label, value]) => {
+      const group = node("div");
+      group.append(node("dt", label), node("dd", value));
+      return group;
+    }));
+    $("exam-summary").hidden = false;
+    $("manual-exam").open = false;
+    notice(`Đã nạp ${data.questions.length} câu của đề ${id}, revision ${revision}.`);
+    updateBackLink();
+  } finally {
+    state.loadingExam = false;
+    controls();
   }
-  answerEditors(data); state.approved = data; state.answerMode = "approved_snapshot";
-  $("student-id").value = data.student_id;
-  $("approved-answers").value = JSON.stringify(data.answers, null, 2);
-  notice(`Đã nạp ${data.questions.length} câu của đề ${id}, revision ${revision}. Nhập bài làm nguyên văn; ô trống là câu học sinh bỏ trống.`);
-  updateBackLink();
 }
 
 function updateBackLink() {
   const route = state.approved ? `/students/${encodeURIComponent(state.approved.student_id)}/exams/${encodeURIComponent(state.approved.exam_id)}` : "/";
   $("back-to-exam").href = `/#token=${encodeURIComponent(state.token)}&route=${encodeURIComponent(route)}`;
-  $("back-to-exam").textContent = state.approved ? "← Quay lại đề đã duyệt" : "MIRA · Tạo đề";
+  $("back-to-exam").textContent = state.approved ? "◄ Quay lại đề đã duyệt" : "◄ Về MIRA";
+  for (const [id, route] of [
+    ["grading-brand", "/dashboard"], ["grading-nav-dashboard", "/dashboard"],
+    ["grading-nav-students", "/students"], ["grading-nav-generator", "/generator"],
+  ]) {
+    $(id).href = `/#token=${encodeURIComponent(state.token)}&route=${encodeURIComponent(route)}`;
+  }
 }
 
 function requestBody() {
-  let body;
-  if ($("mode").value === "experimental") {
-    if (!state.context || state.answerMode !== "experimental" || state.applied !== $("input-json").value) throw new Error("Bấm Áp dụng JSON vào ô bài làm trước khi bắt đầu.");
-    body = {...state.context, answers: state.editors.map(e => ({question_id: e.question_id, student_answer: e.editor.value}))};
-  } else {
-    body = {mode: "approved_snapshot", exam_id: $("exam-id").value.trim(),
-      exam_revision: Number($("revision").value), student_id: $("student-id").value.trim(),
-      answers: state.approved && state.answerMode === "approved_snapshot"
-        ? state.editors.map(e => ({question_id: e.question_id, student_answer: e.editor.value}))
-        : JSON.parse($("approved-answers").value)};
-    if (state.approved && state.answerMode === "approved_snapshot") {
-      if (body.exam_id !== state.approved.exam_id || body.exam_revision !== state.approved.exam_revision || body.student_id !== state.approved.student_id)
-        throw new Error("Thông tin đề đã đổi. Nạp lại đúng phiên bản trước khi chấm.");
-      body.answers = state.editors.map(e => ({question_id: e.question_id, student_answer: e.editor.value}));
-    }
+  if (!state.approved) throw new Error("Nạp đề đã duyệt trước khi bắt đầu chấm.");
+  const {exam_id, exam_revision, student_id} = state.approved;
+  if ($("exam-id").value.trim() !== exam_id || Number($("revision").value) !== exam_revision) {
+    throw new Error("Thông tin đề đã đổi. Nạp lại đúng phiên bản trước khi chấm.");
   }
-  delete body.idempotency_key;
+  const body = {
+    mode: "approved_snapshot", exam_id, exam_revision, student_id,
+    answers: state.editors.map(e => ({question_id: e.question_id, student_answer: e.editor.value})),
+  };
   const serialized = JSON.stringify(body);
   if (serialized !== state.lastBody) {
     state.lastBody = serialized; state.lastKey = crypto.randomUUID();
   }
   // A transport failure may hide successful admission. Retrying the same input
-  // reuses this key; changing any input creates a new explicit experiment.
+  // reuses this key; changing any input starts a new grading job.
   return {...body, idempotency_key: state.lastKey};
 }
 
@@ -134,7 +177,7 @@ function render(envelope) {
   state.envelope = envelope;
   const m = envelope.metadata;
   $("job-id").value = m.job_id;
-  $("job-label").textContent = `${m.experimental ? "THỬ NGHIỆM" : `ĐỀ ĐÃ DUYỆT · revision ${m.exam_revision}`} · ${m.job_id}`;
+  $("job-label").textContent = `Đề ${m.test_id || envelope.result.test_id} · revision ${m.exam_revision} · ${m.job_id}`;
   $("progress").max = m.total_questions; $("progress").value = m.completed_questions;
   const processing = {QUEUED: "Đang chờ xử lý", RUNNING: "Đang xử lý", COMPLETED: "Đã xử lý hết các câu",
     FAILED: "Xử lý bị lỗi kỹ thuật", INTERRUPTED: "Xử lý bị gián đoạn; kết quả đã lưu được giữ lại"};
@@ -151,9 +194,11 @@ function render(envelope) {
   for (const submission of envelope.result.submissions) {
     const grade = submission.grading_result;
     const section = node("article", undefined, "question-result");
-    section.append(node("h3", submission.question_id), node("span",
-      grade.overall_result === "UNCERTAIN" ? "UNCERTAIN · Chưa kết luận" : grade.overall_result,
-      `verdict ${grade.overall_result}`));
+    const currentExam = state.approved && state.approved.exam_id === m.test_id && state.approved.exam_revision === m.exam_revision;
+    const index = currentExam ? state.approved.questions.findIndex(q => q.question_id === submission.question_id) : -1;
+    const verdicts = {CORRECT: "Đúng", INCORRECT: "Chưa đúng", UNCERTAIN: "Chưa kết luận"};
+    section.append(node("h3", index < 0 ? submission.question_id : `Câu ${index + 1}`),
+      node("span", verdicts[grade.overall_result], `verdict ${grade.overall_result}`));
     const progress = m.questions.find(q => q.question_id === submission.question_id);
     if (progress) {
       section.append(node("p", `${Number(progress.seconds).toFixed(1)} giây`, "hint"));
@@ -198,53 +243,40 @@ function poll(jobId, epoch) {
 
 $("connect-form").addEventListener("submit", async event => {
   event.preventDefault(); state.token = $("token").value;
+  connecting = true;
+  $("connection").textContent = "Đang kết nối…";
+  controls();
   try {
     await api("/ui/config"); state.connected = true; $("token").value = "";
     $("connection").textContent = "Đã kết nối"; notice("");
     updateBackLink();
-    if ($("mode").value === "approved_snapshot" && $("exam-id").value.trim()) {
+    if ($("exam-id").value.trim()) {
       try { await loadApproved(); } catch (error) { notice(error.message, true); }
     }
+    try { await loadExamList(); } catch (error) {
+      if (!state.approved && $("notice").hidden) notice(error.message, true);
+    }
   } catch (error) { state.connected = false; $("connection").textContent = "Chưa kết nối"; notice(error.message, true); }
-  controls();
+  finally { connecting = false; controls(); }
 });
-$("mode").addEventListener("change", () => {
-  const experimental = $("mode").value === "experimental";
-  $("experimental-fields").hidden = !experimental; $("answer-editors").hidden = state.answerMode !== $("mode").value;
-  $("approved-fields").hidden = experimental;
-});
-$("example").addEventListener("click", async () => {
-  try {
-    const response = await fetch("/ui/assets/grading-example.json");
-    if (!response.ok) throw new Error("Không tải được ví dụ tổng hợp.");
-    $("input-json").value = JSON.stringify(await response.json(), null, 2); applyInput();
-  } catch (error) { notice(error.message, true); }
-});
-$("import").addEventListener("change", async () => {
-  try {
-    const file = $("import").files[0]; if (!file) return;
-    if (file.size > 512000) throw new Error("JSON vượt giới hạn nhập 500 KB.");
-    $("input-json").value = await file.text(); applyInput();
-  } catch (error) { notice(error.message, true); }
-});
-$("apply-input").addEventListener("click", () => { try { applyInput(); } catch (error) { notice(error.message, true); } });
-$("load-approved").addEventListener("click", async () => {
+$("approved-picker").addEventListener("change", async () => {
+  const selected = $("approved-picker").value;
+  if (!selected) return;
+  const exam = state.exams[Number(selected)];
+  $("exam-id").value = exam.exam_id;
+  $("revision").value = String(exam.exam_revision);
   try { await loadApproved(); } catch (error) { notice(error.message, true); }
 });
-$("import-approved").addEventListener("click", () => {
-  try {
-    if (!state.approved) throw new Error("Nạp câu hỏi của phiên bản đã duyệt trước khi nhập bài làm.");
-    answerEditors({...state.approved, answers: JSON.parse($("approved-answers").value)});
-    state.answerMode = "approved_snapshot";
-    notice("Đã nhập bài làm JSON. Có thể kiểm tra và sửa từng ô trước khi chấm.");
-  } catch (error) { notice(error.message, true); }
+$("load-approved").addEventListener("click", async () => {
+  try { await loadApproved(); } catch (error) { notice(error.message, true); }
 });
 $("load-history").addEventListener("click", async () => {
   try {
     const query = state.approved ? `?exam_id=${encodeURIComponent(state.approved.exam_id)}` : "";
     const data = await api(`/api/v1/grading/jobs${query}`);
     const list = node("div");
-    for (const job of data.items) {
+    const jobs = data.items.filter(job => !job.experimental);
+    for (const job of jobs) {
       const button = node("button", `${job.test_id} · ${job.state} · ${job.created_at}`, "secondary");
       button.type = "button";
       button.addEventListener("click", async () => {
@@ -252,16 +284,18 @@ $("load-history").addEventListener("click", async () => {
           stopPolling(); const epoch = state.epoch;
           const result = await api(`/api/v1/grading/jobs/${encodeURIComponent(job.job_id)}`);
           if (epoch !== state.epoch) return;
+          if (result.metadata.experimental) throw new Error("Kết quả này không thuộc đề đã duyệt.");
           render(result); notice(""); if (state.busy) poll(job.job_id, epoch);
         } catch (error) { notice(error.message, true); }
       });
       list.append(button);
     }
-    if (!data.items.length) list.append(node("p", "Chưa có lần chấm nào được lưu."));
+    if (!jobs.length) list.append(node("p", "Chưa có lần chấm nào được lưu."));
     $("job-history").replaceChildren(list);
   } catch (error) { notice(error.message, true); }
 });
 $("start").addEventListener("click", async () => {
+  if (!state.connected || state.busy || state.loadingExam) return;
   try {
     const body = requestBody(); stopPolling(); const epoch = state.epoch;
     state.busy = true; controls(); notice("");
@@ -277,6 +311,7 @@ $("reopen-form").addEventListener("submit", async event => {
   try {
     const envelope = await api(`/api/v1/grading/jobs/${encodeURIComponent($("job-id").value.trim())}`);
     if (epoch !== state.epoch) return;
+    if (envelope.metadata.experimental) throw new Error("Kết quả này không thuộc đề đã duyệt.");
     render(envelope); notice(""); if (state.busy) poll(envelope.metadata.job_id, epoch);
   } catch (error) { notice(error.message, true); state.busy = false; controls(); }
 });
@@ -289,9 +324,7 @@ $("download").addEventListener("click", () => {
 
 const entry = new URLSearchParams(window.location.search || "");
 if (entry.has("exam_id")) {
-  $("mode").value = "approved_snapshot";
   $("exam-id").value = entry.get("exam_id"); $("revision").value = entry.get("revision") || "";
-  $("experimental-fields").hidden = true; $("approved-fields").hidden = false;
 }
 const fragment = new URLSearchParams(window.location.hash.slice(1));
 if (fragment.has("token")) {

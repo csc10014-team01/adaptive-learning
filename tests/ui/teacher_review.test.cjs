@@ -349,6 +349,12 @@ async function run() {
   }
   {
     const h = harness('fake', true);
+    h.state.token = 'synthetic+token';
+    h.run('setControls()');
+    assert.equal(h.get('nav-grading').href, '/grading#token=synthetic%2Btoken');
+    h.state.connected = false;
+    h.run('setControls()');
+    assert.equal(h.get('nav-grading').href, '/grading');
     for (const hash of ['#/grading', '#/grading/submission%201']) {
       h.location.hash = hash;
       const route = h.run('parseRoute()');

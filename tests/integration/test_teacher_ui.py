@@ -43,7 +43,7 @@ def test_ui_assets_are_public_but_do_not_embed_credentials_or_profiles():
         assert page.headers["cache-control"] == "no-store"
         for element_id in ("cf-student", "view-profile", "view-config", "view-draft", "view-grading"):
             assert f'id="{element_id}"' in page.text
-        assert 'id="nav-grading" href="#/grading"' in page.text
+        assert 'id="nav-grading" href="/grading"' in page.text
         assert 'id="nav-dashboard" role="link" aria-disabled="true"' in page.text
         assert 'aria-describedby="gr-actions-unavailable" disabled' in page.text
         assets = TeacherAssets()
@@ -63,7 +63,7 @@ def test_ui_assets_are_public_but_do_not_embed_credentials_or_profiles():
         assert paths and all(path.get("fill") == "currentColor" for path in paths)
         assert [path.get("d") for path in paths] == [path.get("d") for path in original_svg.findall("{*}path")]
         assert assets.stylesheets == ["/ui/assets/style.css", "/ui/assets/figma.css"]
-        assert assets.scripts == ["/ui/assets/app.js", "/ui/assets/views.js"]
+        assert assets.scripts == ["/ui/assets/theme.js", "/ui/assets/app.js", "/ui/assets/views.js"]
         for path in assets.stylesheets + assets.scripts:
             result = client.get(path)
             assert result.status_code == 200, path
@@ -74,6 +74,27 @@ def test_ui_assets_are_public_but_do_not_embed_credentials_or_profiles():
             else:
                 assert content_type in {"text/javascript", "application/javascript"}, path
         assert client.get("/ui/assets/does-not-exist.js").status_code == 404
+
+
+def test_grading_page_loads_shared_mira_design_assets():
+    with TestClient(create_app(backend="fake", teacher_token=TOKEN)) as client:
+        page = client.get("/grading?exam_id=EX_ui&revision=2")
+        assert page.status_code == 200
+        assert "<h1>Chấm bài tự luận</h1>" in page.text
+        assert 'id="approved-picker"' in page.text
+        assert 'id="experimental-fields"' not in page.text
+        assert client.get("/ui/grading/exams").status_code == 401
+        assert client.get("/ui/grading/exams", headers=HEADERS).json() == {"items": []}
+        assert 'class="teacher-shell"' in page.text and 'class="brand-mark"' in page.text
+        assert 'id="grading-nav-grading" href="#grading-main" aria-current="page"' in page.text
+        assets = TeacherAssets()
+        assets.feed(page.text)
+        assert assets.stylesheets == ["/ui/assets/style.css", "/ui/assets/figma.css", "/ui/assets/grading.css"]
+        assert assets.scripts == ["/ui/assets/theme.js", "/ui/assets/grading.js"]
+        for weight in ("Regular", "SemiBold"):
+            font = client.get(f"/ui/assets/BeVietnamPro-{weight}.ttf")
+            assert font.status_code == 200
+            assert font.content.startswith(b"\x00\x01\x00\x00")
 
 
 def test_ui_config_requires_teacher_access_and_exposes_no_secrets():

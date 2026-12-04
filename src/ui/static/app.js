@@ -23,6 +23,7 @@ function announce(message, kind = "") {
 }
 
 function setControls() {
+  $("nav-grading").href = state.connected ? `/grading#token=${encodeURIComponent(state.token)}` : "/grading";
   $("teacher-token").disabled = state.busy;
   $("connect-button").disabled = state.busy;
   $("download-button").disabled = state.busy || !(state.tab === "exam" ? state.exam : state.plan);
@@ -157,6 +158,41 @@ function warnings(items) {
 
 function canReplaceQuestion(exam, question) {
   return exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && Boolean(question.template_instance));
+}
+
+function gradingReference(answer) {
+  // W08 limits integer literals to 1,000,000. Split a larger integer losslessly.
+  const match = /^([+-]?)([1-9]\d{6,17})$/.exec(answer);
+  if (!match || match[2] === "1000000") return answer;
+  const [, sign, digits] = match;
+  const chunks = digits.match(/\d{1,6}(?=(?:\d{6})*$)/g);
+  const expression = chunks.slice(1).reduce((prefix, chunk) => `(${prefix}*1000000+${Number(chunk)})`, chunks[0]);
+  return sign === "-" ? `-${expression}` : expression;
+}
+
+function gradingContexts(exam, references) {
+  return exam.questions.map((question) => {
+    const label = `Câu ${question.order_index}`;
+    const reference = references.get(question.question_id).value.trim();
+    if (!reference || reference.length > 180) throw new Error(`${label}: nhập đáp án chấm dài từ 1 đến 180 ký tự.`);
+    const skills = question.skill_ids;
+    const primary = question.target_skill_id ?? (skills.length === 1 ? skills[0] : null);
+    if (!primary || !skills.includes(primary)) throw new Error(`${label}: đề thiếu kỹ năng chính cho rubric chấm.`);
+    const rubric = question.grading_context?.rubric ?? question.step_solutions.map((step, index) => ({
+      id: `R${index + 1}`, description: step.explanation.trim(), skill_ids: [primary],
+    }));
+    if (!rubric.length || rubric.length > 32 || rubric.some((step) => !step.description || step.description.length > 16000)) {
+      throw new Error(`${label}: lời giải nguồn chưa đủ để lập rubric chấm.`);
+    }
+    return {question_id: question.question_id, reference_answer: gradingReference(reference), rubric};
+  });
+}
+
+function approveWithGrading(exam, references) {
+  return api(`/api/v1/exams/${encodeURIComponent(exam.exam_id)}/approve`, {
+    method: "POST",
+    body: {expected_revision: exam.revision, grading_contexts: gradingContexts(exam, references)},
+  });
 }
 
 function approvalReady(exam) {
@@ -327,5 +363,5 @@ const bootstrapRoute = new URLSearchParams(window.location.hash.slice(1)).get("r
 if (bootstrapToken) history.replaceState(null, "", window.location.pathname + window.location.search);
 setControls();
 if (bootstrapToken) { $("teacher-token").value = bootstrapToken; operation("Đang kết nối phiên local…", connect).then(() => {
-  if (state.connected && bootstrapRoute && /^\/students\/[^/]+(?:\/exams\/[^/]+)?$/.test(bootstrapRoute)) window.location.hash = bootstrapRoute;
+  if (state.connected && bootstrapRoute && /^\/(?:dashboard|students(?:\/[^/]+(?:\/exams\/[^/]+)?)?|generator)$/.test(bootstrapRoute)) window.location.hash = bootstrapRoute;
 }); }

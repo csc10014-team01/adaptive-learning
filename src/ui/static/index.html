@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/ui/assets/favicon-mira.svg" />
   <link rel="stylesheet" href="/ui/assets/style.css">
   <link rel="stylesheet" href="/ui/assets/figma.css">
+  <script src="/ui/assets/theme.js" defer></script>
   <script src="/ui/assets/app.js" defer></script>
   <script src="/ui/assets/views.js" defer></script>
 </head>
@@ -38,7 +39,7 @@
         <a id="nav-dashboard" role="link" aria-disabled="true"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg></span>Dashboard <small class="gr-soon">Sắp có</small></a>
         <a id="nav-track" href="#/students"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-users"/></svg></span>Theo dõi học sinh</a>
         <a id="nav-create" href="#/generator"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard"/></svg></span>Tạo đề ôn tập</a>
-        <a id="nav-grading" href="#/grading"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard-check"/></svg></span>Chấm bài</a>
+        <a id="nav-grading" href="/grading"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard-check"/></svg></span>Chấm bài</a>
       </nav>
       <form id="connect-form" class="connection-form">
         <label for="teacher-token">Teacher token</label>
@@ -386,12 +387,19 @@
             </aside>
           </div>
 
+          <details class="fg-card-in draft-grading" id="dr-grading-review" hidden>
+            <summary>Kiểm tra đáp án và tiêu chí chấm</summary>
+            <p class="fg-text">Kiểm tra đáp án và tiêu chí tạo từ các bước giải trước khi giao đề. Đáp án chấm cần là số hoặc biểu thức được hệ thống hỗ trợ.</p>
+            <div class="fg-stack" id="dr-grading-references"></div>
+          </details>
           <div class="fg-footer draft-footer">
+            <p id="dr-delivery-status" class="draft-delivery-status" role="status" hidden></p>
             <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-save"><svg class="ic" width="18" height="18"><use href="#i-save"/></svg><span>Lưu bản nháp</span></button>
             <div class="inline-fields">
-            <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-refresh" hidden>Tải lại bản mới nhất</button>
-            <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-review">Mở bản duyệt đề</button>
-              <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-deliver" disabled title="Chưa có chức năng giao đề cho học sinh"><span>Giao đề</span><svg class="ic ic-fill" width="20" height="20"><use href="#i-tri-right"/></svg></button>
+              <button type="button" class="fg-pill fg-ghost fg-pill-sm" id="dr-refresh" hidden>Tải lại bản mới nhất</button>
+              <a class="fg-pill fg-ghost fg-pill-sm" id="dr-return-profile" hidden>Quay lại Hồ sơ học sinh</a>
+              <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-open-grading" hidden>Mở trang chấm bài →</button>
+              <button type="button" class="fg-pill fg-cta fg-pill-sm" id="dr-deliver" disabled><span id="dr-deliver-text">Duyệt &amp; Giao đề</span><svg class="ic ic-fill" width="20" height="20" aria-hidden="true"><use href="#i-tri-right"/></svg></button>
             </div>
           </div>
         </div>

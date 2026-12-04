@@ -1,4 +1,4 @@
-// Exercise the shipped Figma views, including the MIRA review entry point and regeneration.
+// Exercise the MIRA draft footer, W08 handoff and regeneration.
 const assert = require('node:assert/strict');
 const {harness, draft} = require('./teacher_review.test.cjs');
 
@@ -15,10 +15,69 @@ function setup() {
 async function run() {
   let passed = 0;
   {
+    const {h, exam} = setup();
+    const button = h.get('dr-deliver');
+    h.location.hash = '#/students/S/exams/EX_test';
+    assert.equal(button.disabled, false);
+    assert.equal(h.get('dr-deliver-text').textContent, 'Duyệt & Giao đề');
+    h.get('dr-reference-2').value = '3628800';
+    const approved = structuredClone(exam);
+    approved.status = 'approved';
+    approved.revision = 2;
+    approved.questions.forEach(q => { q.grading_context = {reference_answer: '8', rubric: [{id: 'R1', description: 'Reference', skill_ids: ['A001']}]}; });
+    let finish;
+    h.responses.push(() => new Promise(resolve => { finish = resolve; }));
+    const pending = button.fire('click');
+    assert.equal(button.disabled, true);
+    assert.equal(h.get('dr-deliver-text').textContent, 'Đang duyệt và giao đề…');
+    await button.fire('click');
+    assert.equal(h.requests.length, 1);
+    assert.equal(h.requests[0].url, '/api/v1/exams/EX_test/approve');
+    assert.deepEqual(h.requests[0].body, {
+      expected_revision: 1,
+      grading_contexts: ['Q1', 'Q2'].map(question_id => ({
+        question_id, reference_answer: question_id === 'Q2' ? '(3*1000000+628800)' : '8',
+        rubric: [{id: 'R1', description: 'Reference', skill_ids: ['A001']}],
+      })),
+    });
+    finish({status: 200, body: approved});
+    await pending;
+    assert.equal(h.location.hash, '#/students/S/exams/EX_test');
+    assert.equal(button.hidden, true);
+    assert.equal(h.get('dr-delivery-status').textContent, 'Đã duyệt & Giao đề cho học sinh Học sinh (S) ✓');
+    assert.equal(h.get('dr-open-grading').hidden, false);
+    assert.equal(h.get('dr-open-grading').disabled, false);
+    assert.equal(h.get('dr-return-profile').hidden, false);
+    assert.equal(h.get('dr-return-profile').href, '#/students/S');
+    let navigation;
+    h.location.assign = url => { navigation = url; };
+    await h.get('dr-open-grading').fire('click');
+    assert.equal(navigation, '/grading?exam_id=EX_test&revision=2#token=synthetic-teacher-token');
+    passed++;
+  }
+  {
     const {h} = setup();
-    await h.get('dr-review').fire('click');
-    assert.equal(h.location.hash, '#/review');
-    assert.equal(h.state.exam.exam_id, 'EX_test');
+    h.get('dr-reference-1').value = 'C(4,1)+4';
+    h.responses.push({status: 422, body: {error: {code: 'INVALID_GRADING_REVIEW', message: 'Check reference'}}});
+    await h.get('dr-deliver').fire('click');
+    assert.equal(h.get('dr-reference-1').value, 'C(4,1)+4');
+    assert.equal(h.get('dr-grading-review').open, true);
+    assert.equal(h.get('dr-deliver').disabled, false);
+    h.responses.push({status: 409, body: {error: {code: 'EXAM_REVISION_CONFLICT', message: 'Reload latest'}}});
+    await h.get('dr-deliver').fire('click');
+    assert.equal(h.get('dr-deliver').disabled, true);
+    assert.equal(h.get('dr-refresh').hidden, false);
+    assert.equal(h.get('dr-open-grading').hidden, true);
+    passed++;
+  }
+  {
+    const {h, exam} = setup();
+    exam.status = 'approved';
+    h.run('renderDraft()');
+    assert.equal(h.get('dr-deliver').hidden, true);
+    assert.equal(h.get('dr-open-grading').hidden, true);
+    assert.equal(h.get('dr-return-profile').hidden, false);
+    assert.match(h.get('dr-delivery-status').textContent, /thiếu rubric chấm/);
     assert.equal(h.requests.length, 0);
     passed++;
   }
@@ -26,7 +85,7 @@ async function run() {
     const {h} = setup();
     h.responses.push({status: 409, body: {error: {code: 'EXAM_REVISION_CONFLICT', message: 'Reload latest'}}});
     await h.run("drReplace('Q1')");
-    assert.equal(h.get('dr-review').disabled, true);
+    assert.equal(h.get('dr-deliver').disabled, true);
     assert.equal(h.get('dr-refresh').hidden, false);
     const count = h.requests.length;
     await h.run("drReplace('Q1')");
@@ -36,8 +95,9 @@ async function run() {
   {
     const {h, exam} = setup();
     exam.quality_report = {status: 'HARD_FAIL', approval_blocked: true, total_score: null, criteria: []};
-    await h.get('dr-review').fire('click');
-    assert.equal(h.get('approve-exam-button').disabled, true);
+    h.run('renderDraft()');
+    await h.get('dr-deliver').fire('click');
+    assert.equal(h.get('dr-deliver').disabled, true);
     assert.equal(h.requests.length, 0);
     passed++;
   }
@@ -49,7 +109,7 @@ async function run() {
     await h.run("drReplace('Q1')");
     assert.equal(h.requests[0].body.expected_revision, 1);
     assert.equal(h.run('dr.exam.questions[0].question_id'), 'Q1_NEW');
-    assert.equal(h.get('dr-review').disabled, false); passed++;
+    assert.equal(h.get('dr-deliver').disabled, false); passed++;
   }
   {
     const {h, exam} = setup(); exam.generation_mode = 'adaptive';
