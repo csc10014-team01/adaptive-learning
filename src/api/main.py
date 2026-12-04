@@ -70,6 +70,7 @@ from src.exam_generator.orchestration.review_service import (
 from src.exam_generator.validation.exam_quality import ExamQualityEvaluator, QualityPolicy
 from src.ui.routes import mount_ui
 from src.grading.adapter import ExamStoreSnapshots, approved_input, prepare_grading_review
+from src.grading.pcm import Registry
 from src.grading.config import GradingConfig
 from src.grading.qwen_client import QwenClient as GradingQwenClient
 from src.grading.routes import mount_grading
@@ -189,6 +190,11 @@ def create_app(
         raise ValueError(
             "EXAM_BACKEND must be fake/qwen; PROFILE_SOURCE must be json/m3"
         )
+    registry_path = os.getenv("PCM_REGISTRY_FILE")
+    api.state.pcm_registry = (
+        Registry.model_validate_json(Path(registry_path).read_text(encoding="utf-8-sig"))
+        if registry_path else None
+    )
     api.state.backend, api.state.profile_source = backend, profile_source
     api.state.quality_evaluator = ExamQualityEvaluator(quality_policy or QualityPolicy())
     api.state.instance_seed = instance_seed
@@ -304,11 +310,17 @@ def create_app(
     ) -> StudentListResponse:
         return StudentListResponse(items=data.list_students())
 
+    def current_profile(data, student_id):
+        student = data.get_profile(student_id)
+        if api.state.pcm_registry and api.state.profile_source == "m3":
+            return api.state.grading.store.apply_pcm(student)
+        return student
+
     @router.get("/students/{student_id}/profile", response_model=StudentProfileResponse)
     def profile(
         student_id: str, data: Annotated[StaticDataAdapter, Depends(get_data)]
     ) -> StudentProfileResponse:
-        return data.get_profile(student_id)
+        return current_profile(data, student_id)
 
     @router.get("/topics", response_model=TopicListResponse)
     def topics(
@@ -323,7 +335,7 @@ def create_app(
         data: Annotated[StaticDataAdapter, Depends(get_data)],
         service: Annotated[ExamGenerator, Depends(get_exam_generator)],
     ) -> ExamResponse:
-        student = data.get_profile(payload.student_id)
+        student = current_profile(data, payload.student_id)
         if student.grade_level != data.topic.grade_level:
             raise ApiFailure(409, "INSUFFICIENT_QUESTION_BANK", "Kh?ng c? c?u h?i cho kh?i l?p n?y.")
         preferences = {}
@@ -433,7 +445,7 @@ def create_app(
             raise ApiFailure(
                 422, "ADAPTIVE_PLAN_REQUIRED", "Preview is for adaptive generation"
             )
-        student = data.get_profile(payload.student_id)
+        student = current_profile(data, payload.student_id)
         if student.grade_level != data.topic.grade_level:
             raise ApiFailure(409, "INSUFFICIENT_QUESTION_BANK", "Kh?ng c? c?u h?i cho kh?i l?p n?y.")
         return AdaptiveExamGenerator(

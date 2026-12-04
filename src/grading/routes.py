@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
 
 from src.api.data_adapter import ApiFailure
+from src.grading.pcm import Review
 from src.grading.schemas import JobEnvelope, JobRequest
 
 
@@ -37,5 +38,15 @@ def mount_grading(app, require_teacher):
                 "Job chưa xử lý hết các câu; xem tiến độ và kết quả đã lưu tại GET job.",
             )
         return envelope
+
+    def confirm_pcm(job_id: str, payload: Review, request: Request):
+        state = request.app.state
+        if state.pcm_registry is None or state.profile_source != "m3":
+            raise ApiFailure(409, "PCM_NOT_CONFIGURED", "Configure PCM_REGISTRY_FILE and M3 profiles.")
+        state.grading.start()
+        return state.grading.store.confirm_pcm(job_id, payload, state.pcm_registry)
+
+    if app.state.pcm_registry is not None:
+        router.put("/jobs/{job_id}/pcm")(confirm_pcm)
 
     app.include_router(router)

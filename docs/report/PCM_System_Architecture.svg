@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="836" viewBox="0 0 1040 836"><rect width="100%" height="100%" fill="white"/>
+<rect x="8" y="43" width="1022" height="783" rx="10" fill="#fafcfc" stroke="#879eab" stroke-width="2"/>
+<text x="178" y="65" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#203548">MIRA  /  LOCAL APPLICATION</text>
+<text x="507" y="16" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#203548">Teacher selects student and exam settings</text>
+<rect x="28" y="90" width="880" height="330" rx="10" fill="#eef4fd" stroke="#a6bfdd" stroke-width="2"/>
+<text x="199" y="118" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#203548">01   Practice exam generation</text>
+<rect x="320" y="143" width="258" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="449.0" y="164" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Adaptive planner</text>
+<text x="449.0" y="190" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Target skills and difficulty</text>
+<rect x="53" y="233" width="241" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="173.5" y="254" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Question bank</text>
+<text x="173.5" y="280" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Questions and templates</text>
+<rect x="320" y="233" width="258" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="449.0" y="254" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Exam generator</text>
+<text x="449.0" y="280" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Builds the draft</text>
+<rect x="610" y="233" width="272" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="746.0" y="254" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Local language model</text>
+<text x="746.0" y="280" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Assists with wording</text>
+<rect x="53" y="329" width="241" height="66" rx="10" fill="#fff5df" stroke="#cfa55a" stroke-width="2"/>
+<text x="173.5" y="350" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Exam quality rubric</text>
+<text x="173.5" y="376" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Exam-level criteria</text>
+<rect x="320" y="329" width="258" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="449.0" y="350" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Quality checks</text>
+<text x="449.0" y="376" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Draft and reference answers</text>
+<rect x="610" y="329" width="272" height="66" rx="10" fill="#fff5df" stroke="#cfa55a" stroke-width="2"/>
+<text x="746.0" y="350" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Teacher review</text>
+<text x="746.0" y="376" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Approve or replace a question</text>
+<polyline points="507.00,32.00 507.00,141.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="507.00,141.00 501.67,130.25 512.33,130.25" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="449.00,209.00 449.00,231.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="449.00,231.00 443.67,220.25 454.33,220.25" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="294.00,266.00 318.00,266.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="318.00,266.00 307.25,271.33 307.25,260.67" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="610.00,266.00 580.00,266.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="580.00,266.00 590.75,260.67 590.75,271.33" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="449.00,299.00 449.00,327.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="449.00,327.00 443.67,316.25 454.33,316.25" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="294.00,362.00 318.00,362.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="318.00,362.00 307.25,367.33 307.25,356.67" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="578.00,362.00 608.00,362.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="608.00,362.00 597.25,367.33 597.25,356.67" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="746.00,329.00 746.00,314.00 554.00,314.00 554.00,301.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="554.00,301.00 559.33,311.75 548.67,311.75" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<text x="657" y="305" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#203548">Revise</text>
+<rect x="28" y="437" width="880" height="150" rx="10" fill="#f4f1fa" stroke="#beafd2" stroke-width="2"/>
+<text x="151" y="462" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#203548">02   Answer grading</text>
+<rect x="53" y="494" width="241" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="173.5" y="515" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Student answers</text>
+<text x="173.5" y="541" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Entered by the teacher</text>
+<rect x="320" y="494" width="258" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="449.0" y="515" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Grading service</text>
+<text x="449.0" y="541" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Local model and checks</text>
+<rect x="610" y="494" width="272" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="746.0" y="515" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Approved exam version</text>
+<text x="746.0" y="541" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Questions, answers and rubric</text>
+<polyline points="746.00,395.00 746.00,492.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="746.00,492.00 740.67,481.25 751.33,481.25" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="294.00,527.00 318.00,527.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="318.00,527.00 307.25,532.33 307.25,521.67" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="610.00,527.00 580.00,527.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="580.00,527.00 590.75,521.67 590.75,532.33" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<rect x="28" y="603" width="880" height="194" rx="10" fill="#eaf7f3" stroke="#97c9bb" stroke-width="2"/>
+<text x="155" y="629" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#203548">03   Skill assessment</text>
+<rect x="52" y="690" width="243" height="66" rx="10" fill="#fff5df" stroke="#cfa55a" stroke-width="2"/>
+<text x="173.5" y="711" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Confirmed levels</text>
+<text x="173.5" y="737" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Teacher reviews each item</text>
+<rect x="320" y="690" width="258" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="449.0" y="711" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">PCM estimator</text>
+<text x="449.0" y="737" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Groups answers by skill</text>
+<rect x="610" y="690" width="272" height="66" rx="10" fill="white" stroke="#8ca3af" stroke-width="2"/>
+<text x="746.0" y="711" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#203548">Student skill profile</text>
+<text x="746.0" y="737" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Mastery and evidence count</text>
+<polyline points="449.00,560.00 449.00,575.00 174.00,575.00 174.00,688.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="174.00,688.00 168.67,677.25 179.33,677.25" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<text x="324" y="562" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#203548">Verdicts and feedback</text>
+<polyline points="295.00,723.00 318.00,723.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="318.00,723.00 307.25,728.33 307.25,717.67" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<polyline points="578.00,723.00 608.00,723.00" fill="none" stroke="#53677a" stroke-width="3"/>
+<polygon points="608.00,723.00 597.25,728.33 597.25,717.67" fill="#53677a" stroke="#53677a" stroke-width="3"/>
+<text x="447" y="775" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="400" fill="#203548">Uses configured item parameters and mastery thresholds</text>
+<polyline points="882.00,723.00 958.00,723.00 958.00,176.00 580.00,176.00" fill="none" stroke="#087966" stroke-width="3"/>
+<polygon points="580.00,176.00 590.75,170.67 590.75,181.33" fill="#087966" stroke="#087966" stroke-width="3"/>
+<text x="837" y="159" dominant-baseline="central" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#087966">Next adaptive exam</text></svg>
