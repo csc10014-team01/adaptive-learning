@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from src.api.data_adapter import ApiFailure
 from src.grading.engine import GRADING_REVISION
+from src.grading.pcm import assess
 
 INTEGRATION_REVISION = "C03a-primary-skill-step0-v2"
 
@@ -60,11 +61,60 @@ class GradingStore:
                 request_hash TEXT NOT NULL, request_json TEXT NOT NULL,
                 context_json TEXT NOT NULL, state TEXT NOT NULL,
                 metadata_json TEXT NOT NULL, result_json TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS pcm_reviews (
+                job_id TEXT PRIMARY KEY, student_id TEXT NOT NULL, submitted TEXT NOT NULL,
+                review TEXT NOT NULL, parameters TEXT NOT NULL, result TEXT NOT NULL)""")
             db.execute("""CREATE TABLE IF NOT EXISTS grading_questions (
                 job_id TEXT NOT NULL, position INTEGER NOT NULL,
                 question_id TEXT NOT NULL, compact_json TEXT NOT NULL,
                 progress_json TEXT NOT NULL, PRIMARY KEY(job_id, question_id),
                 UNIQUE(job_id, position))""")
+
+    def confirm_pcm(self, job_id, review, registry):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            job = db.execute("SELECT * FROM grading_jobs WHERE job_id=?", (job_id,)).fetchone()
+            if job is None:
+                raise ApiFailure(404, "GRADING_JOB_NOT_FOUND", "Unknown grading job.")
+            context = json.loads(job["context_json"])
+            if job["state"] != "COMPLETED" or context["mode"] != "approved_snapshot":
+                raise ApiFailure(409, "PCM_JOB_NOT_READY", "A completed approved submission is required.")
+            previous = db.execute("SELECT review, result FROM pcm_reviews WHERE job_id=?", (job_id,)).fetchone()
+            body = encode(review.model_dump())
+            if previous:
+                if previous["review"] != body:
+                    raise ApiFailure(409, "PCM_REVIEW_CONFLICT", "A different review already exists.")
+                return json.loads(previous["result"])
+            results = assess(context["approved_snapshot"], review, registry)
+            result = dict(job_id=job_id, student_id=context["student_id"], exam_id=context["test_id"],
+                          revision=context["exam_revision"], parameter_version=registry.version,
+                          prior_version="normal-0-1-grid12-step005-v1", skills=results)
+            db.execute("INSERT INTO pcm_reviews VALUES (?,?,?,?,?,?)",
+                       (job_id, context["student_id"], json.loads(job["metadata_json"])["created_at"],
+                        body, encode(registry.model_dump()), encode(result)))
+            return result
+
+    def apply_pcm(self, profile):
+        # Read only when the runtime store exists, including after a restart.
+        if not self.path.exists() or profile.evidence_count is not None:
+            return profile
+        with self.connection() as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pcm_reviews'").fetchone():
+                return profile
+            rows = db.execute("SELECT result FROM pcm_reviews WHERE student_id=? ORDER BY submitted, job_id",
+                              (profile.student_id,)).fetchall()
+        latest = {}
+        for row in rows:
+            latest.update(json.loads(row["result"])["skills"])
+        if not latest:
+            return profile
+        profile = profile.model_copy(deep=True)
+        for skill in profile.skill_mastery:
+            if skill.skill_id in latest:
+                score = latest[skill.skill_id]
+                skill.mastery_score = score["mastery_score"]
+                skill.evidence_count = score["evidence_count"]
+        return profile
 
     def list_jobs(self, exam_id=None, limit=20):
         where = " WHERE json_extract(metadata_json, '$.mode')='approved_snapshot' AND json_extract(metadata_json, '$.test_id')=?" if exam_id else ""
