@@ -247,7 +247,7 @@ function renderExam(exam) {
       });
       label.append(checkbox, element("span", "Đã kiểm tra câu hỏi, đáp án và rubric (tùy chọn)")); actions.append(label);
     }
-    if (question.source_ref.kind === "template" && question.template_instance) {
+    if (exam.generation_mode === "adaptive" || (question.source_ref.kind === "template" && question.template_instance)) {
       const regenerate = element("button", "Tạo lại câu này", "secondary review-control");
       regenerate.type = "button";
       regenerate.setAttribute("aria-label", `Tạo lại câu ${question.order_index}`);
@@ -318,6 +318,9 @@ $("download-button").addEventListener("click", () => {
 });
 
 const bootstrapToken = new URLSearchParams(window.location.hash.slice(1)).get("token");
+const bootstrapRoute = new URLSearchParams(window.location.hash.slice(1)).get("route");
 if (bootstrapToken) history.replaceState(null, "", window.location.pathname + window.location.search);
 setControls();
-if (bootstrapToken) { $("teacher-token").value = bootstrapToken; operation("Đang kết nối phiên local…", connect); }
+if (bootstrapToken) { $("teacher-token").value = bootstrapToken; operation("Đang kết nối phiên local…", connect).then(() => {
+  if (state.connected && bootstrapRoute && /^\/students\/[^/]+(?:\/exams\/[^/]+)?$/.test(bootstrapRoute)) window.location.hash = bootstrapRoute;
+}); }

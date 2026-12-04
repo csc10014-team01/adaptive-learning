@@ -5,12 +5,14 @@ import os
 import secrets
 import time
 import webbrowser
+from pathlib import Path
 from threading import Thread
 from urllib.parse import quote
 
 import uvicorn
 
 from src.api.main import create_app
+from src.api.data_adapter import ROOT
 
 
 def main():
@@ -21,6 +23,7 @@ def main():
         help="Use existing M3 questions without calling Qwen",
     )
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--grading", action="store_true", help="Open the separate AI grading page (always real Qwen for nonblank answers)")
     parser.add_argument(
         "--no-browser",
         action="store_true",
@@ -40,9 +43,10 @@ def main():
         backend="fake" if args.fake else "qwen",
         profile_source="m3",
         teacher_token=token,
+        exam_db=Path(os.getenv("EXAM_DB", str(ROOT / "data/runtime/exams.db"))),
     )
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=args.port))
-    url = f"http://127.0.0.1:{args.port}/"
+    url = f"http://127.0.0.1:{args.port}/" + ("grading" if args.grading else "")
     if not args.no_browser:
 
         def open_workspace():
@@ -56,8 +60,10 @@ def main():
 
         Thread(target=open_workspace, daemon=True).start()
     print(f"Teacher workspace: {url}")
+    if args.grading:
+        print("Grading requires local Ollama and GRADING_MODEL; --fake affects generation only.")
     print(
-        "Demo: no Qwen inference."
+        ("Generation demo: no Qwen inference for generation." if args.grading else "Demo: no Qwen inference.")
         if args.fake
         else "Generation requires local Ollama with the configured Qwen model."
     )

@@ -5,11 +5,12 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Lock
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError, ResponseValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -63,11 +64,16 @@ from src.exam_generator.api.schemas import (
 from src.exam_generator.orchestration.review_service import (
     approve_exam,
     check_revision,
-    require_template_regeneration,
+    require_question_regeneration,
     validate_regeneration,
 )
 from src.exam_generator.validation.exam_quality import ExamQualityEvaluator, QualityPolicy
 from src.ui.routes import mount_ui
+from src.grading.adapter import ExamStoreSnapshots, approved_input, prepare_grading_review
+from src.grading.config import GradingConfig
+from src.grading.qwen_client import QwenClient as GradingQwenClient
+from src.grading.routes import mount_grading
+from src.grading.service import GradingService
 
 logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
@@ -159,8 +165,20 @@ def create_app(
     relationships: SkillRelationships | None = None,
     instance_seed: int | None = None,
     quality_policy: QualityPolicy | None = None,
+    grading_config: GradingConfig | None = None,
+    grading_client: GradingQwenClient | None = None,
+    grading_snapshots=None,
 ) -> FastAPI:
-    api = FastAPI(title="Smart Exam Generator — Fake MVP1", version="1.0.0")
+    @asynccontextmanager
+    async def lifespan(app):
+        # Grading initializes lazily on first grading access. Generation-only
+        # sessions need neither a grading DB nor an inference worker.
+        try:
+            yield
+        finally:
+            app.state.grading.stop()
+
+    api = FastAPI(title="Smart Exam Generator — Fake MVP1", version="1.0.0", lifespan=lifespan)
     # Keep the team's default JSON/fake service; the Generator launcher explicitly
     # selects SQL/Qwen. No missing database can implicitly activate JSON fallback.
     backend = backend or os.getenv("EXAM_BACKEND", "fake")
@@ -185,7 +203,7 @@ def create_app(
         api.state.student_path = ROOT / api.state.student_path
     api.state.qwen_client = qwen_client or QwenClient(
         base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
-        model=os.getenv("QWEN_MODEL", "qwen3:1.7b"),
+        model=os.getenv("QWEN_MODEL", "qwen3:4b-q4_K_M"),
         timeout=float(os.getenv("QWEN_TIMEOUT_SECONDS", "45")),
         attempts=int(os.getenv("QWEN_MAX_ATTEMPTS", "2")),
         exam_timeout=float(os.getenv("EXAM_TIMEOUT_SECONDS", "180")),
@@ -215,7 +233,16 @@ def create_app(
     }:
         raise ValueError("EXAM_DB must be separate from canonical SQL databases")
     api.state.exams = (
-        InMemoryExamStore() if backend == "fake" else SQLiteExamStore(store_path)
+        InMemoryExamStore() if backend == "fake" and exam_db is None and not os.getenv("EXAM_DB")
+        else SQLiteExamStore(store_path)
+    )
+    grading_settings = grading_config or GradingConfig.from_env()
+    protected_paths = {api.state.bank_path.resolve(), api.state.student_path.resolve(), store_path.resolve()}
+    if grading_settings.db_path in protected_paths or grading_settings.debug_dir in protected_paths:
+        raise ValueError("Grading runtime paths must be separate from canonical and exam databases")
+    api.state.grading = GradingService(
+        grading_settings, grading_client or GradingQwenClient(grading_settings),
+        grading_snapshots or ExamStoreSnapshots(api.state.exams),
     )
 
     @api.exception_handler(CoreApiFailure)
@@ -299,6 +326,26 @@ def create_app(
         student = data.get_profile(payload.student_id)
         if student.grade_level != data.topic.grade_level:
             raise ApiFailure(409, "INSUFFICIENT_QUESTION_BANK", "Kh?ng c? c?u h?i cho kh?i l?p n?y.")
+        preferences = {}
+        if payload.previous_exam_id is not None:
+            previous = request.app.state.exams.get(payload.previous_exam_id)
+            if payload.previous_exam_revision is not None:
+                check_revision(previous, payload.previous_exam_revision)
+            if (
+                previous.student_id != payload.student_id
+                or previous.grade_level != student.grade_level
+                or previous.generation_mode != "adaptive"
+                or previous.topic_id not in payload.selected_topic_ids
+                or previous.total_questions != payload.total_questions
+                or previous.duration_minutes != payload.duration_minutes
+            ):
+                raise ApiFailure(
+                    409, "REGENERATION_REFERENCE_MISMATCH",
+                    "Đề tham chiếu phải thuộc cùng học sinh và cấu hình adaptive đang hiển thị.",
+                )
+            preferences["previous_sources"] = frozenset(
+                (q.source_ref.kind, q.source_ref.id) for q in previous.questions
+            )
         # Adaptive eligibility is decided per skill by the finalized Planner.
         if request.app.state.generator is None:
             state = request.app.state
@@ -320,6 +367,7 @@ def create_app(
                 service.generate(
                     payload.model_copy(deep=True),
                     student.model_copy(deep=True),
+                    **preferences,
                 )
             )
             expected = (
@@ -336,6 +384,7 @@ def create_app(
                 and all(
                     not q.validation.teacher_approved
                     and not q.validation.blocking_errors
+                    and q.grading_context is None
                     for q in exam.questions
                 ),
                 exam.provenance.generator == "fake"
@@ -391,6 +440,12 @@ def create_app(
             data, relationships=request.app.state.relationships
         ).plan(payload, student)
 
+    @router.get("/exams/{exam_id}/grading-context")
+    def grading_context(
+        exam_id: str, request: Request, revision: Annotated[int, Query(ge=1)],
+    ) -> dict:
+        return approved_input(exam_id, revision, request.app.state.grading.snapshots)
+
     @router.post("/exams/{exam_id}/approve", response_model=ExamResponse)
     def approve(
         exam_id: str,
@@ -401,9 +456,15 @@ def create_app(
         store = request.app.state.exams
         current = store.get(exam_id)
         check_revision(current, payload.expected_revision)
+        previous_report = current.quality_report
+        prepare_grading_review(current, payload.grading_contexts)
         try:
             current.quality_report = request.app.state.quality_evaluator.evaluate(
                 core_exam(current), data=core_data(data), human_review=payload.quality_review,
+                profile=CoreProfile.model_validate(previous_report.profile_snapshot)
+                if previous_report and previous_report.profile_snapshot else None,
+                request=CoreRequest.model_validate(previous_report.request_snapshot)
+                if previous_report and previous_report.request_snapshot else None,
             )
         except ValueError as exc:
             raise ApiFailure(422, "INVALID_QUALITY_REVIEW", str(exc)) from exc
@@ -437,11 +498,12 @@ def create_app(
         store = request.app.state.exams
         current = store.get(exam_id)
         check_revision(current, payload.expected_revision)
-        require_template_regeneration(current, question_id)
+        require_question_regeneration(current, question_id)
         if request.app.state.generator is None:
             state = request.app.state
             service = AdaptiveExamGenerator(
-                data, state.qwen_client, fake=state.backend == "fake"
+                data, state.qwen_client, fake=state.backend == "fake",
+                relationships=state.relationships, instance_seed=state.instance_seed,
             )
         if not hasattr(service, "regenerate_question"):
             raise ApiFailure(
@@ -480,6 +542,7 @@ def create_app(
         return regenerated
 
     api.include_router(router)
+    mount_grading(api, require_teacher)
     mount_ui(api, require_teacher)
     # Registered last so CORS wraps the response/error boundary above.
     origins = [

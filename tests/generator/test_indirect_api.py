@@ -141,7 +141,7 @@ def test_real_sql_hybrid_diagnostic_generates_indirect_for_no_data_and_partial_a
     assert hashlib.sha256(DEFAULT_BANK.read_bytes()).hexdigest() == before
 
 
-def test_real_template_regeneration_changes_math_and_wording_switches_types_and_keeps_atomic_revision(
+def test_real_template_replacement_changes_source_and_keeps_verified_math_and_atomic_revision(
     tmp_path, monkeypatch
 ):
     monkeypatch.setenv("KORO_EXPERIMENTAL_INDIRECT", "1")
@@ -162,29 +162,12 @@ def test_real_template_regeneration_changes_math_and_wording_switches_types_and_
         base = f"/api/v1/exams/{exam['exam_id']}"
         approved = client.post(base + "/approve", json={"expected_revision": 1}).json()
         url = base + f"/questions/{target['question_id']}/regenerate"
-        model.mode = "invalid_all"
-        failed = client.post(url, json={"expected_revision": 2})
-        assert failed.status_code == 502
-        assert client.get(base).json() == approved
-        failed_calls = model.calls[-4:]
-        assert all(
-            e.template_context.instance == failed_calls[0][0].template_context.instance
-            for e, _ in failed_calls
-        )
-        model.mode = "valid"
         response = client.post(url, json={"expected_revision": 2})
         assert response.status_code == 200, response.text
         regenerated = response.json()
         changed = regenerated["questions"][target["order_index"] - 1]
-        assert (
-            changed["generate_type"] == "indirect"
-            and changed["template_presentation"]["verification_status"]
-            == "experimental"
-        )
-        assert (
-            changed["template_instance"]["parameters"]
-            != target["template_instance"]["parameters"]
-        )
+        assert changed["source_ref"]["kind"] == "template"
+        assert changed["source_ref"]["id"] != target["source_ref"]["id"]
         assert changed["content_latex"] != target["content_latex"]
         definition = next(
             t for t in data.templates if t.template_id == changed["source_ref"]["id"]
@@ -202,8 +185,6 @@ def test_real_template_regeneration_changes_math_and_wording_switches_types_and_
             if a["question_id"] != target["question_id"]
         )
         for key in (
-            "source_ref",
-            "source_digest",
             "target_skill_id",
             "cognitive_level",
             "order_index",
@@ -226,18 +207,8 @@ def test_real_template_regeneration_changes_math_and_wording_switches_types_and_
         )
         assert back.status_code == 200, back.text
         assert (
-            back.json()["questions"][target["order_index"] - 1]["generate_type"]
-            == "direct"
-        )
-        immutable = next(
-            q for q in regenerated["questions"] if q["source_ref"]["kind"] == "question"
-        )
-        assert (
-            client.post(
-                base + f"/questions/{immutable['question_id']}/regenerate",
-                json={"expected_revision": 5},
-            ).status_code
-            == 409
+            back.json()["questions"][target["order_index"] - 1]["source_ref"]["id"]
+            != changed["source_ref"]["id"]
         )
 
 

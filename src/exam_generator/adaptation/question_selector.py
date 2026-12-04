@@ -22,6 +22,7 @@ class QuestionSelector:
         warnings: list[str],
         *,
         audit=None,
+        previous_question_ids=(),
     ) -> tuple[list[FixtureQuestion], dict[str, str]]:
         """Minimize deviations globally, reserving scarce sources through matching.
 
@@ -32,6 +33,7 @@ class QuestionSelector:
         Legacy locked slots retain their exact global level counts.
         """
         n = sum(allocation.levels.values())
+        previous_question_ids = frozenset(previous_question_ids)
         group_for = {s: g for g, members in allocation.groups.items() for s in members}
         safe = []
         for q in sorted(bank, key=lambda q: q.question_id):
@@ -80,7 +82,9 @@ class QuestionSelector:
         for q in safe:
             cells[q.primary_skill_id, q.cognitive_level].append(q)
         cells = {
-            cell: sorted(pool, key=lambda q: (q.question_id in seen, q.question_id))[:n]
+            cell: sorted(pool, key=lambda q: (
+                q.question_id in previous_question_ids, q.question_id in seen, q.question_id
+            ))[:n]
             for cell, pool in sorted(cells.items())
         }
 
@@ -90,6 +94,8 @@ class QuestionSelector:
             # At most 3N distance units and N of each other objective; one higher
             # digit dominates all lower digits across the entire assignment.
             base = 4 * n + 1
+            # Keep every allocation objective ahead of source preferences.
+            source_scale = (n + 1) ** 2 if previous_question_ids else base
             for index, (skill, level) in enumerate(slots):
                 network.add_edge("source", ("slot", index), 1)
                 for cell in cells:
@@ -108,13 +114,15 @@ class QuestionSelector:
                     for digit in digits:
                         cost = cost * base + digit
                     assignments[index, cell] = network.add_edge(
-                        ("slot", index), ("cell", cell), 1, cost * base
+                        ("slot", index), ("cell", cell), 1, cost * source_scale
                     )
             for cell, pool in cells.items():
                 group = group_for[cell[0]]
                 for q in pool:
                     sources[q.question_id] = network.add_edge(
-                        ("cell", cell), ("group", group), 1, int(q.question_id in seen)
+                        ("cell", cell), ("group", group), 1,
+                        int(q.question_id in previous_question_ids) * (n + 1)
+                        + int(q.question_id in seen),
                     )
             for group in allocation.groups:
                 network.add_edge(("group", group), "sink", caps[group])

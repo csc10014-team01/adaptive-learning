@@ -157,9 +157,11 @@ class ExamService:
         return result
 
     def generate(
-        self, request: GenerateExamRequest, profile: StudentProfileResponse
+        self, request: GenerateExamRequest, profile: StudentProfileResponse,
+        *, previous_sources=(),
     ) -> ExamResponse:
         blocked, fallback_notes, cache = set(), [], {}
+        preferences = {"previous_sources": previous_sources} if previous_sources else {}
         seed = (
             self.instance_seed
             if self.instance_seed is not None
@@ -171,7 +173,7 @@ class ExamService:
         for _ in range(len(self.data.templates) + 1):
             try:
                 plan = self.planner.plan(
-                    request, profile, excluded_templates=blocked, seed=seed
+                    request, profile, excluded_templates=blocked, seed=seed, **preferences
                 )
             except ApiFailure as exc:
                 if blocked and exc.code == "INSUFFICIENT_QUESTION_BANK":
@@ -266,6 +268,10 @@ class ExamService:
         )
 
     def regenerate_question(self, exam: ExamResponse, question_id: str) -> ExamResponse:
+        if exam.generation_mode == "adaptive":
+            from src.exam_generator.orchestration.question_replacement import replace_question
+
+            return replace_question(self, exam, question_id)
         question = require_template_regeneration(exam, question_id)
         try:
             self.data.validate_exam_references(exam)

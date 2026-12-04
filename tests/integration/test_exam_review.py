@@ -12,7 +12,10 @@ from src.api.exam_store import SQLiteExamStore
 from src.api.main import create_app
 from src.api.schemas import ApproveExamRequest, ExamResponse
 from src.orchestration.review_service import approve_exam
-from tests.integration.test_real_api import HEADERS, ollama, payload
+from tests.integration import test_real_api
+from tests.integration.test_real_api import HEADERS, payload
+
+ollama = test_real_api.ollama
 
 
 def approve_payload(exam):
@@ -44,10 +47,11 @@ def test_approval_regeneration_and_revision_history_survive_restart(tmp_path, ol
         updated = regenerated.json()
         assert updated["revision"] == 3 and updated["status"] == "pending_teacher_review"
         assert updated["teacher_review"] is None
-        assert all(not q["validation"]["teacher_approved"] for q in updated["questions"])
+        assert not updated["questions"][index]["validation"]["teacher_approved"]
+        assert all(old == new for i, (old, new) in enumerate(zip(approved["questions"], updated["questions"])) if i != index)
         assert updated["questions"][index]["question_id"] != qid
         assert updated["questions"][index]["template_instance"] != exam["questions"][index]["template_instance"] or updated["questions"][index]["template_presentation"] != exam["questions"][index]["template_presentation"]
-        assert [q["source_ref"] for q in updated["questions"]] == [q["source_ref"] for q in exam["questions"]]
+        assert updated["questions"][index]["source_ref"]["id"] != exam["questions"][index]["source_ref"]["id"]
         assert len(calls) == template_count + 1
     with TestClient(create_app(backend="qwen", teacher_token="teacher-test", exam_db=path), headers=HEADERS) as c:
         assert c.get(base).json() == updated
@@ -57,7 +61,7 @@ def test_approval_regeneration_and_revision_history_survive_restart(tmp_path, ol
     assert json.loads(versions[1][1])["teacher_review"]["notes"] == "Checked all questions."
 
 
-def test_failed_regeneration_preserves_approved_draft(tmp_path, ollama):
+def test_invalid_template_replacement_falls_back_to_bank_and_preserves_other_approved_questions(tmp_path, ollama):
     qwen, calls, state = ollama
     app = create_app(backend="qwen", teacher_token="teacher-test", qwen_client=qwen, instance_seed=42, exam_db=tmp_path / "e.db")
     with TestClient(app, headers=HEADERS) as c:
@@ -68,8 +72,14 @@ def test_failed_regeneration_preserves_approved_draft(tmp_path, ollama):
         target = next(q for q in exam["questions"] if q["source_ref"]["kind"] == "template")
         result = c.post(base + f"/questions/{target['question_id']}/regenerate",
                         json={"expected_revision": 2})
-        assert result.status_code == 502
-        assert c.get(base).json() == approved
+        assert result.status_code == 200, result.text
+        updated = result.json()
+        changed = updated["questions"][target["order_index"] - 1]
+        assert changed["source_ref"]["kind"] == "question"
+        assert changed["source_ref"]["id"] != target["source_ref"]["id"]
+        assert all(old == new for old, new in zip(approved["questions"], updated["questions"])
+                   if old["question_id"] != target["question_id"])
+        assert c.app.state.exams.get_revision(exam["exam_id"], 2).model_dump(mode="json") == approved
 
 
 def test_review_requires_access_and_valid_question_ids():

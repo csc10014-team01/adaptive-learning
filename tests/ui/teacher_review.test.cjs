@@ -10,8 +10,7 @@ class Node {
     this.tagName = tag; this.children = []; this.attributes = {}; this.listeners = {};
     this.value = ''; this.disabled = false; this.checked = false; this.hidden = false;
     this.className = ''; this._text = '';
-    this.dataset = {};
-    this.style = {};
+    this.dataset = {}; this.style = {};
     this.classList = {
       contains: name => this.className.split(' ').includes(name),
       toggle: (name, force) => {
@@ -31,21 +30,23 @@ class Node {
   replaceChildren(...nodes) { this._text = ''; this.children = nodes; }
   cloneNode() { return new Node(this.tagName); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
-  removeAttribute(name) { delete this.attributes[name]; }
+  getAttribute(name) { return this.attributes[name]; }
+  querySelectorAll(selector) {
+    const result = [];
+    const visit = n => { for (const c of n.children) { if (selector === '[data-act]' ? c.dataset.act : c.classList.contains(selector.slice(1))) result.push(c); visit(c); } };
+    visit(this); return result;
+  }
   addEventListener(event, listener) { (this.listeners[event] ||= []).push(listener); }
   async fire(event) { for (const listener of this.listeners[event] || []) await listener({preventDefault() {}}); }
   reportValidity() { return true; }
   focus() {}
-  get options() { return this.children; }
-  closest() { return this; }
-  querySelectorAll() { return []; }
 }
 
 const root = path.resolve(__dirname, '../..');
 const source = fs.readFileSync(path.join(root, 'src/ui/static/app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'src/ui/static/index.html'), 'utf8');
 
-function harness(generator = 'qwen', withConfig = false) {
+function harness(generator = 'qwen') {
   const roots = [...html.matchAll(/id="([^"]+)"/g)].map(match => {
     const node = new Node(); node.id = match[1]; return node;
   });
@@ -56,12 +57,15 @@ function harness(generator = 'qwen', withConfig = false) {
     return result;
   }
   const document = {
+    body: new Node('body'),
     getElementById: id => all().find(n => n.id === id) || null,
     createElement: tag => new Node(tag), createDocumentFragment: () => new Node('fragment'),
+    createElementNS: (ns, tag) => new Node(tag),
     querySelectorAll: selector => all().filter(n => n.classList.contains(selector.slice(1))),
   };
   const requests = [], responses = [];
-  const location = {hash: ''};
+  const navigation = [];
+  const location = {hash: '', assign: url => navigation.push(url)};
   const context = vm.createContext({document, window: {location, addEventListener() {}, scrollTo() {}}, location,
     history: {}, URLSearchParams, URL, Blob, AbortController, setTimeout, clearTimeout,
     setInterval, clearInterval, console,
@@ -80,25 +84,14 @@ function harness(generator = 'qwen', withConfig = false) {
     vm.runInContext('acceptExam(fixture)', context);
   }
   const get = id => document.getElementById(id);
-  const run = script => vm.runInContext(script, context);
-  if (withConfig) {
-    document.documentElement = new Node();
-    document.body = new Node();
-    get('theme-toggle').parentElement = new Node();
-    get('cf-questions').value = '4';
-    get('cf-duration').value = '45';
-    get('view-config').querySelectorAll = () => ['adaptive', 'default_blueprint'].map(value => Object.assign(new Node('input'), {value}));
-    context.Option = function (name, value) { return Object.assign(new Node('option'), {textContent: name, value}); };
-    context.setTimeout = (callback, delay) => delay === 0 ? null : setTimeout(callback, delay);
-    vm.runInContext(fs.readFileSync(path.join(root, 'src/ui/static/views.js'), 'utf8'), context);
-    state.students = [{student_id: 'S', student_name: 'Học sinh S', grade_level: 10}];
-    state.topics = [{topic_id: 'combinatorics', grade_level: 10, skills: [{skill_id: 'A001', name: 'Quy tắc cộng'}]}];
-    run('view.current = "config"');
-  }
   const buttons = () => all().filter(n => n.tagName === 'button');
   const accepts = () => all().filter(n => n.tagName === 'input' && n.type === 'checkbox');
   const regenerate = () => buttons().find(n => n.attributes['aria-label'] === 'Tạo lại câu 1');
-  return {state, requests, responses, present, get, all, buttons, accepts, regenerate, run, location};
+  return {state, requests, responses, present, get, all, buttons, accepts, regenerate, context, navigation,
+    evaluate: code => vm.runInContext(code, context),
+    loadViews: () => vm.runInContext(fs.readFileSync(path.join(root, 'src/ui/static/views.js'), 'utf8'), context),
+    loadProfile: () => vm.runInContext('loadProfile()', context),
+    requestBody: () => vm.runInContext('requestBody()', context)};
 }
 
 function draft(generator = 'qwen') {
@@ -214,12 +207,34 @@ async function run() {
   }
   {
     const h = harness();
-    for (const id of ['exam-form', 'topic', 'question-count', 'duration', 'plan-button', 'retrieve-form', 'connection-settings']) {
-      assert.equal(h.get(id), null, `Legacy generator control remains: ${id}`);
+    for (const id of ['mode', 'lock-levels', 'recognition', 'understanding', 'application', 'advanced_application']) {
+      assert.equal(h.get(id), null, `Manual configuration remains: ${id}`);
     }
-    for (const id of ['view-config', 'cf-student', 'cf-questions', 'cf-duration', 'cf-dist-bar', 'cf-start', 'view-review']) {
-      assert.ok(h.get(id), `Expected Frame 4 or review control: ${id}`);
-    }
+    assert.ok(html.includes('độ khó được xác định tự động'));
+    h.state.profile = {student_id: 'S'};
+    for (const [id, value] of Object.entries({student: 'S', topic: 'combinatorics', 'question-count': '10', duration: '45'})) h.get(id).value = value;
+    const body = JSON.parse(JSON.stringify(h.requestBody()));
+    assert.deepEqual(body, {student_id: 'S', generation_mode: 'adaptive', selected_topic_ids: ['combinatorics'], total_questions: 10, duration_minutes: 45});
+    assert.equal(Object.hasOwn(body, 'difficulty_distribution'), false);
+    passed++;
+  }
+  {
+    const h = harness(); h.state.profile = {student_id: 'S'};
+    for (const [id, value] of Object.entries({student: 'S', topic: 'combinatorics', 'question-count': '2', duration: '30'})) h.get(id).value = value;
+    const quotas = {recognition: 1, understanding: 1, application: 0, advanced_application: 0};
+    h.responses.push({status: 200, body: {strategy: 'diagnostic_review', difficulty_locked: false, skill_classifications: {A001: 'NO_DATA'},
+      quota_summary: {requested_levels: quotas, achieved_levels: quotas}, questions: [], warnings: [], policy_version: 'fixture'}});
+    await h.get('plan-button').fire('click');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(h.requests[0].url, '/api/v1/exams/plan');
+    assert.equal(h.requests[0].body.generation_mode, 'adaptive');
+    assert.equal(Object.hasOwn(h.requests[0].body, 'difficulty_distribution'), false);
+    assert.ok(h.get('plan-pane').textContent.includes('Tự động theo mastery'));
+    h.responses.push({status: 200, body: draft()});
+    await h.get('exam-form').fire('submit');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(h.requests[1].url, '/api/v1/exams/generate');
+    assert.deepEqual(h.requests[1].body, h.requests[0].body);
     passed++;
   }
   {
@@ -280,92 +295,63 @@ async function run() {
     assert.ok(h.get('exam-pane').textContent.includes('Cần giáo viên đánh giá'));
     passed++;
   }
-  const profile = {student_id: 'S', student_name: 'Học sinh S', grade_level: 10,
-    skill_mastery: [{skill_id: 'A001', evidence_count: 3, mastery_score: 1}], learning_history: []};
-  const quotas = {recognition: 1, understanding: 1, application: 2, advanced_application: 0};
-  const plan = {strategy: 'focused_practice', skill_classifications: {A001: 'WEAK'}, quota_summary: {requested_levels: quotas}};
-  const respond = (h, body) => h.responses.push({status: 200, body});
   {
-    const h = harness('fake', true);
-    respond(h, profile);
-    respond(h, plan);
-    await h.run('loadConfigView("S")');
-    assert.equal(h.get('cf-student').value, 'S');
-    assert.equal(h.get('cf-start').disabled, false);
-    assert.ok(h.get('cf-focus').textContent.includes('Quy tắc cộng'));
-    assert.equal(h.get('cf-dist-total').textContent, 'Tổng: 100%');
-    assert.equal(h.requests[1].body.difficulty_distribution, null);
+    const h = harness();
+    const skills = Array.from({length: 9}, (_, i) => ({skill_id: `A00${i + 1}`, name: `Skill ${i + 1}`}));
+    h.state.topics = [{topic_id: 'combinatorics', skills}];
+    h.get('topic').value = 'combinatorics'; h.get('student').value = 'MIRA_TEST';
+    h.responses.push({status: 200, body: {student_id: 'MIRA_TEST', student_name: 'No records', grade_level: 10, skill_mastery: [], learning_history: []}});
+    await h.loadProfile();
+    assert.deepEqual(h.all().filter(n => n.classList.contains('skill-score')).map(n => n.textContent), Array(9).fill('--/4'));
+    assert.equal((h.get('profile').textContent.match(/0 evidence/g) || []).length, 9);
     passed++;
   }
   {
-    const h = harness('fake', true);
-    respond(h, profile);
-    respond(h, plan);
-    await h.run('loadConfigView("S")');
-    respond(h, draft('fake'));
-    await h.run('cfStart()');
-    assert.equal(h.requests[2].url, '/api/v1/exams/generate');
-    assert.deepEqual(h.requests[2].body, h.requests[1].body);
-    assert.equal(h.location.hash, '#/students/S/exams/EX_test');
+    const h = harness();
+    const skills = [1, 2, 3].map(i => ({skill_id: `A00${i}`, name: `Skill ${i}`}));
+    h.state.topics = [{topic_id: 'combinatorics', skills}];
+    h.get('topic').value = 'combinatorics'; h.get('student').value = 'MIRA_TEST';
+    h.responses.push({status: 200, body: {student_id: 'MIRA_TEST', student_name: 'Unassessed', grade_level: 10,
+      skill_mastery: [null, 0, 2].map((score, i) => ({skill_id: `A00${i + 1}`, mastery_score: score, evidence_count: 0})), learning_history: []}});
+    await h.loadProfile();
+    assert.deepEqual(h.all().filter(n => n.classList.contains('skill-score')).map(n => n.textContent), ['--/4', '--/4', '--/4']);
+    assert.equal(/null\/4|NaN\/4|2\.0.*\/4/.test(h.get('profile').textContent), false);
     passed++;
   }
   {
-    const h = harness('fake', true);
-    h.run('cf.mode = "default_blueprint"');
-    respond(h, profile);
-    await h.run('loadConfigView("S")');
-    assert.equal(h.requests.length, 1);
-    assert.deepEqual(h.get('cf-dist-cells').children.map(node => node.children[1].textContent), ['25%', '25%', '50%', '0%']);
-    respond(h, draft('fake'));
-    await h.run('cfStart()');
-    assert.equal(h.requests[1].body.generation_mode, 'default_blueprint');
-    assert.deepEqual(h.requests[1].body.difficulty_distribution, {recognition: 25, understanding: 25, application: 50, advanced_application: 0});
+    const h = harness();
+    // The Python API regression verifies this SAME expected response against
+    // an isolated authoritative SQLite reader before the UI consumes it here.
+    const profile = JSON.parse(fs.readFileSync(path.join(root, 'tests/generator/fixtures/missing_mastery_profile.json'), 'utf8'));
+    h.state.topics = [{topic_id: 'combinatorics', skills: profile.skill_mastery.map(s => ({skill_id: s.skill_id, name: s.skill_id}))}];
+    h.get('topic').value = 'combinatorics'; h.get('student').value = profile.student_id;
+    h.responses.push({status: 200, body: profile});
+    await h.loadProfile();
+    assert.deepEqual(h.all().filter(n => n.classList.contains('skill-score')).map(n => n.textContent),
+      ['0.00 / 4', '3.25 / 4', '1.13 / 4', ...Array(6).fill('--/4')]);
+    assert.ok(h.get('profile').textContent.includes('A001 · 6 evidence'));
+    assert.ok(h.get('profile').textContent.includes('A004 · 0 evidence'));
+    assert.equal(h.state.profile.skill_mastery[0].mastery_score, 0);
+    assert.equal(h.state.profile.skill_mastery[2].mastery_score, 1.125);
     passed++;
   }
   {
-    const h = harness('fake', true);
-    respond(h, profile);
-    respond(h, plan);
-    await h.run('loadConfigView("S")');
-    await h.get('cf-q-plus').fire('click');
-    await h.get('cf-d-plus').fire('click');
-    h.run('clearTimeout(cf.timer)');
-    assert.equal(h.get('cf-sum-q').textContent, '5 câu');
-    assert.equal(h.get('cf-sum-d').textContent, '50 phút');
-    assert.equal(h.get('cf-start').disabled, true);
+    const h = harness();
+    h.state.topics = [{topic_id: 'combinatorics', skills: [{skill_id: 'A001', name: 'Skill'}]}];
+    h.get('topic').value = 'combinatorics'; h.get('student').value = 'MIRA_TEST';
+    h.responses.push({status: 200, body: {student_id: 'MIRA_TEST', student_name: 'Invalid', grade_level: 10,
+      skill_mastery: [{skill_id: 'A001', mastery_score: null, evidence_count: 3}], learning_history: []}});
+    await assert.rejects(h.loadProfile(), /evidence.*mastery/);
+    assert.equal(h.state.profile, null);
+    assert.equal(h.all().filter(n => n.classList.contains('skill-score')).length, 0);
     passed++;
   }
-  {
-    const h = harness('fake', true);
-    respond(h, {...profile, skill_mastery: []});
-    respond(h, {...plan, skill_classifications: {A001: 'NO_DATA'}});
-    await h.run('loadConfigView("S")');
-    assert.equal(h.get('cf-data-label').textContent, 'Dữ liệu hồ sơ: Cần bổ sung');
-    h.get('cf-questions').value = '11';
-    await h.get('cf-questions').fire('input');
-    assert.equal(h.get('cf-start').disabled, true);
-    assert.match(h.get('cf-questions-err').textContent, /1.*10/);
-    passed++;
-  }
-  {
-    const h = harness('fake', true);
-    for (const hash of ['#/grading', '#/grading/submission%201']) {
-      h.location.hash = hash;
-      const route = h.run('parseRoute()');
-      assert.equal(route.name, 'grading');
-      assert.equal(route.submissionId, hash.endsWith('1') ? 'submission 1' : null);
-      h.run('handleRoute()');
-      assert.equal(h.get('view-grading').hidden, false);
-      assert.equal(h.get('detail-topbar').hidden, true);
-      assert.equal(h.get('nav-grading').attributes['aria-current'], 'page');
-    }
-    assert.equal(h.requests.length, 0);
-    passed++;
-  }
-  return {passed, description: 'Teacher review, configuration and grading routes with actual UI scripts and mocked HTTP'};
+  return {passed, description: 'Teacher review and missing-mastery UI scenarios with actual app.js and mocked HTTP'};
 }
 
 module.exports = run;
+module.exports.harness = harness;
+module.exports.draft = draft;
 if (require.main === module) run().then(result => console.log(JSON.stringify(result))).catch(error => {
   console.error(error); process.exitCode = 1;
 });
