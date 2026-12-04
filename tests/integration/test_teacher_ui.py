@@ -43,8 +43,11 @@ def test_ui_assets_are_public_but_do_not_embed_credentials_or_profiles():
         assert "font-src 'self' https://fonts.gstatic.com" in csp
         assert "img-src 'self' data:" in csp
         assert page.headers["cache-control"] == "no-store"
-        for element_id in ("cf-student", "view-profile", "view-config", "view-draft"):
+        for element_id in ("cf-student", "view-profile", "view-config", "view-draft", "view-grading"):
             assert f'id="{element_id}"' in page.text
+        assert 'id="nav-grading" href="#/grading"' in page.text
+        assert 'id="nav-dashboard" role="link" aria-disabled="true"' in page.text
+        assert 'aria-describedby="gr-actions-unavailable" disabled' in page.text
         assets = TeacherAssets()
         assets.feed(page.text)
         assert assets.icons == [("/ui/assets/favicon-mira.svg", "image/svg+xml")]

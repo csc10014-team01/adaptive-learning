@@ -35,23 +35,56 @@
         <span>MIRA</span>
       </a>
       <nav class="sidebar-nav" aria-label="Điều hướng chính">
-        <a id="nav-dashboard" href="#/dashboard"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg></span>Dashboard</a>
+        <a id="nav-dashboard" role="link" aria-disabled="true"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg></span>Dashboard <small class="gr-soon">Sắp có</small></a>
         <a id="nav-track" href="#/students"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-users"/></svg></span>Theo dõi học sinh</a>
         <a id="nav-create" href="#/generator"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard"/></svg></span>Tạo đề ôn tập</a>
+        <a id="nav-grading" href="#/grading"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard-check"/></svg></span>Chấm bài</a>
       </nav>
       <form id="connect-form" class="connection-form">
         <label for="teacher-token">Teacher token</label>
         <input id="teacher-token" type="password" autocomplete="off" required>
         <button class="primary" id="connect-button" type="submit">Kết nối</button>
       </form>
-      <div class="theme-picker">
-        <button id="theme-toggle" type="button" aria-label="Đổi bảng màu" aria-expanded="false" aria-controls="theme-options"><svg class="ic" width="32" height="32" aria-hidden="true"><use href="#i-palette"/></svg></button>
-        <div id="theme-options" class="theme-options" hidden></div>
+      <div class="gr-sidebar-bottom">
+        <div class="theme-picker">
+          <button id="theme-toggle" type="button" aria-label="Đổi bảng màu" aria-expanded="false" aria-controls="theme-options"><svg class="ic" width="32" height="32" aria-hidden="true"><use href="#i-palette"/></svg></button>
+          <div id="theme-options" class="theme-options" hidden></div>
+        </div>
+        <span class="gr-avatar" aria-hidden="true"><svg class="ic" width="22" height="22"><use href="#i-user"/></svg></span>
       </div>
     </aside>
 
     <main class="teacher-surface">
       <p id="notice" class="notice" role="status" hidden></p>
+
+      <section id="view-grading" class="screen gr-view" data-view="grading" aria-labelledby="gr-title" hidden>
+        <header class="gr-header">
+          <div><h1 id="gr-title">Chấm bài</h1><p>Xem bài làm, đánh giá và phản hồi cho học sinh</p></div>
+          <button type="button" aria-describedby="gr-unavailable" disabled>Danh sách bài tập → <small class="gr-soon">Sắp có</small></button>
+        </header>
+        <p id="gr-unavailable" class="gr-summary" role="status">API giáo viên chưa cung cấp danh sách bài tập và bài nộp để chấm.</p>
+        <div class="gr-columns">
+          <section class="gr-panel" aria-labelledby="gr-list-title">
+            <h2 id="gr-list-title">Bài nộp</h2>
+            <p>Chưa có nguồn dữ liệu bài nộp.</p>
+          </section>
+          <section class="gr-panel" aria-labelledby="gr-answer-title">
+            <h2 id="gr-answer-title">Bài làm của học sinh</h2>
+            <p>Nội dung bài làm và hướng dẫn chấm sẽ hiện khi có bài nộp.</p>
+          </section>
+          <section class="gr-panel" aria-labelledby="gr-score-title">
+            <h2 id="gr-score-title">Điểm bài làm</h2>
+            <p>Điểm từng câu và nhận xét cần dữ liệu bài nộp.</p>
+          </section>
+        </div>
+        <footer class="gr-footer">
+          <p id="gr-actions-unavailable">API chưa hỗ trợ lưu điểm hoặc trả bài.</p>
+          <div class="gr-actions">
+            <button type="button" aria-describedby="gr-actions-unavailable" disabled>Lưu nháp</button>
+            <button type="button" class="gr-return" aria-describedby="gr-actions-unavailable" disabled>Trả bài &amp; tiếp theo →</button>
+          </div>
+        </footer>
+      </section>
 
       <section id="view-dashboard" class="screen" aria-labelledby="dashboard-title">
         <header class="screen-header">
@@ -373,6 +406,8 @@
       <symbol id="i-tri-right" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></symbol>
       <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
       <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+      <symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2m-7 9 2 2 4-4"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
       <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
       <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>

@@ -31,6 +31,7 @@ class Node {
   replaceChildren(...nodes) { this._text = ''; this.children = nodes; }
   cloneNode() { return new Node(this.tagName); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
   addEventListener(event, listener) { (this.listeners[event] ||= []).push(listener); }
   async fire(event) { for (const listener of this.listeners[event] || []) await listener({preventDefault() {}}); }
   reportValidity() { return true; }
@@ -346,7 +347,22 @@ async function run() {
     assert.match(h.get('cf-questions-err').textContent, /1.*10/);
     passed++;
   }
-  return {passed, description: 'Teacher review and Frame 4 configuration with actual UI scripts and mocked HTTP'};
+  {
+    const h = harness('fake', true);
+    for (const hash of ['#/grading', '#/grading/submission%201']) {
+      h.location.hash = hash;
+      const route = h.run('parseRoute()');
+      assert.equal(route.name, 'grading');
+      assert.equal(route.submissionId, hash.endsWith('1') ? 'submission 1' : null);
+      h.run('handleRoute()');
+      assert.equal(h.get('view-grading').hidden, false);
+      assert.equal(h.get('detail-topbar').hidden, true);
+      assert.equal(h.get('nav-grading').attributes['aria-current'], 'page');
+    }
+    assert.equal(h.requests.length, 0);
+    passed++;
+  }
+  return {passed, description: 'Teacher review, configuration and grading routes with actual UI scripts and mocked HTTP'};
 }
 
 module.exports = run;

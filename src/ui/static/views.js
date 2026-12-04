@@ -17,7 +17,7 @@ const MIN_EVIDENCE = 3; // Chính sách planner mặc định, dùng khi tóm t�
 const LEVEL_KEYS = Object.keys(levels);
 const LIMITS = {questions: {min: 1, max: 10}, duration: {min: 1, max: 180}};
 const DEFAULTS = {questions: 4, duration: 45};
-const VIEW_NAMES = ["dashboard", "students", "profile", "config", "draft", "review"];
+const VIEW_NAMES = ["dashboard", "students", "profile", "config", "draft", "review", "grading"];
 
 const view = {current: "dashboard", studentId: null};
 const draftCtx = {request: null, examId: null}; // body của lần sinh đề gần nhất, dùng cho "Tạo lại toàn bộ đề"
@@ -142,8 +142,8 @@ function showView(name, studentId) {
   $("fg-forbidden").hidden = true;
   $("fg-error").hidden = true;
   $("detail-topbar").hidden = !studentId && name !== "config";
-  const active = name === "dashboard" ? "dashboard" : ["students", "profile"].includes(name) ? "track" : "create";
-  for (const id of ["dashboard", "track", "create"]) {
+  const active = ["dashboard", "grading"].includes(name) ? name : ["students", "profile"].includes(name) ? "track" : "create";
+  for (const id of ["dashboard", "track", "create", "grading"]) {
     const link = $(`nav-${id}`);
     if (id === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -666,6 +666,8 @@ $("dr-review").addEventListener("click", () => {
 function parseRoute() {
   const raw = location.hash;
   const [path, query] = raw.split("?");
+  const grading = /^#\/grading(?:\/([^/]+))?\/?$/.exec(path);
+  if (grading) return {name: "grading", submissionId: grading[1] ? decodeURIComponent(grading[1]) : null};
   if (path === "#/generator" || path === "#/create") return {name: "config", studentId: new URLSearchParams(query).get("student")};
   if (raw === "#/review" && state.exam) return {name: "review", studentId: state.exam.student_id};
   if (raw === "#/students" || raw === "#/students/") return {name: "students"};
