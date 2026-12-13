@@ -68,6 +68,7 @@ def assess(snapshot, review, registry):
     if review.parameter_version != registry.version:
         raise ApiFailure(409, "PCM_VERSION_CONFLICT", "Reload the PCM parameter version.")
     questions = {q["question_id"]: q for q in snapshot["questions"]}
+
     if review.levels.keys() - questions.keys():
         raise ApiFailure(422, "PCM_UNKNOWN_QUESTION", "Question outside approved revision.")
     groups = defaultdict(list)
