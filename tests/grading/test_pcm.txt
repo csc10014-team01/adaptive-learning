@@ -1,0 +1,15 @@
+========== MASTERY SCORE DISTRIBUTION ==========
+Total assessments: 91
+
+Mastery 0: 0 (0.00%)
+Mastery 1: 0 (0.00%)
+Mastery 2: 6 (6.59%)
+Mastery 3: 82 (90.11%)
+Mastery 4: 3 (3.30%)
+
+========== REVIEW LEVEL DISTRIBUTION ==========
+Total observations: 100
+
+Review Level 0: 6 (6.00%)
+Review Level 1: 39 (39.00%)
+Review Level 2: 55 (55.00%)
