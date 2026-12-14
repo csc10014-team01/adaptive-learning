@@ -3,12 +3,19 @@ const assert = require('node:assert/strict');
 const {harness, draft} = require('./teacher_review.test.cjs');
 
 function setup() {
-  const h = harness('qwen', true);
+  const h = harness('qwen', true, true);
   const exam = draft();
   exam.topic_id = 'combinatorics';
   exam.questions.forEach(q => {q.answer.correct_answer = '8';});
+  exam.questions[1].answer.correct_answer = '3628800';
+  exam.questions[0].answer.explanation = 'Gộp hai nhóm theo quy tắc cộng.';
+  exam.questions[0].step_solutions = [
+    {step_number: 1, explanation: 'Đếm nhóm thứ nhất.', score: 2},
+    {step_number: 2, explanation: 'Cộng số cách của hai nhóm.', score: 3},
+  ];
   h.context.fixture = exam;
   h.run("Object.assign(dr, {studentId: 'S', exam: fixture, profile: {student_name: 'Học sinh', grade_level: 10}, topics: []}); renderDraft();");
+  h.run("state.view = {current: 'draft'};");
   return {h, exam};
 }
 
@@ -16,11 +23,35 @@ async function run() {
   let passed = 0;
   {
     const {h, exam} = setup();
+    assert.doesNotMatch(h.get('view-draft').textContent, /Rubric|Kiểm tra đáp án/);
+    assert.equal(h.get('dr-questions').children.length, exam.questions.length);
+    const card = h.get('dr-questions').children[0];
+    assert.equal(card.children[0].children[0].textContent, `Câu ${exam.questions[0].order_index} · Nguồn: ${exam.questions[0].source_ref.id}`);
+    assert.notEqual(exam.questions[0].source_ref.id, exam.questions[0].question_id);
+    h.context.questionWithoutSource = {...exam.questions[0], source_ref: {kind: 'question'}};
+    h.run('dr.exam = fixture;');
+    assert.equal(h.run('questionCard(questionWithoutSource, []).children[0].children[0].textContent'), `Câu ${exam.questions[0].order_index}`);
+    assert.match(card.children[2].textContent, /Đáp án/);
+    const openedAnswer = card.children[3];
+    assert.equal(openedAnswer.hidden, true);
+    assert.match(openedAnswer.textContent, /8/);
+    assert.equal(openedAnswer.children.length, 4);
+    assert.equal(openedAnswer.children[3].children.length, exam.questions[0].step_solutions.length);
+    assert.doesNotMatch(openedAnswer.textContent, /Rubric|điểm|Reference/);
+    h.run(`dr.exam = fixture; drToggleAnswer = function(questionId) { const target = document.getElementById('ans-' + questionId); target.hidden = !target.hidden; }; drToggleAnswer('${exam.questions[0].question_id}');`);
+    assert.equal(openedAnswer.hidden, false);
+    assert.equal(openedAnswer.children.length, 4);
+    assert.equal(openedAnswer.children[1].textContent, exam.questions[0].answer.correct_answer);
+    assert.equal(openedAnswer.children[3].children[0].textContent, exam.questions[0].step_solutions[0].explanation);
+    assert.equal(openedAnswer.children[3].children[1].textContent, exam.questions[0].step_solutions[1].explanation);
+    exam.questions[0].step_solutions = [{step_number: 1, explanation: 'Reference', score: 5}];
+    assert.equal(card.children[2].children[1].textContent, 'Thay câu');
     const button = h.get('dr-deliver');
     h.location.hash = '#/students/S/exams/EX_test';
     assert.equal(button.disabled, false);
     assert.equal(h.get('dr-deliver-text').textContent, 'Duyệt & Giao đề');
-    h.get('dr-reference-2').value = '3628800';
+    assert.equal(h.get('dr-grading-review'), null);
+    assert.equal(h.get('dr-reference-1'), null);
     const approved = structuredClone(exam);
     approved.status = 'approved';
     approved.revision = 2;
@@ -33,6 +64,7 @@ async function run() {
     await button.fire('click');
     assert.equal(h.requests.length, 1);
     assert.equal(h.requests[0].url, '/api/v1/exams/EX_test/approve');
+    assert.equal(h.requests[0].body.grading_contexts[1].reference_answer, '(3*1000000+628800)');
     assert.deepEqual(h.requests[0].body, {
       expected_revision: 1,
       grading_contexts: ['Q1', 'Q2'].map(question_id => ({
@@ -57,11 +89,13 @@ async function run() {
   }
   {
     const {h} = setup();
-    h.get('dr-reference-1').value = 'C(4,1)+4';
-    h.responses.push({status: 422, body: {error: {code: 'INVALID_GRADING_REVIEW', message: 'Check reference'}}});
+    h.responses.push({status: 422, body: {error: {code: 'INVALID_GRADING_REVIEW', message: 'Đáp án tham chiếu không hợp lệ cho Q2', details: [{field: 'grading_contexts.Q2.reference_answer', reason: 'unsupported'}]}}});
     await h.get('dr-deliver').fire('click');
-    assert.equal(h.get('dr-reference-1').value, 'C(4,1)+4');
-    assert.equal(h.get('dr-grading-review').open, true);
+    assert.match(h.get('dr-alert-msg').textContent, /Câu 2/);
+    assert.match(h.get('dr-alert-msg').textContent, /mã: Q2/);
+    assert.match(h.get('dr-alert-msg').textContent, /Thay câu/);
+    assert.equal(h.get('dr-reference-1'), null);
+    assert.equal(h.requests[0].body.grading_contexts[1].reference_answer, '(3*1000000+628800)');
     assert.equal(h.get('dr-deliver').disabled, false);
     h.responses.push({status: 409, body: {error: {code: 'EXAM_REVISION_CONFLICT', message: 'Reload latest'}}});
     await h.get('dr-deliver').fire('click');

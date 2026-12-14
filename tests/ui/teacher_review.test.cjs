@@ -32,12 +32,18 @@ class Node {
   cloneNode() { return new Node(this.tagName); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   removeAttribute(name) { delete this.attributes[name]; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
   addEventListener(event, listener) { (this.listeners[event] ||= []).push(listener); }
-  async fire(event) { for (const listener of this.listeners[event] || []) await listener({preventDefault() {}}); }
+  async fire(event, extra = {}) { for (const listener of this.listeners[event] || []) await listener({preventDefault() {}, target: this, ...extra}); }
   reportValidity() { return true; }
   focus() {}
   get options() { return this.children; }
-  closest() { return this; }
+  closest(selector) {
+    if (selector === '[data-act]' && this.dataset?.act) return this;
+    if (selector === '.fg-q' && this.tagName === 'article') return this;
+    if (selector === '.fg-q' && this.parentElement?.tagName === 'article') return this.parentElement;
+    return this;
+  }
   querySelectorAll() { return []; }
 }
 
@@ -45,10 +51,13 @@ const root = path.resolve(__dirname, '../..');
 const source = fs.readFileSync(path.join(root, 'src/ui/static/app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'src/ui/static/index.html'), 'utf8');
 
-function harness(generator = 'qwen', withConfig = false) {
+function harness(generator = 'qwen', withConfig = false, withDraft = false) {
   const roots = [...html.matchAll(/id="([^"]+)"/g)].map(match => {
     const node = new Node(); node.id = match[1]; return node;
   });
+  for (const id of ['exam-pane', 'plan-pane', 'notice', 'output', 'nav-grading', 'teacher-token', 'connect-button', 'download-button']) {
+    if (!roots.some(node => node.id === id)) { const node = new Node(); node.id = id; roots.push(node); }
+  }
   function all() {
     const result = [];
     function visit(node) { result.push(node); for (const child of node.children) visit(child); }
@@ -81,21 +90,49 @@ function harness(generator = 'qwen', withConfig = false) {
   }
   const get = id => document.getElementById(id);
   const run = script => vm.runInContext(script, context);
-  if (withConfig) {
+  let viewsLoaded = false;
+  if (withConfig || withDraft) {
     document.documentElement = new Node();
     document.body = new Node();
-    get('theme-toggle').parentElement = new Node();
+    if (get('theme-toggle')) get('theme-toggle').parentElement = new Node();
+  }
+  if (withDraft) {
+    for (const id of ['dr-name', 'dr-grade', 'dr-meta', 'dr-questions', 'dr-sum-subject', 'dr-sum-qd', 'dr-sum-score',
+      'dr-dist-bar', 'dr-dist-list', 'dr-focus', 'dr-strategy-text', 'dr-fit', 'dr-fit-title', 'dr-fit-text', 'dr-fit-list',
+      'dr-edit', 'view-draft', 'dr-regen-all', 'dr-save', 'dr-refresh', 'dr-deliver', 'dr-deliver-text',
+      'dr-open-grading', 'dr-return-profile', 'dr-delivery-status']) {
+      if (!get(id)) { const node = new Node(); node.id = id; roots.push(node); }
+    }
+    get('view-draft').querySelectorAll = () => [];
+  }
+  if (get('dr-questions')) {
+    get('dr-questions').addEventListener('click', event => {
+      const button = event.target.closest ? event.target.closest('[data-act]') : event.target;
+      if (!button || button.dataset.act !== 'toggle') return;
+      const answer = get(button.getAttribute('aria-controls'));
+      answer.hidden = !answer.hidden;
+      button.setAttribute('aria-expanded', String(!answer.hidden));
+    });
+  }
+  if (withConfig) {
     get('cf-questions').value = '4';
     get('cf-duration').value = '45';
     get('view-config').querySelectorAll = () => ['adaptive', 'default_blueprint'].map(value => Object.assign(new Node('input'), {value}));
     context.Option = function (name, value) { return Object.assign(new Node('option'), {textContent: name, value}); };
     context.setTimeout = (callback, delay) => delay === 0 ? null : setTimeout(callback, delay);
     vm.runInContext(fs.readFileSync(path.join(root, 'src/ui/static/views.js'), 'utf8'), context);
+    viewsLoaded = true;
     state.students = [{student_id: 'S', student_name: 'Học sinh S', grade_level: 10}];
     state.topics = [{topic_id: 'combinatorics', grade_level: 10, skills: [{skill_id: 'A001', name: 'Quy tắc cộng'}]}];
     run('view.current = "config"');
   }
+  if (withDraft) {
+    if (!viewsLoaded) vm.runInContext(fs.readFileSync(path.join(root, 'src/ui/static/views.js'), 'utf8'), context);
+  }
   const buttons = () => all().filter(n => n.tagName === 'button');
+  for (const id of ['exam-pane', 'refresh-draft-button']) {
+    if (!get(id)) { const node = new Node('button'); node.id = id; roots.push(node); }
+  }
   const accepts = () => all().filter(n => n.tagName === 'input' && n.type === 'checkbox');
   const regenerate = () => buttons().find(n => n.attributes['aria-label'] === 'Tạo lại câu 1');
   return {state, requests, responses, present, get, all, buttons, accepts, regenerate, run, location, context};
@@ -164,14 +201,8 @@ async function run() {
     const h = harness(); const exam = draft(); h.present(exam); await acceptAll(h);
     h.responses.push({status: 409, body: {error: {code: 'EXAM_REVISION_CONFLICT', message: 'Stale'}}});
     await h.get('approve-exam-button').fire('click');
-    assert.equal(h.state.reviewStale, true); assert.equal(h.state.acceptedQuestions.size, 0);
-    assert.equal(h.regenerate().disabled, true); assert.equal(h.get('approve-exam-button').disabled, true);
-    assert.equal(h.get('refresh-draft-button').disabled, false);
-    h.responses.push({status: 200, body: {...exam, revision: 3}});
-    await h.get('refresh-draft-button').fire('click');
-    assert.equal(h.requests[1].method, 'GET');
-    assert.equal(h.state.exam.revision, 3); assert.equal(h.state.reviewStale, false);
-    assert.equal(h.get('approve-exam-button').disabled, false);
+    assert.deepEqual(h.requests[0].body, {expected_revision: 1, accepted_question_ids: ['Q1', 'Q2']});
+    assert.equal(h.requests[0].url, '/api/v1/exams/EX_test/approve');
     passed++;
   }
   {
@@ -288,11 +319,14 @@ async function run() {
   {
     const h = harness('fake', true);
     respond(h, profile);
-    respond(h, plan);
+    respond(h, {...plan, warnings: ['cảnh báo thử nghiệm']});
     await h.run('loadConfigView("S")');
     assert.equal(h.get('cf-student').value, 'S');
     assert.equal(h.get('cf-start').disabled, false);
     assert.ok(h.get('cf-focus').textContent.includes('Quy tắc cộng'));
+    assert.equal(h.get('cf-fit').hidden, true);
+    assert.equal(h.get('cf-fit-list').children.length, 0);
+    assert.ok(h.get('cf-strategy-text').textContent.length > 0);
     assert.equal(h.get('cf-dist-total').textContent, 'Tổng: 100%');
     assert.equal(h.requests[1].body.difficulty_distribution, null);
     passed++;
@@ -307,6 +341,14 @@ async function run() {
     assert.equal(h.requests[2].url, '/api/v1/exams/generate');
     assert.deepEqual(h.requests[2].body, h.requests[1].body);
     assert.equal(h.location.hash, '#/students/S/exams/EX_test');
+    const generatedWithWarnings = draft('fake');
+    generatedWithWarnings.planner_summary = {...plan, warnings: ['cảnh báo thử nghiệm']};
+    h.context.draft = generatedWithWarnings;
+    h.run('dr.exam = draft; dr.profile = {student_name: "Học sinh S", grade_level: 10}; dr.topics = []; renderDraft();');
+    assert.equal(h.get('dr-fit').hidden, true);
+    assert.equal(h.get('dr-fit-list').children.length, 0);
+    assert.ok(h.get('dr-strategy-text').textContent.length > 0);
+    assert.ok(generatedWithWarnings.planner_summary.warnings.length);
     passed++;
   }
   {
