@@ -40,6 +40,9 @@ function harness(location = {}) {
     clearTimeout: id => timers.delete(id),
     fetch: async (url, options = {}) => {
       requests.push({url, ...options, body: options.body ? JSON.parse(options.body) : undefined});
+      if (!responses.length && url === '/api/v1/students') {
+        return {ok: true, status: 200, json: async () => ({items: [{student_id: 'SYN', student_name: 'Demo Student'}]})};
+      }
       assert.ok(responses.length, `Unexpected HTTP request ${url}`);
       const data = responses.shift();
       return {ok: data.status < 400, status: data.status, json: async () => structuredClone(data.body)};
@@ -52,7 +55,7 @@ function harness(location = {}) {
     async load() {
       nodes['exam-id'].value = snapshot.exam_id; nodes.revision.value = String(snapshot.exam_revision);
       responses.push({status: 200, body: snapshot}); await nodes['load-approved'].fire('click');
-      requests.pop();
+      requests.length = 0;
     },
     render: data => {context.fixture = data; vm.runInContext('render(fixture)', context);},
     body: () => vm.runInContext('requestBody()', context),
@@ -83,15 +86,50 @@ async function run() {
   }
   {
     const h = harness();
-    h.responses.push({status: 200, body: {}}, {status: 200, body: {items: [snapshot]}});
+    h.responses.push({status: 200, body: {}},
+      {status: 200, body: {items: [{student_id: 'SYN', student_name: 'Le Phuong Linh'}]}},
+      {status: 200, body: {items: [snapshot]}});
     await h.nodes['connect-form'].fire('submit');
-    assert.equal(h.requests[1].url, '/ui/grading/exams');
+    assert.deepEqual(h.requests.map(request => request.url), ['/ui/config', '/api/v1/students', '/ui/grading/exams']);
+    assert.match(h.nodes['approved-picker'].children[1].textContent, /SYN_Le Phuong Linh/);
     h.nodes['approved-picker'].value = '0';
     h.responses.push({status: 200, body: snapshot});
     await h.nodes['approved-picker'].fire('change');
     assert.equal(h.state.editors.length, 2);
     assert.equal(h.nodes['exam-summary'].hidden, false);
+    const student = h.nodes['exam-details'].children.find(group => group.children[0].textContent === 'Học sinh');
+    assert.equal(student.children[1].textContent, 'SYN_Le Phuong Linh');
+    assert.equal(h.requests.filter(request => request.url === '/api/v1/students').length, 1);
+    assert.equal(h.body().student_id, 'SYN');
     assert.match(h.nodes['answer-editors'].textContent, /Câu 1.*Nhận biết.*Tối đa 5 điểm/);
+    passed++;
+  }
+  {
+    const h = harness({search: '?exam_id=EX_SYN&revision=2'});
+    h.nodes.token.value = 'synthetic-token';
+    h.responses.push({status: 200, body: {}}, {status: 200, body: snapshot},
+      {status: 200, body: {items: [{student_id: 'SYN', student_name: 'Demo Student'}]}},
+      {status: 200, body: {items: [snapshot]}});
+    await h.nodes['connect-form'].fire('submit');
+    const student = h.nodes['exam-details'].children.find(group => group.children[0].textContent === 'Học sinh');
+    assert.equal(student.children[1].textContent, 'SYN_Demo Student');
+    assert.equal(h.state.approved.student_id, 'SYN');
+    assert.equal(h.body().student_id, 'SYN');
+    assert.equal(h.requests.filter(request => request.url === '/api/v1/students').length, 1);
+    passed++;
+  }
+  {
+    const h = harness({search: '?exam_id=EX_SYN&revision=2'});
+    h.nodes.token.value = 'synthetic-token';
+    h.responses.push({status: 200, body: {}}, {status: 200, body: snapshot},
+      {status: 503, body: {error: {code: 'STUDENT_LIST_UNAVAILABLE', message: 'Unavailable'}}},
+      {status: 200, body: {items: [snapshot]}});
+    await h.nodes['connect-form'].fire('submit');
+    const student = h.nodes['exam-details'].children.find(group => group.children[0].textContent === 'Học sinh');
+    assert.equal(student.children[1].textContent, 'SYN');
+    assert.match(h.nodes['approved-picker'].children[1].textContent, /SYN · rev 2/);
+    assert.equal(h.state.approved.student_id, 'SYN');
+    assert.equal(h.body().student_id, 'SYN');
     passed++;
   }
   {

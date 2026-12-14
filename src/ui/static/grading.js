@@ -2,8 +2,10 @@
 
 const $ = id => document.getElementById(id);
 const state = {token: "", connected: false, busy: false, loadingExam: false, exams: [], editors: [],
-  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null};
+  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null,
+  studentNames: new Map()};
 let connecting = false;
+let studentNamesPromise = null;
 
 function node(tag, text, className) {
   const result = document.createElement(tag);
@@ -78,13 +80,34 @@ function answerEditors(data) {
 
 const levelLabels = {recognition: "Nhận biết", understanding: "Thông hiểu", application: "Vận dụng", advanced_application: "Vận dụng cao"};
 
+function loadStudentNames() {
+  if (!studentNamesPromise) {
+    studentNamesPromise = (async () => {
+      try {
+        const {items} = await api("/api/v1/students");
+        state.studentNames = new Map(items.map(student => [student.student_id, student.student_name]));
+      } catch {
+        state.studentNames = new Map();
+      }
+      return state.studentNames;
+    })();
+  }
+  return studentNamesPromise;
+}
+
+function studentLabel(studentId) {
+  const name = state.studentNames.get(studentId);
+  return name ? `${studentId}_${name}` : studentId;
+}
+
 async function loadExamList() {
+  await loadStudentNames();
   const {items} = await api("/ui/grading/exams");
   state.exams = items;
   const placeholder = node("option", items.length ? "Chọn đề và học sinh…" : "Chưa có đề sẵn sàng chấm");
   placeholder.value = "";
   $("approved-picker").replaceChildren(placeholder, ...items.map((exam, index) => {
-    const option = node("option", `${exam.title} · ${exam.student_id} · rev ${exam.exam_revision}`);
+    const option = node("option", `${exam.title} · ${studentLabel(exam.student_id)} · rev ${exam.exam_revision}`);
     option.value = String(index);
     return option;
   }));
@@ -102,6 +125,7 @@ async function loadApproved() {
   controls();
   try {
     const data = await api(`/api/v1/exams/${encodeURIComponent(id)}/grading-context?revision=${revision}`);
+    await loadStudentNames();
     const sameRevision = state.approved?.exam_id === data.exam_id && state.approved.exam_revision === data.exam_revision;
     if (sameRevision) {
       const existing = new Map(state.editors.map(e => [e.question_id, e.editor.value]));
@@ -124,7 +148,7 @@ async function loadApproved() {
     }
     $("exam-title").textContent = data.title || "Đề đã duyệt";
     const summary = [
-      ["Mã đề", data.exam_id], ["Revision", data.exam_revision], ["Học sinh", data.student_id],
+      ["Mã đề", data.exam_id], ["Revision", data.exam_revision], ["Học sinh", studentLabel(data.student_id)],
       ["Môn học", data.grade_level ? `Toán · Lớp ${data.grade_level}` : "Toán"], ["Số câu", data.questions.length],
     ];
     $("exam-details").replaceChildren(...summary.map(([label, value]) => {
