@@ -104,16 +104,15 @@ function renderStrategy(prefix, plan, topics, levelCounts) {
   $(`${prefix}-strategy-text`).textContent = buildAssessment(plan, topics).recText;
 
   const warnings = plan.warnings || [];
-  $(`${prefix}-fit`).hidden = false;
-  $(`${prefix}-fit-title`).textContent = warnings.length ? "Lưu ý từ hệ thống" : "Phù hợp với hồ sơ hiện tại";
+  $(`${prefix}-fit`).hidden = warnings.length > 0;
+  $(`${prefix}-fit-title`).textContent = "Phù hợp với hồ sơ hiện tại";
   const noAdvanced = levelCounts && (levelCounts.advanced_application || 0) === 0;
-  $(`${prefix}-fit-text`).textContent = warnings.length ? "" : (weak.length && noAdvanced
+  $(`${prefix}-fit-text`).textContent = weak.length && noAdvanced
     ? `Chưa đưa câu vận dụng cao vào đề để tập trung củng cố ${weak.join(", ")}.`
-    : `Đề được lập theo hồ sơ hiện tại của học sinh (${strategies[plan.strategy] || "đề chuẩn"}).`);
-  $(`${prefix}-fit-text`).hidden = warnings.length > 0;
+    : `Đề được lập theo hồ sơ hiện tại của học sinh (${strategies[plan.strategy] || "đề chuẩn"}).`;
   const list = $(`${prefix}-fit-list`);
-  list.replaceChildren(...warnings.map((w) => el("li", w)));
-  list.hidden = warnings.length === 0;
+  list.replaceChildren();
+  list.hidden = true;
 }
 
 /* Thanh phân bố 4 mức + danh sách ô. counts = số câu mỗi mức, total = tổng số câu */
@@ -510,27 +509,32 @@ $("cf-cancel").addEventListener("click", () => { location.hash = "#/students"; }
 /* ═══════════════════════════════════════════════════════════
    MÀN 3: BẢN NHÁP & XEM TRƯỚC
 ═══════════════════════════════════════════════════════════ */
-const dr = {studentId: null, exam: null, profile: null, topics: [], seq: 0, busy: false, stale: false, delivering: false, references: new Map()};
+const dr = {studentId: null, exam: null, profile: null, topics: [], seq: 0, busy: false, stale: false, delivering: false};
 
 function questionCard(q, topics) {
   const card = el("article", null, "fg-q");
   card.dataset.questionId = q.question_id;
   const head = el("header", null, "fg-q-head");
-  head.append(el("span", `Câu ${q.order_index}`, "fg-q-n"), el("span", levels[q.cognitive_level] || q.cognitive_level, "fg-chip fg-chip-sm"));
+  head.append(
+    el("span", q.source_ref?.id
+      ? `Câu ${q.order_index} · Nguồn: ${q.source_ref.id}`
+      : `Câu ${q.order_index}`, "fg-q-n"),
+    el("span", levels[q.cognitive_level] || q.cognitive_level, "fg-chip fg-chip-sm"),
+  );
   const skillId = q.target_skill_id || q.skill_ids[0];
   if (skillId) head.append(el("span", skillNameIn(topics, skillId), "fg-chip fg-chip-sm"));
 
   const answerId = `ans-${q.question_id}`;
   const answer = el("div", null, "fg-answer"); answer.id = answerId; answer.hidden = true;
-  answer.append(el("h5", "Đáp án"), el("p", q.answer.correct_answer), el("h5", "Giải thích"), el("p", q.answer.explanation), el("h5", "Các bước giải"));
-  const steps = el("ol");
-  for (const s of q.step_solutions) steps.append(el("li", `${s.explanation} (${s.score} điểm)`));
-  answer.append(steps, el("h5", "Rubric"));
-  const rubric = el("ul");
-  for (const r of q.rubric) rubric.append(el("li", `${r.criteria} (${r.sub_score} điểm)`));
-  answer.append(rubric);
-  const notes = q.validation?.review_notes || [];
-  if (notes.length) answer.append(el("h5", "Lưu ý khi duyệt"), ...notes.map((n) => el("p", n)));
+  const finalAnswer = q.answer?.correct_answer?.trim();
+  if (finalAnswer) answer.append(el("h5", "Đáp án"), el("p", finalAnswer, "math-text"));
+  const steps = (q.step_solutions || []).filter((step) => step.explanation?.trim());
+  if (steps.length) {
+    answer.append(el("h5", "Các bước giải"));
+    const list = el("ol");
+    for (const step of steps) list.append(el("li", step.explanation.trim()));
+    answer.append(list);
+  }
 
   const toggle = el("button", null, "fg-act"); toggle.type = "button";
   toggle.dataset.act = "toggle"; toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", answerId);
@@ -559,7 +563,6 @@ function renderDraft() {
   ].join("  ·  ");
 
   $("dr-questions").replaceChildren(...exam.questions.map((q) => questionCard(q, topics)));
-  renderGradingReferences(exam);
 
   /* Tóm tắt: số liệu tính từ chính các câu trong đề, không lấy từ kế hoạch */
   const counts = Object.fromEntries(LEVEL_KEYS.map((k) => [k, exam.questions.filter((q) => q.cognitive_level === k).length]));
@@ -573,32 +576,6 @@ function renderDraft() {
   renderStrategy("dr", plan, topics, counts);
   $("dr-edit").href = `#/generator?student=${enc(exam.student_id)}`;
   updateDraftControls();
-}
-
-function renderGradingReferences(exam) {
-  const review = $("dr-grading-review");
-  const container = $("dr-grading-references");
-  review.hidden = exam.status !== "pending_teacher_review";
-  review.open = false;
-  dr.references.clear();
-  container.replaceChildren();
-  if (review.hidden) return;
-  for (const question of exam.questions) {
-    const field = el("div", null, "draft-grading-field");
-    const label = el("label", `Đáp án chấm câu ${question.order_index} · ${question.max_score} điểm`);
-    const input = el("input");
-    input.id = `dr-reference-${question.order_index}`;
-    input.maxLength = 180;
-    input.value = question.grading_context?.reference_answer ?? question.answer.correct_answer;
-    label.htmlFor = input.id;
-    const criteria = el("ol");
-    const descriptions = question.grading_context?.rubric.map((step) => step.description)
-      ?? question.step_solutions.map((step) => step.explanation);
-    for (const description of descriptions) criteria.append(el("li", description));
-    field.append(label, input, criteria);
-    container.append(field);
-    dr.references.set(question.question_id, input);
-  }
 }
 
 function gradingReady(exam) {
@@ -633,7 +610,6 @@ function updateDraftControls() {
     status.textContent = eligible ? "" : "Đề chưa đủ điều kiện duyệt. Kiểm tra báo cáo chất lượng hoặc tạo lại đề.";
   }
   status.hidden = !status.textContent;
-  for (const input of dr.references.values()) input.disabled = dr.busy || dr.stale;
 }
 
 function drBusy(on, message) {
@@ -703,7 +679,7 @@ async function drRegenerateAll() {
   } catch (err) {
     if (isAuthError(err)) { showFull("forbidden", err.message); return; }
     if (err.code === "EXAM_REVISION_CONFLICT") dr.stale = true;
-    setAlert("dr", "error", err.message);
+    setAlert("dr", "error", gradingErrorForDisplay(err, exam));
   } finally { drBusy(false); }
 }
 
@@ -726,9 +702,9 @@ async function deliverDraft() {
   const exam = dr.exam;
   const seq = dr.seq;
   dr.delivering = true;
-  drBusy(true, "Đang lưu rubric và duyệt đề…");
+  drBusy(true, "Đang duyệt và giao đề…");
   try {
-    const approved = await approveWithGrading(exam, dr.references);
+    const approved = await approveWithGrading(exam);
     if (seq !== dr.seq) return;
     dr.exam = approved;
     acceptExam(approved);
@@ -738,8 +714,9 @@ async function deliverDraft() {
     if (seq !== dr.seq) return;
     if (isAuthError(err)) { showFull("forbidden", err.message); return; }
     if (err.code === "EXAM_REVISION_CONFLICT") dr.stale = true;
-    else $("dr-grading-review").open = true;
-    setAlert("dr", "error", err.message);
+    const message = gradingErrorForDisplay(err, exam);
+    setAlert("dr", "error", message);
+    $("dr-delivery-status").textContent = message;
   } finally {
     dr.delivering = false;
     drBusy(false);

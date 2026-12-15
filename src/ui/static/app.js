@@ -170,10 +170,11 @@ function gradingReference(answer) {
   return sign === "-" ? `-${expression}` : expression;
 }
 
-function gradingContexts(exam, references) {
+function gradingContexts(exam) {
   return exam.questions.map((question) => {
     const label = `Câu ${question.order_index}`;
-    const reference = references.get(question.question_id).value.trim();
+    const reference = question.grading_context?.reference_answer?.trim()
+      || question.answer.correct_answer.trim();
     if (!reference || reference.length > 180) throw new Error(`${label}: nhập đáp án chấm dài từ 1 đến 180 ký tự.`);
     const skills = question.skill_ids;
     const primary = question.target_skill_id ?? (skills.length === 1 ? skills[0] : null);
@@ -188,10 +189,24 @@ function gradingContexts(exam, references) {
   });
 }
 
-function approveWithGrading(exam, references) {
+function gradingErrorForDisplay(error, exam) {
+  const message = [error?.message, ...(error?.details || []).map((detail) => `${detail.field || ""}: ${detail.reason || ""}`)]
+    .filter(Boolean).join("\n") || "Không thể duyệt đề.";
+  let mapped = false;
+  const friendly = exam.questions.reduce((text, question) => {
+    const id = question.question_id;
+    const pattern = new RegExp(`(^|[^A-Za-z0-9_])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^A-Za-z0-9_])`, "g");
+    if (!id || !pattern.test(text)) return text;
+    mapped = true;
+    return text.replace(pattern, `$1Câu ${question.order_index} (mã: ${id})`);
+  }, message);
+  return mapped ? `${friendly} Hãy bấm “Thay câu” để tạo câu hỏi khác.` : friendly;
+}
+
+function approveWithGrading(exam) {
   return api(`/api/v1/exams/${encodeURIComponent(exam.exam_id)}/approve`, {
     method: "POST",
-    body: {expected_revision: exam.revision, grading_contexts: gradingContexts(exam, references)},
+    body: {expected_revision: exam.revision, grading_contexts: gradingContexts(exam)},
   });
 }
 
@@ -246,8 +261,11 @@ function renderExam(exam) {
       const current = state.exam;
       const body = {expected_revision: current.revision || 1};
       if (state.acceptedQuestions.size) body.accepted_question_ids = [...state.acceptedQuestions];
-      acceptExam(await api(`/api/v1/exams/${encodeURIComponent(current.exam_id)}/approve`, {method: "POST",
-        body}));
+      try {
+        acceptExam(await api(`/api/v1/exams/${encodeURIComponent(current.exam_id)}/approve`, {method: "POST", body}));
+      } catch (err) {
+        throw new Error(gradingErrorForDisplay(err, current), {cause: err});
+      }
       announce("Đã duyệt đề. Trạng thái và phiên bản đã được cập nhật.");
     }));
     reviewActions.append(approve);
