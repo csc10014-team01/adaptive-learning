@@ -130,6 +130,7 @@ function setLoading(name, on) { $(`view-${name}`).dataset.loading = String(on); 
 
 function showView(name, studentId) {
   clearTimeout(cf.timer);
+  if (view.current === "profile") selectHistory(false);
   ++pf.seq;
   ++cf.loadSeq;
   ++cf.seq;
@@ -237,14 +238,15 @@ function renderProfile(profile, topics, plan) {
   $("pf-weak").classList.toggle("fg-note-warn", !a.weakMuted);
   $("pf-rec-text").textContent = a.recText;
 
-  const history = profile.learning_history;
-  $("pf-log-count").textContent = String(history.length);
-  $("pf-log-list").replaceChildren(...(history.length
-    ? history.map((h) => { const li = el("li", `Bài ${h.test_id} `); li.append(el("span", `· ${h.wrong_questions.length} câu sai`)); return li; })
-    : [el("li", "Chưa có bài kiểm tra nào.")]));
+  $("pf-summary-name").textContent = profile.student_name;
+  $("pf-summary-id").textContent = `${profile.student_id}  ·  Lớp ${profile.grade_level}`;
+  const full = dataStatus(cls).cls === "is-full";
+  $("pf-summary-status").textContent = full ? "Hồ sơ đầy đủ" : "Cần bổ sung";
+  $("pf-summary-status").className = `history-chip ${full ? "good" : "pending"}`;
 }
 
 async function loadProfileView(studentId) {
+  selectHistory(false);
   const seq = ++pf.seq;
   setLoading("profile", true);
   try {
@@ -983,3 +985,118 @@ window.addEventListener("teacher-session-change", () => {
   if (view.studentId || view.current === "config") handleRoute();
 });
 resetRoster();
+
+const historyLabels = {
+  QUEUED: ["Đã nộp · Đang chấm", "pending"],
+  RUNNING: ["Đã nộp · Đang chấm", "pending"],
+  INTERRUPTED: ["Chấm lỗi hoặc gián đoạn", "failed"],
+  FAILED: ["Chấm lỗi hoặc gián đoạn", "failed"],
+  COMPLETED: ["Đã chấm", "good"],
+  CORRECT: ["Đúng", "good"],
+  INCORRECT: ["Chưa đúng", "bad"],
+  UNCERTAIN: ["UNCERTAIN · Cần xem lại", "pending"],
+};
+
+function historyChip(code) {
+  const [label, tone] = historyLabels[code] || ["Chưa làm", "bad"];
+  return el("span", label, `history-chip ${tone}`);
+}
+
+function historyDetail(exam) {
+  const detail = el("div", null, "history-detail");
+  const intro = el("div");
+  if (!exam.state) {
+    intro.className = "history-line";
+    intro.append(el("strong", "Nội dung đề đã giao"), el("small", `${exam.questions.length} câu`));
+  } else if (exam.state === "COMPLETED") {
+    intro.className = "history-note";
+    intro.append(el("strong", "Nhận xét chung"), el("p", exam.feedback || "Chưa có nhận xét.", "math-text"));
+  } else {
+    const waiting = ["QUEUED", "RUNNING"].includes(exam.state);
+    intro.className = waiting ? "history-note pending" : "history-note failed";
+    intro.append(el("strong", waiting ? "Bài đã nộp, đang chấm" :
+      exam.state === "FAILED" ? "Quá trình chấm bị lỗi" : "Quá trình chấm bị gián đoạn"),
+    el("p", waiting ? "Kết quả từng câu sẽ xuất hiện khi quá trình chấm hoàn tất." :
+      "Bài làm đã nộp vẫn được lưu. Chưa có kết quả chấm."));
+  }
+  detail.append(intro);
+  exam.questions.forEach((q, i) => {
+    const card = el("article");
+    const heading = el("h3", `Câu ${i + 1}`);
+    if (q.overall_result) heading.append(historyChip(q.overall_result));
+    card.append(heading);
+    if (q.reason) card.append(el("small", q.reason, "math-text"));
+    const prompt = el("p", q.content_latex, "math-text");
+    if (exam.state) {
+      const columns = el("div", null, "history-columns");
+      const question = el("div");
+      question.append(el("small", "Đề bài"), prompt);
+      const answer = el("div");
+      const blank = !q.student_answer.trim();
+      answer.append(el("small", "Bài làm"), el("p", blank ? "Bỏ trống" : q.student_answer,
+        blank ? "history-blank" : "math-text"));
+      columns.append(question, answer);
+      card.append(columns);
+    } else card.append(prompt);
+    detail.append(card);
+  });
+  return detail;
+}
+
+function historyRow(exam) {
+  const item = el("li");
+  const button = el("button", null, "history-toggle");
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  const title = el("span", exam.title);
+  const date = new Date(exam.approved_at).toLocaleDateString("en-GB", {timeZone: "Asia/Ho_Chi_Minh"});
+  title.append(el("small", `Ngày giao: ${date}`));
+  button.append(title, historyChip(exam.state));
+  button.onclick = () => {
+    const opened = $("pf-log-list").querySelector('[aria-expanded="true"]');
+    if (opened) {
+      opened.setAttribute("aria-expanded", "false");
+      opened.nextElementSibling.remove();
+    }
+    if (opened !== button) {
+      item.append(historyDetail(exam));
+      button.setAttribute("aria-expanded", "true");
+      button.scrollIntoView({block: "nearest"});
+    }
+  };
+  item.append(button);
+  return item;
+}
+
+let historyRequest = 0;
+async function selectHistory(active) {
+  const request = ++historyRequest;
+  $("pf-overview").setAttribute("aria-pressed", String(!active));
+  $("pf-history").setAttribute("aria-pressed", String(active));
+  $("pf-log").hidden = !active;
+  $("pf-history-header").hidden = !active;
+  $("detail-topbar").hidden = active;
+  for (const part of $("pf-body").querySelectorAll(".fg-headcard, .fg-panels, .fg-footer")) part.hidden = active;
+  const list = $("pf-log-list");
+  $("pf-log-count").textContent = "";
+  list.replaceChildren();
+  if (!active) return;
+  $("teacher-content").scrollTop = 0;
+  list.append(el("li", "Đang tải lịch sử…"));
+  try {
+    const {items} = await api(`/api/v1/students/${enc(view.studentId)}/exam-history`);
+    if (request !== historyRequest) return;
+    $("pf-log-count").textContent = `${items.length} đề đã giao  ·  Mới nhất trước`;
+    list.replaceChildren(...(items.length ? items.map(historyRow) : [el("li", "Chưa có đề được giao.")]));
+  } catch (err) {
+    if (request !== historyRequest) return;
+    if (isAuthError(err)) return handleLoadError(err);
+    const message = el("li", "Không thể tải lịch sử bài kiểm tra. ");
+    const retry = el("button", "Thử lại");
+    retry.onclick = () => selectHistory(true);
+    message.append(retry);
+    list.replaceChildren(message);
+  }
+}
+$("pf-overview").onclick = () => selectHistory(false);
+$("pf-history").onclick = () => selectHistory(true);

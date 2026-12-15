@@ -1,0 +1,196 @@
+{
+  "phase": "pilot",
+  "run_status": "GENERATION_COMPLETE",
+  "planned_cases": 1,
+  "case_statuses": {
+    "GENERATED": 1
+  },
+  "attempted_cases": 1,
+  "qwen_calls": 0,
+  "transport_failures": 0,
+  "rejected_wordings": 0,
+  "bank_only_generated_cases": 1,
+  "human_quality_assessment": "PENDING",
+  "human_reviews": {
+    "status": "PENDING",
+    "reviewers": {
+      "R1": {
+        "assessed_cases": 0,
+        "generated_cases": 1,
+        "mean_score": null,
+        "pass_cases": 0,
+        "cases": {
+          "C01_S": {
+            "status": "PENDING",
+            "total_score": null,
+            "errors": [
+              "C1: could not convert string to float: ''",
+              "C2: could not convert string to float: ''",
+              "C3: could not convert string to float: ''",
+              "C4: could not convert string to float: ''"
+            ]
+          }
+        }
+      },
+      "R2": {
+        "assessed_cases": 0,
+        "generated_cases": 1,
+        "mean_score": null,
+        "pass_cases": 0,
+        "cases": {
+          "C01_S": {
+            "status": "PENDING",
+            "total_score": null,
+            "errors": [
+              "C1: could not convert string to float: ''",
+              "C2: could not convert string to float: ''",
+              "C3: could not convert string to float: ''",
+              "C4: could not convert string to float: ''"
+            ]
+          }
+        }
+      }
+    },
+    "verdict_disagreements": []
+  },
+  "w06_mean_score": null,
+  "cases": [
+    {
+      "case_id": "C01_S",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "strict",
+      "status": "GENERATED",
+      "started_at": "2026-12-16T00:19:41.168993+07:00",
+      "execution": "execution_01",
+      "previous_executions": [],
+      "exam_id": "EX_0cc277d7268143648a1788e027ac5dfe",
+      "revision": 1,
+      "sources": {
+        "question": 4
+      },
+      "quality_status": "NEEDS_REVIEW",
+      "content_fingerprint": "ae2ee8090428a82224a09ec9ca1e4270ab60f32e99ca79e73df64d6031baeb47",
+      "automatic_w06_score": null,
+      "quota_summary": {
+        "requested_groups": {
+          "diagnostic": 4,
+          "maintenance": 0
+        },
+        "achieved_groups": {
+          "diagnostic": 4,
+          "maintenance": 0
+        },
+        "requested_skills": {
+          "A001": 1,
+          "A002": 1,
+          "A003": 1,
+          "A004": 1
+        },
+        "achieved_skills": {
+          "A001": 1,
+          "A002": 1,
+          "A003": 1,
+          "A004": 1
+        },
+        "requested_levels": {
+          "recognition": 1,
+          "understanding": 2,
+          "application": 1,
+          "advanced_application": 0
+        },
+        "achieved_levels": {
+          "recognition": 1,
+          "understanding": 2,
+          "application": 1,
+          "advanced_application": 0
+        },
+        "requested_skill_levels": {
+          "A001": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A002": {
+            "recognition": 0,
+            "understanding": 0,
+            "application": 1,
+            "advanced_application": 0
+          },
+          "A003": {
+            "recognition": 1,
+            "understanding": 0,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A004": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          }
+        },
+        "achieved_skill_levels": {
+          "A001": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A002": {
+            "recognition": 0,
+            "understanding": 0,
+            "application": 1,
+            "advanced_application": 0
+          },
+          "A003": {
+            "recognition": 1,
+            "understanding": 0,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A004": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          }
+        }
+      },
+      "warnings": [],
+      "resources": {
+        "note": "test monitor"
+      },
+      "final_qwen_questions": 0,
+      "experimental_questions": 0,
+      "elapsed_seconds": 0.016705,
+      "finished_at": "2026-12-16T00:19:41.188403+07:00",
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "transport_failures": 0,
+      "rejected_wordings": 0,
+      "successful_validated_wordings": 0
+    }
+  ],
+  "by_mode": {
+    "strict": {
+      "attempted": 1,
+      "generated": 1,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": 0.016705
+    }
+  },
+  "by_profile": {
+    "S": {
+      "attempted": 1,
+      "generated": 1,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": 0.016705
+    }
+  }
+}

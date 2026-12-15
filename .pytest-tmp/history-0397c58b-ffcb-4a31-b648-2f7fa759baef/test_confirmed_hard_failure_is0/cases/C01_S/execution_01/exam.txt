@@ -1,0 +1,26 @@
+Đề ôn tập Đại số tổ hợp — Khung chuẩn
+EX_0a6d481688994d669bb39993e8777840 | student=S | revision=1
+
+Cau 1 (2.5 diem) | question:Q_A001_understanding_00
+direct | understanding | skill=A001
+Synthetic question
+DAP AN: Answer
+LOI GIAI: Explanation
+
+Cau 2 (2.5 diem) | question:Q_A002_application_00
+direct | application | skill=A002
+Synthetic question
+DAP AN: Answer
+LOI GIAI: Explanation
+
+Cau 3 (2.5 diem) | question:Q_A003_recognition_00
+direct | recognition | skill=A003
+Synthetic question
+DAP AN: Answer
+LOI GIAI: Explanation
+
+Cau 4 (2.5 diem) | question:Q_A004_understanding_00
+direct | understanding | skill=A004
+Synthetic question
+DAP AN: Answer
+LOI GIAI: Explanation

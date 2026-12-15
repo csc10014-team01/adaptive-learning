@@ -1,0 +1,194 @@
+{
+  "policy_version": "mvp-personalization-v4-coordinated-difficulty",
+  "strategy": "diagnostic_review",
+  "difficulty_locked": false,
+  "skill_classifications": {
+    "A001": "NO_DATA",
+    "A002": "NO_DATA",
+    "A003": "NO_DATA",
+    "A004": "NO_DATA"
+  },
+  "quota_summary": {
+    "requested_groups": {
+      "diagnostic": 4,
+      "maintenance": 0
+    },
+    "achieved_groups": {
+      "diagnostic": 4,
+      "maintenance": 0
+    },
+    "requested_skills": {
+      "A001": 1,
+      "A002": 1,
+      "A003": 1,
+      "A004": 1
+    },
+    "achieved_skills": {
+      "A001": 1,
+      "A002": 1,
+      "A003": 1,
+      "A004": 1
+    },
+    "requested_levels": {
+      "recognition": 1,
+      "understanding": 2,
+      "application": 1,
+      "advanced_application": 0
+    },
+    "achieved_levels": {
+      "recognition": 1,
+      "understanding": 2,
+      "application": 1,
+      "advanced_application": 0
+    },
+    "requested_skill_levels": {
+      "A001": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A002": {
+        "recognition": 0,
+        "understanding": 0,
+        "application": 1,
+        "advanced_application": 0
+      },
+      "A003": {
+        "recognition": 1,
+        "understanding": 0,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A004": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      }
+    },
+    "achieved_skill_levels": {
+      "A001": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A002": {
+        "recognition": 0,
+        "understanding": 0,
+        "application": 1,
+        "advanced_application": 0
+      },
+      "A003": {
+        "recognition": 1,
+        "understanding": 0,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A004": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      }
+    }
+  },
+  "warnings": [],
+  "selection_diagnostics": {
+    "exact_skill_level_matrix_feasible": true,
+    "exact_exam_levels_feasible": true,
+    "eligible_question_levels": {
+      "recognition": 40,
+      "understanding": 40,
+      "application": 40,
+      "advanced_application": 40
+    },
+    "eligible_template_instance_levels": {
+      "recognition": 0,
+      "understanding": 0,
+      "application": 0,
+      "advanced_application": 0
+    },
+    "cell_shortages": [],
+    "level_shortages": [],
+    "substitutions": [],
+    "fallback_policy": "Preserve difficulty before skill; exact linked-skill L1/L2 Templates first. Only if exact difficulty is infeasible: minimize changed difficulty slots, then distance; Question upward <=1, downward allowed; forbidden L4 and actual related-review cap remain hard constraints."
+  },
+  "student_id": "S",
+  "requested_mode": "adaptive",
+  "personalized": false,
+  "priority_skills": [],
+  "target_count": 0,
+  "achieved_target_count": 0,
+  "questions": [
+    {
+      "source_id": "Q_A001_understanding_00",
+      "target_skill_id": "A001",
+      "skill_ids": [
+        "A001"
+      ],
+      "cognitive_level": "understanding",
+      "group": "diagnostic",
+      "targeted": false,
+      "reasons": [
+        "diagnostic: A001 is NO_DATA; strategy=diagnostic_review.",
+        "Available wrong-question history is partial; completed-question history is not inferred."
+      ],
+      "source_kind": "question",
+      "source_status": "stored",
+      "template_instance": null
+    },
+    {
+      "source_id": "Q_A002_application_00",
+      "target_skill_id": "A002",
+      "skill_ids": [
+        "A002"
+      ],
+      "cognitive_level": "application",
+      "group": "diagnostic",
+      "targeted": false,
+      "reasons": [
+        "diagnostic: A002 is NO_DATA; strategy=diagnostic_review.",
+        "Available wrong-question history is partial; completed-question history is not inferred."
+      ],
+      "source_kind": "question",
+      "source_status": "stored",
+      "template_instance": null
+    },
+    {
+      "source_id": "Q_A003_recognition_00",
+      "target_skill_id": "A003",
+      "skill_ids": [
+        "A003"
+      ],
+      "cognitive_level": "recognition",
+      "group": "diagnostic",
+      "targeted": false,
+      "reasons": [
+        "diagnostic: A003 is NO_DATA; strategy=diagnostic_review.",
+        "Available wrong-question history is partial; completed-question history is not inferred."
+      ],
+      "source_kind": "question",
+      "source_status": "stored",
+      "template_instance": null
+    },
+    {
+      "source_id": "Q_A004_understanding_00",
+      "target_skill_id": "A004",
+      "skill_ids": [
+        "A004"
+      ],
+      "cognitive_level": "understanding",
+      "group": "diagnostic",
+      "targeted": false,
+      "reasons": [
+        "diagnostic: A004 is NO_DATA; strategy=diagnostic_review.",
+        "Available wrong-question history is partial; completed-question history is not inferred."
+      ],
+      "source_kind": "question",
+      "source_status": "stored",
+      "template_instance": null
+    }
+  ]
+}

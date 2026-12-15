@@ -1,0 +1,117 @@
+{
+  "case_id": "C01_S",
+  "student_id": "S",
+  "seed": 42,
+  "mode": "strict",
+  "status": "GENERATED",
+  "started_at": "2026-12-16T00:19:41.234370+07:00",
+  "execution": "execution_01",
+  "previous_executions": [],
+  "exam_id": "EX_0a6d481688994d669bb39993e8777840",
+  "revision": 1,
+  "sources": {
+    "question": 4
+  },
+  "quality_status": "NEEDS_REVIEW",
+  "content_fingerprint": "1ce12e52d45fce8451643360df28c269454e763be731d934cdb94bdd5516ec09",
+  "automatic_w06_score": null,
+  "quota_summary": {
+    "requested_groups": {
+      "diagnostic": 4,
+      "maintenance": 0
+    },
+    "achieved_groups": {
+      "diagnostic": 4,
+      "maintenance": 0
+    },
+    "requested_skills": {
+      "A001": 1,
+      "A002": 1,
+      "A003": 1,
+      "A004": 1
+    },
+    "achieved_skills": {
+      "A001": 1,
+      "A002": 1,
+      "A003": 1,
+      "A004": 1
+    },
+    "requested_levels": {
+      "recognition": 1,
+      "understanding": 2,
+      "application": 1,
+      "advanced_application": 0
+    },
+    "achieved_levels": {
+      "recognition": 1,
+      "understanding": 2,
+      "application": 1,
+      "advanced_application": 0
+    },
+    "requested_skill_levels": {
+      "A001": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A002": {
+        "recognition": 0,
+        "understanding": 0,
+        "application": 1,
+        "advanced_application": 0
+      },
+      "A003": {
+        "recognition": 1,
+        "understanding": 0,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A004": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      }
+    },
+    "achieved_skill_levels": {
+      "A001": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A002": {
+        "recognition": 0,
+        "understanding": 0,
+        "application": 1,
+        "advanced_application": 0
+      },
+      "A003": {
+        "recognition": 1,
+        "understanding": 0,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "A004": {
+        "recognition": 0,
+        "understanding": 1,
+        "application": 0,
+        "advanced_application": 0
+      }
+    }
+  },
+  "warnings": [],
+  "resources": {
+    "note": "test monitor"
+  },
+  "final_qwen_questions": 0,
+  "experimental_questions": 0,
+  "elapsed_seconds": 0.0126,
+  "finished_at": "2026-12-16T00:19:41.250309+07:00",
+  "qwen_calls": 0,
+  "wording_retries": 0,
+  "transport_failures": 0,
+  "rejected_wordings": 0,
+  "successful_validated_wordings": 0
+}

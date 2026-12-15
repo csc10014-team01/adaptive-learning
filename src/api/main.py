@@ -33,6 +33,7 @@ from src.api.data_adapter import (
     ApiFailure,
     StaticDataAdapter,
 )
+from src.api.exam_history import exam_history
 from src.api.exam_store import SQLiteExamStore
 from src.api.schemas import (
     ApiError,
@@ -315,6 +316,13 @@ def create_app(
         if api.state.pcm_registry and api.state.profile_source == "m3":
             return api.state.grading.store.apply_pcm(student)
         return student
+
+    @router.get("/students/{student_id}/exam-history")
+    def student_exam_history(
+        student_id: str, data: Annotated[StaticDataAdapter, Depends(get_data)]
+    ):
+        current_profile(data, student_id)
+        return exam_history(api.state.exams, api.state.grading.store, student_id)
 
     @router.get("/students/{student_id}/profile", response_model=StudentProfileResponse)
     def profile(

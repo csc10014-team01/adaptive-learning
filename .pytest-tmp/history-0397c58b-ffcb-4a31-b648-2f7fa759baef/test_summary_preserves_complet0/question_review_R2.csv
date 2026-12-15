@@ -1,0 +1,5 @@
+﻿case_id,question_id,source_kind,source_id,generate_type,verification_status,target_skill_id,cognitive_level,question,reference_answer,math_correct,meaning_preserved,skill_aligned,difficulty_aligned,duplicate_issue,formatting_issue,notes
+C01_S,QW_c574c7080d834c40850b151e68282f36,question,Q_A001_understanding_00,direct,bank_source,A001,understanding,Synthetic question,Answer,,,,,,,
+C01_S,QW_1c1303294b3e4aa2bd95e2d6a67f498e,question,Q_A002_application_00,direct,bank_source,A002,application,Synthetic question,Answer,,,,,,,
+C01_S,QW_503277198d874a6ea9037b3c6d669a30,question,Q_A003_recognition_00,direct,bank_source,A003,recognition,Synthetic question,Answer,,,,,,,
+C01_S,QW_b72604206b4346b48aee7a92172626da,question,Q_A004_understanding_00,direct,bank_source,A004,understanding,Synthetic question,Answer,,,,,,,
