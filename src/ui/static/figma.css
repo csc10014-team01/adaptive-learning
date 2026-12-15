@@ -456,14 +456,45 @@ body[data-view="config"] .fg-step-line { width: 24px; }
   font-display: swap;
 }
 
-[data-theme="default"] #pf-body:has(#pf-log:not([hidden])) {
+#pf-body:has(#pf-log:not([hidden])) {
+  color: var(--text-primary);
+  --exam-history-icon: var(--primary);
+  --exam-history-bad-text: #a42c24;
+  --exam-history-bad-bg: #fbe3df;
+  --exam-history-good-text: #346047;
+  --exam-history-good-bg: #e6eddb;
+  --exam-history-pending-text: #78560d;
+  --exam-history-pending-bg: #fff0c4;
+  --exam-history-failed-text: #824421;
+  --exam-history-failed-bg: #f8e8d6;
+  --exam-history-border-weight: 0%;
+}
+:root[data-theme="light-violet"] #pf-body:has(#pf-log:not([hidden])) {
+  --fg-field: var(--bg-surface);
+  --fg-surface-2: color-mix(in srgb, var(--bg-card) 55%, var(--bg-surface));
+  --fg-selected: color-mix(in srgb, var(--accent-soft) 32%, var(--bg-surface));
+  --soft-accent: var(--fg-selected);
+  --exam-history-border-weight: 18%;
+}
+:root[data-theme^="dark-"] #pf-body:has(#pf-log:not([hidden])) {
+  --exam-history-bad-text: #ffa5aa;
+  --exam-history-good-text: #89e5b4;
+  --exam-history-pending-text: #ffde80;
+  --exam-history-failed-text: #ffb77f;
+  --exam-history-bad-bg: color-mix(in srgb, #ef4444 16%, var(--bg-surface));
+  --exam-history-good-bg: color-mix(in srgb, #22c55e 14%, var(--bg-surface));
+  --exam-history-pending-bg: color-mix(in srgb, #eab308 14%, var(--bg-surface));
+  --exam-history-failed-bg: color-mix(in srgb, #f97316 16%, var(--bg-surface));
+  --exam-history-border-weight: 28%;
+}
+:root[data-theme="default"] #pf-body:has(#pf-log:not([hidden])) {
+  --exam-history-icon: var(--strong-accent);
   --text-primary: #49332a;
   --text-muted: #756052;
   --strong-accent: #b8432d;
   --fg-field: #fffaf2;
   --fg-selected: #fbe6d9;
   --border: #ead9c9;
-  color: var(--text-primary);
 }
 #pf-body { gap: 16px; grid-template-columns: minmax(0, 1fr); }
 #pf-body .filter-tabs { gap: 0 24px; font-size: 14px; line-height: 20px; }
@@ -478,6 +509,10 @@ body[data-view="config"] .fg-step-line { width: 24px; }
 .history-summary strong { font-size: 17px; line-height: 24px; }
 .history-summary small, #pf-log small { display: block; font-size: 12px; line-height: 17px; font-weight: 400; color: var(--text-muted); }
 .history-summary small { margin-top: 2px; }
+/* Keep secondary text legible on the tinted headers. */
+:root:not([data-theme="default"]) #pf-log .history-toggle:is(:hover, [aria-expanded=true]) small {
+  color: color-mix(in srgb, var(--text-muted) 70%, var(--text-primary));
+}
 #pf-log-title { font-size: 21px; line-height: 29px; font-weight: 600; }
 #pf-log > p { margin: 3px 0 10px; color: var(--text-muted); }
 #pf-log #pf-log-count { font-weight: 500; }
@@ -501,24 +536,64 @@ body[data-view="config"] .fg-step-line { width: 24px; }
   background: transparent;
 }
 .history-toggle small { margin-top: 1px; }
-.history-toggle::before, .history-toggle::after { content: ""; height: 16px; background: center no-repeat url("expand.svg"); }
-.history-toggle::before { height: 34px; border-radius: 8px; background: var(--fg-selected) center no-repeat url("exam.svg"); }
+.history-exam {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--fg-selected);
+  color: var(--exam-history-icon);
+}
+.history-back, .history-exam::before, .history-toggle::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  mask: center no-repeat url("exam.svg");
+}
+.history-back { mask-image: url("back.svg"); }
+.history-toggle::after {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  mask-image: url("expand.svg");
+}
 #pf-log-list .history-toggle:hover { transform: none; }
+#pf-log-list .history-toggle:active { background: color-mix(in srgb, var(--primary) 10%, var(--fg-selected)); }
+#pf-body:has(#pf-log:not([hidden])) button { transition-property: transform; }
 .history-toggle:hover, .history-toggle[aria-expanded=true] { background: var(--fg-selected); }
 .history-toggle[aria-expanded=true] { border-radius: 11px 11px 0 0; }
-.history-toggle[aria-expanded=true]::after { background-image: url("collapse.svg"); }
-.history-toggle[aria-expanded=true]::before { background-color: var(--fg-field); }
+.history-toggle[aria-expanded=true]::after { mask-image: url("collapse.svg"); }
+.history-toggle[aria-expanded=true] .history-exam { background-color: var(--fg-field); }
 .history-chip { display: inline-block; border-radius: 20px; font-size: 12px; line-height: 17px; font-weight: 500; padding: 4px 10px; }
-.history-chip.bad { color: #a42c24; background: #fbe3df; }
-.history-chip.good { color: #346047; background: #e6eddb; }
-#pf-body .pending { color: #78560d; background: #fff0c4; }
-#pf-body .failed { color: #824421; background: #f8e8d6; }
+/* An inset border keeps badge and notice dimensions unchanged. */
+:is(.history-chip, .history-note):is(.bad, .good, .pending, .failed) {
+  color: var(--exam-history-status-text);
+  background: var(--exam-history-status-bg);
+  --exam-history-status-border: color-mix(in srgb, currentColor var(--exam-history-border-weight), transparent);
+  box-shadow: inset 0 0 0 1px var(--exam-history-status-border);
+}
+:is(.history-chip, .history-note).bad {
+  --exam-history-status-text: var(--exam-history-bad-text);
+  --exam-history-status-bg: var(--exam-history-bad-bg);
+}
+:is(.history-chip, .history-note).good {
+  --exam-history-status-text: var(--exam-history-good-text);
+  --exam-history-status-bg: var(--exam-history-good-bg);
+}
+:is(.history-chip, .history-note).pending {
+  --exam-history-status-text: var(--exam-history-pending-text);
+  --exam-history-status-bg: var(--exam-history-pending-bg);
+}
+:is(.history-chip, .history-note).failed {
+  --exam-history-status-text: var(--exam-history-failed-text);
+  --exam-history-status-bg: var(--exam-history-failed-bg);
+}
 .history-detail { padding: 12px 14px; }
 .history-detail article, .history-note { display: grid; gap: 4px; border-radius: 8px; background: var(--fg-surface-2); padding: 8px 12px; }
 .history-detail h3, .history-detail strong { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
 .history-note { background: var(--fg-selected); color: var(--strong-accent); gap: 2px; }
 .history-note p { color: var(--text-primary); }
-#pf-body :is(.pending,.failed) p { color: #49332a; }
 .history-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .history-columns small { margin-bottom: 3px; }
 .history-blank { color: var(--text-muted); }

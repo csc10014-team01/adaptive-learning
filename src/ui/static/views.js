@@ -1051,7 +1051,9 @@ function historyRow(exam) {
   const title = el("span", exam.title);
   const date = new Date(exam.approved_at).toLocaleDateString("en-GB", {timeZone: "Asia/Ho_Chi_Minh"});
   title.append(el("small", `Ngày giao: ${date}`));
-  button.append(title, historyChip(exam.state));
+  const icon = el("span", null, "history-exam");
+  icon.setAttribute("aria-hidden", "true");
+  button.append(icon, title, historyChip(exam.state));
   button.onclick = () => {
     const opened = $("pf-log-list").querySelector('[aria-expanded="true"]');
     if (opened) {
