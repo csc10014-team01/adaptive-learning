@@ -2,6 +2,12 @@
 
 Chapter 3 contribution · Đoàn Khánh Như · Backend and System Integration
 
+> **Update 2026-12-16:** The sections below document the earlier manual-review,
+> latest-assessment implementation. The current automatic path assigns whole-answer
+> rubric levels and estimates each skill from accumulated, deduplicated observations.
+> See [implementation and API](Automatic_Assessment_Implementation.md) and
+> [ADR-005](../decisions/ADR-005-automatic-rubric-cumulative-assessment.md).
+
 ## 3.1 Overall system architecture
 
 MIRA serves a teacher interface and a FastAPI backend on the same machine. A rule-based planner reads the student profile and selects skills, difficulty levels and sources for an exam. The generation service assembles questions and can call Qwen through Ollama to phrase template instances. The teacher reviews the questions and their grading criteria. Approval records an immutable revision, so subsequent edits can create a new draft while a submission still refers to the revision the student answered.

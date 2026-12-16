@@ -1,0 +1,30 @@
+[
+  {
+    "figure": "01_physical_deployment",
+    "connector_card_intersections": []
+  },
+  {
+    "figure": "02_backend_modules",
+    "connector_card_intersections": []
+  },
+  {
+    "figure": "03_exam_generation",
+    "connector_card_intersections": []
+  },
+  {
+    "figure": "04_ai_grading",
+    "connector_card_intersections": []
+  },
+  {
+    "figure": "05_prompt_construction",
+    "connector_card_intersections": []
+  },
+  {
+    "figure": "06_skill_assessment",
+    "connector_card_intersections": []
+  },
+  {
+    "figure": "07_database_dataflow",
+    "connector_card_intersections": []
+  }
+]

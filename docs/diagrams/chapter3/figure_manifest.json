@@ -1,0 +1,173 @@
+[
+  {
+    "id": "01_physical_deployment",
+    "title": "Physical system deployment",
+    "caption": "MIRA runs as a browser, a local FastAPI application and a separate Ollama process on one workstation. Source SQLite files are read-only; exam and grading runtime files are writable.",
+    "sources": [
+      "src/ui/__main__.py",
+      "src/ui/routes.py",
+      "src/api/main.py",
+      "src/grading/config.py",
+      "src/grading/qwen_client.py",
+      "src/api/exam_store.py",
+      "src/grading/store.py"
+    ],
+    "limitations": [
+      "Loopback addresses describe the default launcher, not an Internet deployment.",
+      "CPU inference is supported; a GPU is optional. The application enforces no RAM/VRAM minimum.",
+      "PCM registry configuration is optional; it does not add a separate database server."
+    ],
+    "viewbox": [
+      1200,
+      900
+    ]
+  },
+  {
+    "id": "02_backend_modules",
+    "title": "Backend modules and shared interfaces",
+    "caption": "Protected API routes coordinate the modular generator, asynchronous grading worker and configured automatic assessment finalizer. Matching L and D tags identify shared inference and storage interfaces without implying extra services.",
+    "sources": [
+      "src/api/main.py",
+      "src/api/adaptive_generator.py",
+      "src/exam_generator/orchestration/exam_service.py",
+      "src/exam_generator/adaptation/planner.py",
+      "src/grading/service.py",
+      "src/grading/engine.py",
+      "src/grading/rubric_assessment.py",
+      "src/grading/assessment_store.py",
+      "src/grading/pcm.py"
+    ],
+    "limitations": [
+      "The backend is one process, not three microservices.",
+      "Automatic assessment requires a compatible configured registry and M3 profiles.",
+      "The legacy explicit-level PCM API remains separate from automatic levels."
+    ],
+    "viewbox": [
+      1200,
+      1160
+    ]
+  },
+  {
+    "id": "03_exam_generation",
+    "title": "Adaptive exam generation and approval",
+    "caption": "The request mode selects adaptive planning or the implemented non-adaptive bank assembler. Adaptive evidence checks are per skill; template mathematics is deterministic and Qwen supplies wording only. Validation, bounded fallback and explicit revision approval precede delivery.",
+    "sources": [
+      "src/api/main.py",
+      "src/api/services.py",
+      "src/exam_generator/adaptation/policy.py",
+      "src/exam_generator/adaptation/planner.py",
+      "src/exam_generator/adaptation/difficulty_allocator.py",
+      "src/exam_generator/adaptation/source_selector.py",
+      "src/exam_generator/orchestration/exam_service.py",
+      "src/exam_generator/orchestration/question_generation.py",
+      "src/exam_generator/orchestration/review_service.py"
+    ],
+    "limitations": [
+      "No global evidence threshold silently switches an adaptive request into a standard exam.",
+      "The default planner uses min_evidence=3 and mastery_target=2.0; both are policy settings.",
+      "Non-adaptive generation currently uses FakeExamGenerator and does not call Qwen.",
+      "Indirect validation does not prove mathematical semantic equivalence.",
+      "Wording attempts, Direct fallback and template exclusion are bounded by a common deadline."
+    ],
+    "viewbox": [
+      1200,
+      1800
+    ]
+  },
+  {
+    "id": "04_ai_grading",
+    "title": "AI-assisted grading and rubric assessment",
+    "caption": "The worker grades each answer against its exact approved snapshot, verifies supported evidence and arithmetic, and separately assesses whole-answer achievement. Question results are durable before overall feedback and configured automatic skill assessment.",
+    "sources": [
+      "src/grading/adapter.py",
+      "src/grading/service.py",
+      "src/grading/engine.py",
+      "src/grading/rubric_assessment.py",
+      "src/grading/qwen_client.py",
+      "src/grading/store.py",
+      "src/grading/routes.py"
+    ],
+    "limitations": [
+      "One verdict repair and one rubric-stage repair are separate bounded budgets, each configurable to zero.",
+      "Provider failures/timeouts do not trigger a verdict retry; unresolved outputs remain UNCERTAIN.",
+      "Source quoting and arithmetic checks do not prove unrestricted mathematical reasoning.",
+      "Feedback is deterministic; there is no separate LLM feedback-writing call.",
+      "COMPLETED grading may still have a pending or failed assessment update."
+    ],
+    "viewbox": [
+      1200,
+      1710
+    ]
+  },
+  {
+    "id": "05_prompt_construction",
+    "title": "Prompt construction and model output contracts",
+    "caption": "Verdict and whole-answer achievement use different prompt contracts. The verdict model returns actions and a quoted final answer; Python derives the question verdict. A separate rubric prompt returns an ordinal level or null, with reasons and source quotations.",
+    "sources": [
+      "src/grading/engine.py:question_data,make_payload,case_schema",
+      "src/grading/rubric_assessment.py:INSTRUCTIONS,Proposal,assess_level",
+      "src/grading/rubric.py",
+      "src/grading/qwen_client.py"
+    ],
+    "limitations": [
+      "reference_solution is not a separate field in the frozen verdict prompt; reference reasoning is carried by the question rubric.",
+      "The rubric prompt does include reference_solution and the shared level definitions.",
+      "The exam-quality rubric C1–C4 is never used to grade student work.",
+      "The expected JSON shown is a model proposal, not the final persisted API schema."
+    ],
+    "viewbox": [
+      1200,
+      1190
+    ]
+  },
+  {
+    "id": "06_skill_assessment",
+    "title": "Automatic skill assessment from accumulated evidence",
+    "caption": "Compatible configuration enables automatic finalization after grading. Valid question-level observations are accumulated by primary skill, evaluated jointly with PCM/EAP, mapped through mastery cutoffs and committed atomically for subsequent profile and planning requests.",
+    "sources": [
+      "src/grading/service.py:submit,finalize,start",
+      "src/grading/assessment_store.py:finalize_assessment",
+      "src/grading/pcm.py:Registry,estimate,mastery_level",
+      "src/grading/store.py:admit,apply_pcm",
+      "src/api/main.py:current_profile",
+      "src/grading/routes.py"
+    ],
+    "limitations": [
+      "Automatic assessment requires M3 profiles, rubric-enabled grading and a registry for student-answer-v1.",
+      "A blank answer in supported context is eligible level 0; unresolved/context-unsupported answers are excluded.",
+      "The default generated registry is synthetic, not empirically calibrated.",
+      "The legacy explicit-level API is separate and uses its own pcm_reviews table.",
+      "No late observations are added after an attempt has been finalized; incompatible parameter histories require migration."
+    ],
+    "viewbox": [
+      1200,
+      1690
+    ]
+  },
+  {
+    "id": "07_database_dataflow",
+    "title": "Database responsibilities and data flow",
+    "caption": "Read-only source databases are separated from writable exam and grading stores. Exam revisions freeze grading context, while the grading store holds raw submissions, attempt identity, observations and derived skill estimates. Profile lookup composes initial data with runtime results.",
+    "sources": [
+      "src/api/data_adapter.py",
+      "src/exam_generator/api/m3_adapter.py",
+      "src/exam_generator/api/question_repository.py",
+      "src/exam_generator/api/template_repository.py",
+      "src/api/exam_store.py",
+      "src/grading/adapter.py",
+      "src/grading/store.py",
+      "src/grading/assessment_store.py"
+    ],
+    "limitations": [
+      "The boxes represent SQLite files, not separate database server processes.",
+      "Rubrics and references are held inside revision/context JSON, not an invented rubric table.",
+      "SQL updates of the canonical source databases are not implemented in the active application path.",
+      "Legacy manual pcm_reviews records do not replace the automatic observation history.",
+      "Profile composition is a read-time view, not a new physical database."
+    ],
+    "viewbox": [
+      1200,
+      1340
+    ]
+  }
+]

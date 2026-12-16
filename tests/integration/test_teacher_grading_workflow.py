@@ -24,7 +24,7 @@ REQUEST = {
 
 
 def application(tmp_path, calls):
-    config = GradingConfig(db_path=tmp_path / "grading.db")
+    config = GradingConfig(db_path=tmp_path / "grading.db", rubric_enabled=False)
 
     def transport(path, payload, timeout):
         data = json.loads(payload["prompt"].split("\nDATA:\n")[-1])
@@ -77,13 +77,13 @@ def test_grading_picker_lists_ready_revisions_only(tmp_path, persistent):
             body = review(exam) if with_context else {"expected_revision": exam["revision"]}
             approved = client.post(f"/api/v1/exams/{exam['exam_id']}/approve", json=body)
             assert approved.status_code == 200, approved.text
-            if with_context:
-                expected.insert(0, {
+            assert all(q["grading_context"] for q in approved.json()["questions"])
+            expected.insert(0, {
                     "exam_id": exam["exam_id"],
                     "exam_revision": approved.json()["revision"],
                     "student_id": exam["student_id"],
                     "title": exam["title"],
-                })
+            })
         assert client.get("/ui/grading/exams").json() == {"items": expected}
 
 

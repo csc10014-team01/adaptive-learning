@@ -1,5 +1,10 @@
 # W08 — Contract luồng sinh, duyệt và chấm bài trên UI giáo viên
 
+> **Cập nhật 16/12/2026:** Default grading context được chuẩn bị ở server; giáo
+> viên kiểm tra tùy chọn. API có thêm attempt_id, rubric_assessment và trạng thái
+> cập nhật PCM tích lũy. Xem [contract bổ sung và cách chạy](../report/Automatic_Assessment_Implementation.md).
+> Các mô tả verdict-only/PCM chưa triển khai dưới đây là lịch sử W08.
+
 Cập nhật 21/11/2026. Integration: `W08-2026-11-21-teacher-workflow-v2`.
 Engine: `R2026-11-17-scoped-skill-guidance-v11`, giữ nguyên prompt và thuật toán.
 
@@ -33,8 +38,9 @@ muốn mở lại đề sau restart phải chọn SQLite.
 1. Kết nối, chọn học sinh và mở hồ sơ chi tiết.
 2. Mở cấu hình, xem phân phối và sinh đề. Xem đáp án/lời giải; có thể thay câu
    template hoặc tạo đề mới. Mỗi lần thay câu làm tăng revision và cần duyệt lại.
-3. Xem các tiêu chí chấm gợi ý từ lời giải; sửa mô tả và chọn kỹ năng cho từng
-   tiêu chí. Giáo viên chịu trách nhiệm xác nhận chúng phù hợp câu đang xem.
+3. Nếu muốn, giáo viên xem các tiêu chí chấm gợi ý từ lời giải, sửa mô tả và chọn
+   kỹ năng cho từng tiêu chí. Việc kiểm tra nội dung rubric bằng tay là tùy chọn;
+   context dùng để chấm vẫn phải đủ các trường hợp lệ theo contract.
 4. Bấm **Duyệt đề và rubric chấm**. Kiểm tra quality gate và revision vẫn được
    thực hiện; lỗi chặn không bị thao tác duyệt bỏ qua. `NEEDS_REVIEW` có thể được
    duyệt thủ công theo policy hiện hành, nhưng không tự trở thành `PASS` W06.

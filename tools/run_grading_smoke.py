@@ -21,6 +21,12 @@ from src.grading.config import GradingConfig  # noqa: E402
 from src.grading.qwen_client import QwenClient  # noqa: E402
 
 
+def processing_budget(question_count, config):
+    """Allow both verdict and whole-answer level stages, including repairs."""
+    stages = 2 if config.rubric_enabled else 1
+    return question_count * stages * config.timeout_seconds * (1 + config.max_repairs) + 30
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -49,13 +55,7 @@ def main():
             raise SystemExit(response.text)
         job_id = response.json()["metadata"]["job_id"]
         print("Accepted", job_id, "model", config.model, flush=True)
-        deadline = (
-            time.monotonic()
-            + len(payload["questions"])
-            * config.timeout_seconds
-            * (1 + config.max_repairs)
-            + 30
-        )
+        deadline = time.monotonic() + processing_budget(len(payload["questions"]), config)
         while time.monotonic() < deadline:
             response = client.get(f"/api/v1/grading/jobs/{job_id}", headers=headers)
             response.raise_for_status()
@@ -85,6 +85,8 @@ def main():
                     s["grading_result"]["overall_result"]
                     for s in result["result"]["submissions"]
                 ],
+                "rubric_levels": [s.get("rubric_assessment", {}).get("observed_level")
+                                  for s in result["result"]["submissions"]],
                 "wall_seconds": round(time.perf_counter() - start, 3),
                 "artifact": str(path),
             },

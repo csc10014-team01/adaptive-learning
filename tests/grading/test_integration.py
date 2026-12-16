@@ -38,7 +38,9 @@ class Snapshots:
 
 def setup_app(tmp_path, transport, **kwargs):
     config = GradingConfig(
-        db_path=tmp_path / "grading.db", **kwargs.pop("settings", {})
+        # These replay tests isolate the historical verdict engine. Automatic
+        # levels and cumulative updates have their own end-to-end suite.
+        db_path=tmp_path / "grading.db", **{"rubric_enabled": False, **kwargs.pop("settings", {})}
     )
     app = create_app(
         teacher_token="grading-test",

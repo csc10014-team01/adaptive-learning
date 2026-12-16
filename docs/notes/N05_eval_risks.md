@@ -8,7 +8,7 @@
     *   *Công thức:* `Điểm đạt được = (Mức điểm / 4) * Trọng số`.
 *   **Ngưỡng Pass (Success Metric):** Hệ thống chỉ được đánh giá thành công khi Điểm trung bình (Average Rubric Score) của các bộ đề đạt **>= 80/100 điểm**.
 *   **Quy tắc Hard-fail:** Đây là "vùng cấm". Bất kỳ bộ đề nào có lỗi toán học nghiêm trọng hoặc vỡ cấu trúc sẽ bị đánh giá là **0 điểm tổng**, không cần chấm các tiêu chí khác và tự động bị loại khỏi kho đề.
-*   **Cách thức chấm:** Các thành viên sẽ chấm chéo độc lập 10 câu hỏi sinh ngẫu nhiên. Chênh lệch điểm giữa 2 người không được quá 10 điểm, nếu vượt quá phải thảo luận lại.
+*   **Cách thức chấm:** Các thành vi ên sẽ chấm chéo độc lập 10 câu hỏi sinh ngẫu nhiên. Chênh lệch điểm giữa 2 người không được quá 10 điểm, nếu vượt quá phải thảo luận lại.
 
 ## 2. Bảng Draft Rubric 100 Điểm (Dành cho Sinh đề Toán tự luận)
 

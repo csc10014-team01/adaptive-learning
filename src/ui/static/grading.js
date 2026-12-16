@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const state = {token: "", connected: false, busy: false, loadingExam: false, exams: [], editors: [],
-  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null};
+  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null, attemptId: null};
 let connecting = false;
 
 function node(tag, text, className) {
@@ -29,6 +29,7 @@ function controls() {
   $("start").disabled ||= !state.approved;
   $("approved-picker").disabled = !state.connected || state.busy || state.loadingExam || !state.exams.length;
   $("load-history").disabled = !state.connected;
+  if ($("new-attempt")) $("new-attempt").disabled = !state.approved || state.busy || state.loadingExam;
 }
 
 async function api(path, body) {
@@ -108,6 +109,7 @@ async function loadApproved() {
       data.answers = data.answers.map(a => ({...a, student_answer: existing.get(a.question_id) ?? a.student_answer}));
     }
     answerEditors(data);
+    if (state.approved?.exam_id !== data.exam_id || state.approved?.exam_revision !== data.exam_revision) state.attemptId = null;
     state.approved = data;
     if (!sameRevision) {
       state.envelope = null;
@@ -164,6 +166,7 @@ function requestBody() {
     mode: "approved_snapshot", exam_id, exam_revision, student_id,
     answers: state.editors.map(e => ({question_id: e.question_id, student_answer: e.editor.value})),
   };
+  if (state.attemptId) body.attempt_id = state.attemptId;
   const serialized = JSON.stringify(body);
   if (serialized !== state.lastBody) {
     state.lastBody = serialized; state.lastKey = crypto.randomUUID();
@@ -186,11 +189,23 @@ function render(envelope) {
     (m.state === "COMPLETED" && m.uncertain_questions === 0 ? " Tất cả câu đã có kết luận xác định." : "") +
     (m.provider_failures ? ` ${m.provider_failures} câu gặp lỗi dịch vụ AI.` : "") + (m.error_code ? ` ${m.error_code}` : "");
   $("time").textContent = `Thời gian xử lý đã lưu: ${Number(m.elapsed_seconds).toFixed(1)} giây.`;
+  const update = m.assessment || {};
+  if (update.state === "applied" || update.state === "no_eligible_evidence") {
+    $("status").textContent += ` Đã cập nhật từ ${update.used_questions}/${update.total_questions} câu; ` +
+      `${update.total_questions - update.used_questions} câu chưa đủ căn cứ.`;
+    if (Object.values(update.skills || {}).some(skill => skill.parameter_status === "synthetic")) {
+      $("status").textContent += " Ước lượng năng lực dùng tham số thử nghiệm.";
+    }
+  } else if (update.state === "pending") $("status").textContent += " Đang cập nhật năng lực…";
+  else if (update.state === "failed") $("status").textContent += " Kết quả chấm đã lưu; cập nhật năng lực gặp lỗi.";
+  else if (update.state === "not_configured") $("status").textContent += " Chưa cấu hình cập nhật năng lực tự động.";
   const results = node("div");
   const issues = {provider_timeout: "Dịch vụ AI hết thời gian chờ. Chưa kết luận về bài làm.",
     provider_failure: "Dịch vụ AI không sẵn sàng hoặc trả kết quả lỗi. Chưa kết luận về bài làm.",
     invalid_model_output: "Đầu ra AI không hợp lệ sau giới hạn xử lý. Chưa kết luận.",
-    unresolved_judgment: "Chưa đủ cơ sở kết luận từ kết quả AI và kiểm tra bằng chứng."};
+    unresolved_judgment: "Chưa đủ cơ sở kết luận từ kết quả AI và kiểm tra bằng chứng.",
+    unsupported_reference: "Đáp án tham chiếu của câu này chưa được bộ chấm hỗ trợ. Chưa cập nhật năng lực từ câu này.",
+    missing_primary_skill: "Câu này chưa xác định kỹ năng chính để đánh giá. Chưa cập nhật năng lực từ câu này."};
   for (const submission of envelope.result.submissions) {
     const grade = submission.grading_result;
     const section = node("article", undefined, "question-result");
@@ -199,6 +214,12 @@ function render(envelope) {
     const verdicts = {CORRECT: "Đúng", INCORRECT: "Chưa đúng", UNCERTAIN: "Chưa kết luận"};
     section.append(node("h3", index < 0 ? submission.question_id : `Câu ${index + 1}`),
       node("span", verdicts[grade.overall_result], `verdict ${grade.overall_result}`));
+    const level = submission.rubric_assessment;
+    if (level) {
+      section.append(node("p", level.status === "ASSESSED" ?
+        `Mức đạt: ${level.observed_level}/4` : "Chưa xác định được mức đạt."));
+      if (level.rationale) section.append(node("p", level.rationale));
+    }
     const progress = m.questions.find(q => q.question_id === submission.question_id);
     if (progress) {
       section.append(node("p", `${Number(progress.seconds).toFixed(1)} giây`, "hint"));
@@ -218,7 +239,7 @@ function render(envelope) {
   $("results").replaceChildren(results);
   $("feedback").hidden = !envelope.result.feedback;
   $("feedback").textContent = envelope.result.feedback || "";
-  state.busy = ["QUEUED", "RUNNING"].includes(m.state); controls();
+  state.busy = ["QUEUED", "RUNNING"].includes(m.state) || update.state === "pending"; controls();
 }
 
 function stopPolling() {
@@ -305,6 +326,12 @@ $("start").addEventListener("click", async () => {
     render(envelope);
     if (state.busy) poll(envelope.metadata.job_id, state.epoch);
   } catch (error) { notice(error.message, true); state.busy = false; controls(); }
+});
+if ($("new-attempt")) $("new-attempt").addEventListener("click", () => {
+  if (state.busy || !state.approved) return;
+  state.attemptId = crypto.randomUUID();
+  state.lastBody = ""; state.lastKey = "";
+  notice("Đã bắt đầu lượt làm mới. Khi chấm, lượt này sẽ tạo minh chứng mới dù đáp án giống lượt trước.");
 });
 $("reopen-form").addEventListener("submit", async event => {
   event.preventDefault(); stopPolling(); const epoch = state.epoch;

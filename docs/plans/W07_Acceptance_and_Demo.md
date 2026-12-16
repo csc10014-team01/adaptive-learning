@@ -1,5 +1,9 @@
 # W07 Checklist nghiệm thu và kịch bản demo
 
+> **Cập nhật 16/12/2026:** Checklist dưới đây là lịch sử W07. Luồng mới tự cấp
+> mức rubric, tự cập nhật PCM tích lũy và không chờ giáo viên xác nhận kết quả;
+> xem [bàn giao hiện hành](../report/Automatic_Assessment_Implementation.md).
+
 **Phụ trách:** Ngô Nhất Nghi · [Issue #55](https://github.com/csc10014-team01/adaptive-learning/issues/55)
 
 **Trạng thái:** Checklist và kịch bản sơ bộ. Cấu hình và kết quả demo sẽ được điền sau khi chạy thử.

@@ -1,0 +1,23 @@
+{
+  "reporting_date": "2026-12-16",
+  "integration_revision": "automatic-rubric-cumulative-pcm-v1",
+  "rubric_version": "student-answer-v1",
+  "software_tests": {
+    "passed": 1009,
+    "failed": 0,
+    "skipped": 0,
+    "additional_subtests_passed": 14,
+    "seconds": 55.87,
+    "evidence": "pytest-final.xml"
+  },
+  "evidence_count": {"passed": 12, "cases": 12},
+  "eap_numerical": {"passed": 25, "cases": 25, "synthetic_observations": 85, "max_absolute_error": 2.220446049250313e-16},
+  "posterior_sd_numerical": {"max_absolute_error": 2.220446049250313e-16, "calibration_tested": false},
+  "mastery_mapping": {"passed": 13, "cases": 13},
+  "profile_http": {"successful": 30, "failed": 0, "warmup_requests": 1, "users": 1, "max_seconds": 0.036192100000334904, "mean_seconds": 0.017464723334220857},
+  "live_model_rechecked": false,
+  "live_model_limitation": "Configured local Ollama endpoint refused the connection. No new Qwen3-4B outputs or independent reference levels were available.",
+  "quality_metrics_not_measured": ["AG03", "AG04"],
+  "scope_note": "Historical report metrics are retained with their original scope; current scripted responses are not evidence of AI grading accuracy.",
+  "detailed_evidence": "assessment_recheck.json"
+}

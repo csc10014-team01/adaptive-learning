@@ -1,95 +1,211 @@
-# adaptive-learning
+# MIRA — Mastery-Informed Review Assistant
 
-## Backend cá nhân hóa MVP — M3 + rule-based + Qwen
+**Trợ lý tạo đề luyện tập và đánh giá bài làm cho giáo viên Toán lớp 10.**
 
-### Mở giao diện thử tạo đề
+MIRA sử dụng hồ sơ kỹ năng để lập kế hoạch ôn tập Đại số tổ hợp, kết hợp ngân hàng câu hỏi, template và Qwen chạy cục bộ để tạo đề. Giáo viên kiểm tra đề và tiêu chí chấm trước khi sử dụng AI đánh giá bài làm.
 
-Từ thư mục `adaptive-learning`, chạy:
+[Khởi động nhanh](#khởi-động-nhanh) · [Luồng sử dụng](#luồng-sử-dụng) · [Kiến trúc](#kiến-trúc) · [API](#api) · [Kiểm thử](#kiểm-thử)
+
+## Chức năng chính
+
+| Chức năng | Phạm vi hiện tại |
+|---|---|
+| Hồ sơ học sinh | Xem danh sách, tìm kiếm, lọc và theo dõi mastery, số bằng chứng đánh giá và lịch sử sẵn có. |
+| Luyện tập cá nhân hóa | Lập kế hoạch theo từng kỹ năng; phân biệt thiếu dữ liệu với kỹ năng yếu và chọn câu theo mức độ thành thạo. |
+| Đề theo cấu trúc | Tạo đề theo số câu và phân phối độ khó do giáo viên đặt, không sử dụng mastery cá nhân để phân bổ. |
+| Duyệt và thay câu | Xem đáp án, lời giải, xác nhận rubric chấm và lưu phiên bản đề đã duyệt; hỗ trợ thay câu hoặc tạo lại toàn đề. |
+| Chấm bài bằng AI | Nhập bài làm, theo dõi tiến độ, xem kết luận và phản hồi từng câu, tải JSON và mở lại kết quả đã lưu. |
+| Ước lượng kỹ năng | PCM/EAP sử dụng mức rubric do giáo viên xác nhận qua API khi đã cấu hình tham số. |
+
+Đây là ứng dụng giáo viên chạy local với hồ sơ học sinh mẫu. Phiên bản hiện tại chưa có tài khoản học sinh, nộp bài trực tiếp hoặc điểm số do AI chấm. Kết quả AI vẫn cần được giáo viên rà soát.
+
+## Khởi động nhanh
+
+### 1. Cài môi trường
+
+Cần **Python 3.11+**. Ollama chỉ cần khi chạy suy luận AI; Node.js là tùy chọn để chạy các bài kiểm thử JavaScript. Giao diện dùng HTML/CSS/JavaScript và được phục vụ cùng backend, không cần bước build frontend.
+
+Từ thư mục gốc của repository, chạy trong **PowerShell**:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.ui
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Lệnh này chạy FastAPI tại `http://127.0.0.1:8000/`, tạo teacher token tạm nếu chưa
-cấu hình và tự mở giao diện trong trình duyệt. UI đọc danh sách hồ sơ M3, cho
-chọn số câu/chế độ/độ khó, xem kế hoạch, tạo đề, mở lại đề theo ID và tải JSON.
-Đáp án, lời giải và rubric nằm trong phần mở rộng ở mỗi câu. Nội dung toán học
-hiện hiển thị nguyên văn; chưa có bộ render LaTeX riêng.
-
-Hồ sơ sample hiện có đủ 7 kỹ năng mỗi học sinh, với mastery/evidence giả lập đa
-dạng để test. Thử ST001 (một skill yếu), ST003 (hai skill yếu), ST008 (đã thành
-thạo), ST009 (thiếu dữ liệu một phần) và ST011 (chưa có evidence). Chọn Adaptive
-và bấm **Xem kế hoạch**. Danh sách đầy đủ, nguồn fixture và cách seed có backup:
-[hướng dẫn hồ sơ mẫu](data/sample/memory/USAGE.md).
-
-Tạo đề thật cần Ollama chạy cùng model `qwen3:4b-q4_K_M` (hoặc `QWEN_MODEL` đã cấu hình).
-Để thử giao diện ngay mà không gọi model:
+### 2. Mở giao diện không cần model
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.ui --fake
 ```
 
-Demo vẫn đọc 20 hồ sơ M3 nhưng chỉ ghép câu nguồn, không thực hiện cá nhân hóa
-trong bước tạo đề; UI ghi rõ chế độ demo. Xem kế hoạch vẫn gọi rule-based planner.
-Launcher lưu đề và revision vào `data/runtime/exams.db`, kể cả với `--fake`.
-Tắt server bằng Ctrl+C. API fake khởi tạo trực tiếp vẫn có thể dùng memory store
-nếu không truyền `exam_db` hoặc cấu hình `EXAM_DB`.
+Ứng dụng tự mở trình duyệt tại **http://127.0.0.1:8000/** và kết nối bằng teacher access token tạm. Có thể xem hồ sơ, lập kế hoạch và sinh đề bằng dữ liệu nguồn cùng template mà không gọi Qwen.
 
-### Luồng giáo viên: sinh → duyệt → chấm → mở lại kết quả
+**`--fake` chỉ tắt suy luận AI khi sinh đề.** Chấm bài có nội dung vẫn cần Ollama; chế độ này không kiểm chứng chất lượng diễn đạt hoặc chấm bài của model thật.
 
-1. Mở hồ sơ học sinh trong UI mới, cấu hình và tạo đề.
-2. Xem câu hỏi/đáp án, thay câu template nếu cần. Kiểm tra các tiêu chí chấm và
-   chọn kỹ năng cho từng tiêu chí; nội dung ban đầu chỉ là gợi ý từ lời giải.
-3. Bấm **Duyệt đề và rubric chấm**. Snapshot đã duyệt giữ nguyên đáp án nguồn,
-   đồng thời lưu context chấm được giáo viên xác nhận trong đúng revision.
-4. Bấm **Nhập bài làm và chấm**. Trang `/grading` tự nạp đúng đề, revision và học sinh.
-   Nhập văn bản từng câu hoặc dùng mục JSON tùy chọn để nhập bài giả lập hàng loạt.
-5. Bắt đầu chấm, xem tiến độ/kết quả, tải JSON hoặc dùng **Xem các lần chấm đã lưu**
-   để mở lại. Kết quả hoàn tất vẫn đọc được sau khi restart.
+### 3. Chạy với Qwen cục bộ
 
-`--fake` chỉ giả lập sinh đề; chấm bài không rỗng vẫn cần Ollama với `GRADING_MODEL`.
-Chưa tính điểm số, PCM/EAP hoặc ghi cập nhật hồ sơ. Chi tiết API và kiểm thử:
-[W08 Exam and Grading Contract](docs/api/W08_Exam_and_Grading_Contract.md).
-Phạm vi V1 và những việc còn lại: [W08 Teacher Workflow V1](docs/report/W08_Teacher_Workflow_V1_Handoff.md).
-
-Nếu port 8000 đang được sử dụng, thêm `--port 8001`. Nếu chạy bằng lệnh uvicorn
-ở phần dưới, mở `/` và nhập teacher token của server. `--no-browser` yêu cầu đặt
-`API_TEACHER_TOKEN` trước. Token launcher được truyền bằng URL fragment, xóa ngay
-khi trang đọc xong, không gửi trong URL HTTP hay lưu vào localStorage. Tải lại
-trang cần nhập token đã cấu hình hoặc mở lại từ launcher. UI chỉ dành cho giáo
-viên test local; chưa có màn hình học sinh.
-
-API mặc định chạy backend thật (`EXAM_BACKEND=qwen`), đọc hồ sơ trực tiếp từ
-`data/sample/memory/student_profiles_sample.db` và câu hỏi từ
-`data/sample/dataset/question_bank.db`. Hai database M3 chỉ được đọc.
-
-Planner phân loại độc lập theo từng skill: evidence 0 là NO_DATA, 1–2 là PARTIAL;
-từ **3 evidence**, mastery dưới **3.0/4** là WEAK. Hai skill yếu nhất nhận 60%
-Focus; một skill yếu nhận 40% Focus. Quota độ khó giáo viên đặt là ràng buộc cứng.
-Chính sách: [ADR-003](docs/decisions/ADR-003-rule-based-planner-mvp.md).
-Pipeline module và duyệt đề: [ADR-004](docs/decisions/ADR-004-modular-generation-and-review.md).
-
-### Chạy backend thật (PowerShell, từ thư mục adaptive-learning)
+Cài Ollama và tải đúng model:
 
 ```powershell
-# Cần Python 3.11+ và Ollama đã cài trên máy.
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ollama pull qwen3:4b-q4_K_M
-# Nếu Ollama chưa chạy, mở terminal riêng và chạy: ollama serve
-$env:API_TEACHER_TOKEN = [guid]::NewGuid().ToString('N')
-$env:EXAM_BACKEND = 'qwen'
-$env:PROFILE_SOURCE = 'm3'
-$env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
-$env:QWEN_MODEL = 'qwen3:4b-q4_K_M'
-$env:GRADING_MODEL = 'qwen3:4b-q4_K_M'
-.\.venv\Scripts\python.exe -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Swagger: `http://127.0.0.1:8000/docs`; Authorize bằng teacher token của process.
-Ứng dụng không tự load `.env`; `.env.example` là danh sách biến để cấu hình.
+Đảm bảo Ollama đang chạy. Nếu dịch vụ chưa chạy, mở một terminal riêng và dùng `ollama serve`. Sau đó, từ thư mục repository:
 
-Lấy học sinh thật qua `GET /api/v1/students`. Ví dụ `ST001`, mode `adaptive`:
+```powershell
+$env:QWEN_MODEL = 'qwen3:4b-q4_K_M'
+$env:GRADING_MODEL = 'qwen3:4b-q4_K_M'
+.\.venv\Scripts\python.exe -m src.ui
+```
+
+Giữ terminal mở trong khi sử dụng; nhấn **Ctrl+C** để dừng ứng dụng.
+
+| Tùy chọn launcher | Tác dụng |
+|---|---|
+| `--fake` | Sinh đề không gọi Qwen. |
+| `--grading` | Mở trực tiếp trang chấm bài tại `/grading`. |
+| `--port 8001` | Dùng cổng khác khi cổng 8000 đang bận. |
+| `--no-browser` | Không tự mở trình duyệt; cần đặt `API_TEACHER_TOKEN` trước khi chạy. |
+
+Trên Linux/macOS, dùng `python3 -m venv .venv`, thay `.\.venv\Scripts\python.exe` bằng `.venv/bin/python` và đặt biến môi trường bằng `export NAME=value`.
+
+## Luồng sử dụng
+
+1. **Chọn học sinh:** mở hồ sơ để xem mastery từng kỹ năng và mức độ đầy đủ của dữ liệu.
+2. **Tạo đề:** chọn luyện tập cá nhân hóa hoặc đề theo cấu trúc, đặt số câu từ 1–10 và thời lượng. Với chế độ cá nhân hóa, planner quyết định phân phối độ khó.
+3. **Kiểm tra và duyệt:** xem câu hỏi, đáp án, lời giải; thay câu nếu cần. Rà soát mô tả rubric và kỹ năng trước khi bấm **Duyệt đề và rubric chấm**.
+4. **Nhập và chấm bài:** bấm **Nhập bài làm và chấm**, nhập bài nguyên văn rồi theo dõi kết quả từng câu.
+5. **Xem lại:** tải kết quả JSON hoặc mở lịch sử chấm. Đề và kết quả hoàn tất được giữ lại sau khi khởi động lại ứng dụng.
+
+### Hiểu đúng trạng thái
+
+| Trạng thái | Ý nghĩa |
+|---|---|
+| `CORRECT` | Bộ chấm chấp nhận lời giải là đúng theo các kiểm tra hiện có. |
+| `INCORRECT` | Bộ chấm xác nhận có lỗi hoặc thiếu phần giải bắt buộc; bài để trống cũng được xử lý theo quy tắc này. |
+| `UNCERTAIN` | Chưa đủ căn cứ để kết luận, hoặc xảy ra lỗi model/dịch vụ; cần giáo viên xem xét. |
+| `COMPLETED` | Lượt chấm đã xử lý và lưu hết các câu; vẫn có thể chứa kết quả `UNCERTAIN`. |
+
+**Duyệt đề và đánh giá chất lượng là hai việc khác nhau.** Quality Gate chỉ trả `PASS` khi chấm đủ các tiêu chí áp dụng, đạt ít nhất 80/100 và không có lỗi chặn. Chính sách hiện tại cho phép giáo viên duyệt thủ công đề `NEEDS_REVIEW`; thao tác đó không tự biến kết quả chất lượng thành `PASS`.
+
+Thay từng câu tạo revision mới và yêu cầu duyệt lại. Tạo lại toàn đề thích ứng ưu tiên nguồn khác khi phù hợp, nhưng có thể dùng lại nguồn nếu thiếu lựa chọn; đề trước vẫn được giữ. Grading luôn sử dụng đúng revision đã duyệt.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    Teacher["Giáo viên"] --> UI["Web UI"]
+    UI --> API["FastAPI Backend"]
+    API --> Sources[("SQLite nguồn<br/>Hồ sơ · Câu hỏi · Template")]
+    API <--> Qwen["Ollama / Qwen"]
+    API <--> Runtime[("SQLite runtime<br/>Đề · Bài làm · Kết quả · PCM")]
+```
+
+Backend gồm planner, generator, dịch vụ grading và bộ ước lượng PCM/EAP. Các thành phần chạy trong một ứng dụng; giao diện và API dùng chung địa chỉ.
+
+- **Lập kế hoạch:** evidence bằng 0 → `NO_DATA`; 1–2 → `PARTIAL`. Từ 3 evidence, mastery dưới **2/4** → `WEAK`, từ **2/4** → `ACHIEVED`. Thiếu evidence không được coi là kỹ năng yếu.
+- **Sinh đề thích ứng:** ưu tiên template phù hợp cho mức Nhận biết/Thông hiểu trong các ràng buộc kế hoạch, dùng Question Bank cho các vị trí còn lại hoặc làm nguồn thay thế. Backend tạo tham số, tính đáp án và giữ nguyên câu ngân hàng; Qwen hỗ trợ diễn đạt câu template.
+- **Chấm bài:** model đề xuất kết luận; backend đối chiếu bằng chứng với bài gốc và kiểm tra các phép tính được hỗ trợ. Cho phép tối đa một lượt repair khi phù hợp và báo lỗi đầu tiên đã xác nhận.
+- **Cập nhật mastery:** verdict AI không tự trở thành mức năng lực. PCM/EAP nhận mức rubric do giáo viên xác nhận qua API, rồi dùng kết quả đánh giá mới nhất cho từng kỹ năng. Evidence là số câu đã xác nhận của kỹ năng trong lượt đánh giá đó, không phải tổng tích lũy mọi bài.
+
+### Dữ liệu và lưu trữ
+
+| Vị trí mặc định | Nội dung | Cách sử dụng |
+|---|---|---|
+| `data/sample/dataset/question_bank.db` | Câu hỏi, đáp án, kỹ năng và template | Ứng dụng đọc dữ liệu nguồn. |
+| `data/sample/memory/student_profiles_sample.db` | Hồ sơ học sinh mẫu và lịch sử ban đầu | Ứng dụng đọc dữ liệu nguồn. |
+| `data/runtime/exams.db` | Đề, rubric và các revision | Ghi trong quá trình sử dụng. |
+| `data/runtime/grading.db` | Bài làm gốc, grading job, kết quả và xác nhận PCM | Ghi trong quá trình sử dụng. |
+
+Launcher dùng SQLite cả khi chạy `--fake`. Dữ liệu runtime được tách khỏi database nguồn và đã được Git bỏ qua. Sau khi khởi động lại, kết quả hoàn tất vẫn đọc được; lượt chấm đang chờ hoặc đang chạy được đánh dấu `INTERRUPTED`, không tự tiếp tục.
+
+### Cấu trúc repository
+
+```text
+src/
+├── api/                 # FastAPI, schema công khai, tích hợp và lưu đề
+├── ui/                  # Launcher, routes và giao diện giáo viên
+├── exam_generator/      # Planner, chọn nguồn, template, Qwen và Quality Gate
+├── grading/             # Engine chấm, worker, lưu kết quả và PCM/EAP
+└── assessment/          # Các tiện ích truy xuất dữ liệu
+config/                  # Cấu hình cách diễn đạt và quan hệ kỹ năng
+data/sample/             # Database nguồn và dữ liệu minh họa
+docs/                    # Thiết kế, API, quyết định và báo cáo kỹ thuật
+tests/                   # Unit, integration và kiểm thử JavaScript
+tools/                   # Kiểm tra tích hợp và chạy thực nghiệm
+eval/                    # Bộ đánh giá và kết quả thực nghiệm
+```
+
+Luồng sinh đề tích hợp nằm trong `src/exam_generator/`. Các module sinh đề cũ ở `src/adaptation/`, `src/ai/`, `src/orchestration/` và `src/validation/` vẫn được giữ trong repository; không nên nhầm chúng với pipeline mà API thích ứng đang gọi.
+
+## Cấu hình
+
+Ứng dụng đọc **biến môi trường của process**, không tự nạp `.env`. Các thiết lập chính:
+
+| Biến | Giá trị / hành vi mặc định |
+|---|---|
+| `API_TEACHER_TOKEN` | Launcher tự tạo token tạm nếu chưa đặt; cần đặt khi chạy `--no-browser` hoặc API trực tiếp. |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` |
+| `QWEN_MODEL` / `GRADING_MODEL` | `qwen3:4b-q4_K_M`; cấu hình riêng cho sinh đề và chấm bài. |
+| `QWEN_TIMEOUT_SECONDS` / `QWEN_MAX_ATTEMPTS` | 45 giây mỗi lần gọi / tối đa 2 lần thử cho một yêu cầu diễn đạt. |
+| `EXAM_TIMEOUT_SECONDS` | 180 giây cho quá trình sinh đề. |
+| `GRADING_TIMEOUT_SECONDS` / `GRADING_MAX_REPAIRS` | 120 giây mỗi lần gọi model / tối đa 1 lượt repair. |
+| `M3_QUESTION_DB` / `M3_STUDENT_DB` | Hai database nguồn trong bảng lưu trữ ở trên. |
+| `EXAM_DB` / `GRADING_DB` | `data/runtime/exams.db` / `data/runtime/grading.db` |
+| `KORO_EXPERIMENTAL_INDIRECT` | Launcher bật thử nghiệm Indirect nếu chưa đặt biến; dùng `0` để tắt cách diễn đạt thử nghiệm. |
+| `SKILL_RELATIONSHIPS_FILE` | Tùy chọn; trỏ tới cấu hình có danh mục kỹ năng khớp dữ liệu nguồn. |
+| `PCM_REGISTRY_FILE` | Tùy chọn; đường dẫn JSON chứa phiên bản tham số PCM, rubric categories, item thresholds và bốn ngưỡng mastery. |
+| `GRADING_RUBRIC_ENABLED` | `1`: thêm mức đạt 0–4; dùng `0` cho replay/debug verdict-only. |
+| `GRADING_RUBRIC_NUM_PREDICT` | `600`: ngân sách token cho bước đánh giá mức trên toàn bộ bài làm. |
+
+Luồng mới tự cập nhật PCM tích lũy khi có registry `student-answer-v1` và hồ sơ M3.
+Tạo cấu hình prototype bằng `python -m tools.prepare_pcm_registry --synthetic`,
+đặt `PCM_REGISTRY_FILE=data/runtime/pcm_registry.synthetic.json` rồi khởi động lại.
+Đây là tham số giả lập, chưa hiệu chuẩn. Xem [cách chạy, API và giới hạn](docs/report/Automatic_Assessment_Implementation.md).
+
+Indirect có thể làm thay đổi nghĩa toán học dù đầu ra vượt qua kiểm tra tự động. Khi muốn tắt chế độ thử nghiệm:
+
+```powershell
+$env:KORO_EXPERIMENTAL_INDIRECT = '0'
+.\.venv\Scripts\python.exe -m src.ui
+```
+
+**PCM/EAP là tích hợp tùy chọn qua API**, chưa có màn hình xác nhận mức rubric. Cần registry phù hợp với nguồn câu hỏi và `PROFILE_SOURCE=m3`. Tham số và ngưỡng mastery chưa được hiệu chỉnh bằng dữ liệu học sinh thật. Xem [thiết kế tích hợp và ví dụ PCM](docs/report/PCM_System_Integration.md) và [test tích hợp](tests/integration/test_pcm.py).
+
+Các tùy chọn grading bổ sung nằm trong [`GradingConfig`](src/grading/config.py); danh sách biến tham khảo ở [`.env.example`](.env.example).
+
+## API
+
+Swagger UI: **http://127.0.0.1:8000/docs**. Các endpoint dữ liệu yêu cầu `Authorization: Bearer <teacher_token>`. Trên Swagger, chọn **Authorize** và nhập token của process đang chạy.
+
+Để chạy API trực tiếp với dữ liệu SQLite và backend Qwen, đặt cấu hình rõ ràng trước khi khởi động:
+
+```powershell
+$env:API_TEACHER_TOKEN = Read-Host 'Teacher access token'
+$env:EXAM_BACKEND = 'qwen'
+$env:PROFILE_SOURCE = 'm3'
+.\.venv\Scripts\python.exe -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+Chạy **một application worker** cho dịch vụ grading. Khác với launcher, API trực tiếp mặc định dùng backend `fake` và hồ sơ `json` nếu không đặt hai biến trên; fake API không cấu hình `EXAM_DB` sẽ lưu đề trong memory.
+
+| Endpoint | Mục đích |
+|---|---|
+| `GET /api/v1/students` | Danh sách học sinh. |
+| `GET /api/v1/students/{id}/profile` | Hồ sơ kỹ năng và lịch sử sẵn có. |
+| `POST /api/v1/exams/plan` | Xem kế hoạch; không gọi Qwen và không lưu đề. |
+| `POST /api/v1/exams/generate` | Tạo và lưu đề nháp. |
+| `GET /api/v1/exams/{id}` | Mở lại đề. |
+| `POST /api/v1/exams/{id}/approve` | Duyệt revision và lưu grading context đã rà soát. |
+| `POST /api/v1/exams/{id}/questions/{qid}/regenerate` | Thay câu, tạo revision mới cần duyệt. |
+| `GET /api/v1/exams/{id}/grading-context?revision=N` | Lấy thông tin nhập bài cho đúng revision đã duyệt. |
+| `POST /api/v1/grading/jobs` | Tạo lượt chấm; phản hồi HTTP 202. |
+| `GET /api/v1/grading/jobs` | Xem lịch sử; hỗ trợ lọc bằng `exam_id`. |
+| `GET /api/v1/grading/jobs/{job_id}` | Xem tiến độ và kết quả từng câu đã lưu. |
+| `GET /api/v1/grading/jobs/{job_id}/result` | Lấy kết quả khi job đã `COMPLETED`. |
+| `PUT /api/v1/grading/jobs/{job_id}/pcm` | Xác nhận mức rubric; route chỉ được đăng ký khi có PCM registry. |
+
+Ví dụ body cho `/exams/plan` hoặc `/exams/generate` với hồ sơ mẫu `ST001`:
 
 ```json
 {
@@ -97,310 +213,60 @@ Lấy học sinh thật qua `GET /api/v1/students`. Ví dụ `ST001`, mode `adap
   "generation_mode": "adaptive",
   "selected_topic_ids": ["combinatorics"],
   "total_questions": 4,
-  "duration_minutes": 45,
-  "difficulty_distribution": {
-    "recognition": 20, "understanding": 40,
-    "application": 30, "advanced_application": 10
-  }
+  "duration_minutes": 45
 }
 ```
 
-Gửi body này tới `POST /api/v1/exams/plan` để xem skill ưu tiên, ID câu nguồn,
-lý do chọn và cảnh báo thiếu quota. Endpoint này không gọi Qwen, không lưu đề.
-Gửi tới `POST /api/v1/exams/generate` để lập kế hoạch, gọi Qwen và nhận đề hoàn chỉnh.
-`GET /api/v1/exams/{exam_id}` đọc lại đề kể cả sau khi khởi động lại API.
+Với `adaptive`, **bỏ `difficulty_distribution` hoặc gửi `null`**. Với `default_blueprint` hoặc `standard`, trường này là bắt buộc và tổng bốn tỷ lệ phải bằng 100.
 
-Qwen chỉ viết lại câu chữ; đáp án lấy nguyên từ M3. Nguồn hiện đều là draft,
-cognitive labels dùng mapping ứng dụng ghi trong ADR-002, rubric là tiêu chí tổng
-quát cần duyệt. Mọi đề mới giữ `pending_teacher_review`, `auto_status=needs_review`.
-Kiểm tra JSON/số liệu chưa chứng minh tương đương ngữ nghĩa hay đáp án nguồn đúng.
-Không đổi số liệu bài toán, không sinh template mới hoặc chấm bài/cập nhật mastery.
+Duyệt và thay câu cần `expected_revision`; thao tác với revision cũ bị từ chối. Grading dùng `idempotency_key`: cùng key và cùng nội dung trả job cũ, cùng key nhưng khác nội dung trả 409. Chi tiết payload và luồng duyệt/chấm nằm trong [API contract](docs/api/W08_Exam_and_Grading_Contract.md).
 
-Lỗi Ollama/model không sẵn sàng trả 503, timeout 504, JSON/số liệu sai sau retry
-trả 502. Không lưu đề dở, không âm thầm trả fake. Mỗi process chỉ phục vụ một
-request sinh đề Qwen tại một thời điểm; MVP chạy một worker.
-Đề lưu riêng tại `data/runtime/exams.db`, không ghi ngược vào nguồn M3.
+## Kiểm thử
 
-Để dùng JSON hồ sơ Data theo format đã chốt, đặt `PROFILE_SOURCE=json` và
-`API_PROFILE_DIR` tới thư mục chứa `student_profiles.json` có envelope
-`fixture_kind/topic_id/students`. Backend Qwen vẫn lấy câu từ SQLite M3.
-Mặc định JSON trong repo là demo synthetic, không phải học sinh thật M3.
-
-### Duyệt đề và tạo lại câu hỏi
-
-Các thao tác dưới đây dùng cùng teacher bearer token và trả đề đầy đủ đồng bộ:
-
-- `POST /api/v1/exams/{exam_id}/approve` nhận `expected_revision`,
-  `accepted_question_ids` (đủ tất cả ID câu hiện tại) và `notes` tùy chọn.
-  Chỉ thao tác này mới chuyển đề sang `approved`; AI không tự duyệt đề.
-- `POST /api/v1/exams/{exam_id}/questions/{question_id}/regenerate` nhận
-  `expected_revision`. Pipeline Qwen viết lại cùng câu nguồn, giữ đáp án/điểm và
-  tạo ID câu mới. Thành công đưa toàn đề về `pending_teacher_review` và bỏ duyệt
-  cũ. Fake generator không hỗ trợ thao tác này và trả 409.
-
-Mỗi lần sửa tăng `revision` một đơn vị. Revision cũ trả 409
-`EXAM_REVISION_CONFLICT`; client cần tải lại đề. Lỗi model không thay đổi draft.
-SQLite giữ các snapshot trong `exam_revisions`, gồm bản đã duyệt trước khi tạo
-lại câu. Teacher token dùng chung chưa xác định danh tính từng giáo viên.
-Approve hiện chưa giao đề cho học sinh; chưa có student authentication/delivery.
-
-Ví dụ duyệt đề (thay ID bằng các giá trị trong response mới nhất):
-
-```json
-{
-  "expected_revision": 1,
-  "accepted_question_ids": ["QW_example_1", "QW_example_2"],
-  "notes": "Đã kiểm tra câu hỏi, đáp án và rubric."
-}
-```
-
-Pipeline nội bộ: `AllocationPlan → QuestionSelector → ExpressionPlanner →
-Qwen generate_one → QuestionValidator → ExamAssembler`. Retry được quản lý
-một lần tại `QuestionGenerationService`, dùng chung deadline toàn đề.
-Expression hiện giữ nguyên bối cảnh và dạng direct; chưa suy đặc tả toán học từ
-văn bản hoặc tự đổi sang indirect.
-
-Policy P3/P2/P1 hỗ trợ cấu hình `SKILL_RELATIONSHIPS_FILE` theo đúng danh mục dữ
-liệu. Bộ thử 9 kỹ năng tại `tests/fixtures/nine_skill_relationships.json` không
-phải mapping cho 7 kỹ năng M3: không dùng file đó với database M3 hiện tại.
-Xem [kế hoạch hai người](docs/design/implementation_plan_two_people.md).
-
-### Kiểm thử
+Chạy bộ test Python từ repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Test tích hợp backend thật dùng HTTP server giả lập Ollama để kiểm tra giao thức,
-personalization, failure, provenance và persistence; không thay thế kiểm thử chất
-lượng với model thật. CLI thử model độc lập: `python src/ai/qwen_spike.py`.
-
-## Fake FastAPI backend — chế độ tương thích để test/demo
-
-Chạy từ repository root, Python 3.11 trở lên. Các endpoint sinh đề fake không gọi
-Ollama/Qwen và không ghi vào Data databases. Phần AI grading riêng được mô tả bên
-dưới. Contract sinh đề fake và giới hạn: [N04](docs/notes/N04_architecture_api.md).
-
-### Cài và chạy (PowerShell)
+Nếu có Node.js, có thể chạy riêng các kiểm thử UI:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:FAKE_API_TEACHER_TOKEN = [guid]::NewGuid().ToString('N')
-$env:EXAM_BACKEND = 'fake'
-$env:PROFILE_SOURCE = 'json'
-# Chỉ khi UI khác origin; thay bằng origin thực tế của UI:
-$env:FAKE_API_CORS_ORIGINS = 'http://localhost:5173'
-.\.venv\Scripts\python.exe -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
-```
-
-Swagger: `http://127.0.0.1:8000/docs`. Dùng nút **Authorize** với bearer token vừa cấu
-hình. Tất cả `/api/v1` endpoints đều dành cho teacher; không cấu hình token trả 503,
-thiếu token trả 401, token sai trả 403. Đây là access gate cho local fake demo,
-không phải hệ thống login/roles cho production. Không nhúng teacher secret vào
-student-facing UI hoặc build artifact công khai.
-
-### Gọi API
-
-Trong terminal PowerShell khác, dùng cùng teacher token của process server:
-
-```powershell
-$teacherToken = Read-Host 'Teacher token'
-$headers = @{ Authorization = "Bearer $teacherToken" }
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/students' -Headers $headers
-$body = @{
-    student_id = 'DEMO_NEW_001'
-    generation_mode = 'default_blueprint'
-    selected_topic_ids = @('combinatorics')
-    total_questions = 4
-    duration_minutes = 45
-    difficulty_distribution = @{
-        recognition = 20; understanding = 40
-        application = 30; advanced_application = 10
-    }
-} | ConvertTo-Json -Depth 5
-$exam = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/exams/generate' `
-    -Method Post -Headers $headers -ContentType 'application/json' -Body $body
-$exam
-Invoke-RestMethod "http://127.0.0.1:8000/api/v1/exams/$($exam.exam_id)" -Headers $headers
-```
-
-POST trả complete teacher exam JSON trong cùng request. Dùng
-`DEMO_SUFFICIENT_001` và mode `adaptive` để thử cùng HTTP contract.
-Profile giữ format Data: `student_id`, `name`, `grade_level`, `skill_mastery`,
-`learning_history` với `wrong_questions`. Evidence chỉ có trong từng skill.
-API chuyển nguyên hồ sơ cho service; chính sách evidence để lập đề thuộc Planner,
-fake chưa áp dụng ngưỡng adaptive hoặc cá nhân hóa theo evidence.
-
-### Test
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Trên Linux/macOS dùng `.venv/bin/python` thay cho `.venv\Scripts\python.exe` và
-`export FAKE_API_TEACHER_TOKEN=...` để cấu hình process environment.
-Ứng dụng không tự load `.env`.
-
-### Giới hạn / handoff
-
-- N04 ban đầu là file rỗng; contract implementation được ghi lại từ bản draft đã
-  review trong cuộc trò chuyện, cùng các compatibility/security decisions rõ ràng.
-- Chưa có canonical M3 JSON. [Demo fixtures](data/sample/api_demo/README.md) dùng
-  synthetic IDs, không thay thế hoặc aggregate legacy student database.
-- Fake ráp câu tĩnh đúng count/distribution; không thực hiện real personalized
-  planning hoặc semantic validation. Không có timeout/retry/model-busy machinery
-  cho inference vì fake không gọi inference.
-- Có 8 câu demo; thiếu source trả 409. Points/scoring trong fixture chưa teacher-review.
-- Exam drafts chỉ lưu trong memory của **một worker**, mất khi restart; không có TTL.
-- Chưa mở student endpoint hoặc student authentication. `StudentExamResponse` và
-  `ExamResponse.student_view()` là allowlist loại answer/solution/rubric/validation
-  cho student integration sau này; teacher routes vẫn yêu cầu teacher token.
-- Real service thay qua `create_app(generator=...)` hoặc dependency override
-  `get_exam_generator`, giữ `ExamGenerator.generate(request, profile) -> ExamResponse`.
-
-
-## Finalized Exam Generator integration
-
-The existing fake/JSON API and non-adaptive `default_blueprint` requests remain
-available. The integrated teacher workflow uses the tracked, project-local Data
-Lead databases, with no demo fallback if SQL is unavailable:
-
-```powershell
-python -m src.ui
-# SQL-backed demonstration without model inference:
-python -m src.ui --fake
-```
-
-The local launcher binds to loopback, creates an in-memory teacher credential,
-and opens the UI. For headless use, configure `API_TEACHER_TOKEN` and use
-`--no-browser`. For a plain API deployment, explicitly set `EXAM_BACKEND=qwen`
-and `PROFILE_SOURCE=m3`, then run `python -m uvicorn src.api.main:app`.
-Environment variables must be exported in the process; `.env` is documentation,
-not an automatically loaded credential file.
-
-Adaptive requests omit `difficulty_distribution` (or send null). The Planner
-handles all nine skills, including NO_DATA/PARTIAL students. Existing
-non-adaptive requests retain their manual distribution. New endpoints are
-`POST /api/v1/exams/plan`, `POST /api/v1/exams/{id}/approve`, and
-`POST /api/v1/exams/{id}/questions/{question_id}/regenerate`; all require the
-existing teacher bearer authentication. Approval and regeneration require
-`expected_revision`. Whole-exam approval does not require individual checkboxes.
-
-Adaptive full-exam regeneration uses `POST /api/v1/exams/generate` with optional
-`previous_exam_id` and `previous_exam_revision`. The browser sends the displayed
-exam's ID/revision; the server loads its sources and prefers different source IDs
-within the same skill/difficulty constraints. Reuse remains allowed when capacity
-is limited or alternatives fail generation. The previous exam is preserved.
-
-Qwen uses local Ollama (`qwen3:4b-q4_K_M` by default). The launcher enables experimental
-Indirect wording; set `KORO_EXPERIMENTAL_INDIRECT=0` for verified-only behavior.
-Experimental semantic equivalence remains unproven and visible to the teacher.
-Backend answers/solutions stay authoritative. Fake mode demonstrates assembly
-without establishing real-model wording quality.
-
-`M3_QUESTION_DB` and `M3_STUDENT_DB` default to the tracked files under
-`data/sample/dataset/` and `data/sample/memory/`. They are read-only. Only generated
-drafts/revisions are stored in `data/runtime/exams.db` (or `EXAM_DB`), separately
-from the canonical databases. Relative database paths resolve from the project
-root. Optional skill relationships use `SKILL_RELATIONSHIPS_FILE`; their activation
-policy is unchanged from the finalized implementation. No sibling `pre-work`
-checkout is required in CI.
-
-See [the integration report](docs/report/finalized_generator_integration.md) for
-source provenance, changed files, compatibility decisions and verification.
-
-## AI grading integration (W08, 2026-11-20)
-
-The separate `/grading` page uses the extracted frozen engine
-`R2026-11-17-scoped-skill-guidance-v11`, with real local Ollama inference.
-It accepts explicitly supplied experimental multi-question context and raw answers.
-The synthetic example is reusable from the page or
-[`grading-example.json`](src/ui/static/grading-example.json). It has no gold/verdict labels.
-Generation remains at `/`; `--fake` affects generation only.
-
-Git Bash, from this repository:
-
-```bash
-python -m venv .venv
-source .venv/Scripts/activate           # Linux/macOS: source .venv/bin/activate
-python -m pip install -r requirements.txt
-ollama serve                          # separate terminal, only if not already running
-ollama list                           # must contain the exact GRADING_MODEL tag
-# If missing, explicitly install it yourself: ollama pull qwen3:4b-q4_K_M
-export GRADING_MODEL='qwen3:4b-q4_K_M'
-python -m src.ui --grading
-```
-
-The browser opens with a temporary workspace credential. Click **Nạp ví dụ tổng hợp**,
-edit the raw answers if desired, then **Bắt đầu chấm bằng AI**. Reopen using the stored
-job ID and download compact result JSON. Press **Ctrl+C** in the server terminal to
-stop. For headless/API use, export a secret `API_TEACHER_TOKEN`, then:
-
-```bash
-python -m src.ui --grading --no-browser
-# Or plain API (single application worker):
-python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --workers 1
-```
-
-Protected endpoints: `POST /api/v1/grading/jobs` (202),
-`GET /api/v1/grading/jobs/{job_id}`, and
-`GET /api/v1/grading/jobs/{job_id}/result` (409 until completed).
-Each response separates `metadata` from compact `result`. Supply an `idempotency_key`;
-identical retries return the same job, changed content with the same key returns 409.
-Capacity defaults to four active jobs including the running job. One bounded local
-worker processes them; no Redis/Celery. Use **one application process**; a store lease
-rejects competing workers on the same machine. Do not share this SQLite worker across hosts.
-
-`COMPLETED` means all questions were processed and persisted; some may be `UNCERTAIN`.
-An AI/provider failure never becomes a student error. Explicit blank answers are
-`INCORRECT` / `INCOMPLETE_SOLUTION` with `Bài làm tự luận chưa đầy đủ.` and exactly
-the question's primary skill in `errors[].skill_ids`. The application applies the
-same attribution after a non-blank incomplete verdict passes the frozen engine's
-evidence checks. Both cases use `errors[].step = 0` as a missing-work marker;
-real assessed `step_results` are preserved without adding a synthetic step.
-Internal model `skill_errors` remain evidence-based and unchanged.
-The primary comes from the approved question/Template instance's `target_skill_id`;
-experimental multi-skill contexts must supply that field explicitly. Legacy
-sole-skill contexts use their sole skill; ambiguous multi-skill contexts return
-`GRADING_CONTEXT_NOT_READY`. Missing answer records are rejected. There are no
-numeric grading scores, overrides or profile updates.
-
-Jobs, original text, exact context and compact results persist in
-`data/runtime/grading.db`. At the first grading access after restart, previously
-queued/running jobs become `INTERRUPTED`; they are never resumed automatically.
-Completed results remain readable. Graceful shutdown also interrupts unfinished work.
-Optional `GRADING_DEBUG=true` writes sensitive traces under `data/runtime/grading_debug/`
-after the corresponding result transaction. Clean only old diagnostic files with:
-
-```bash
-python -m src.grading.cleanup --older-than-days 7
-python tools/run_grading_smoke.py --live     # explicit real inference via API + worker
-python -m pytest -q --basetemp .pytest_tmp_mira/grading_check
+node tests/ui/teacher_review.test.cjs
+node tests/ui/teacher_workflow.test.cjs
 node tests/ui/grading.test.cjs
 ```
 
-All runtime files are already covered by `.gitignore`. Cleanup never deletes stored
-submissions/results. `.env.example` documents separate `GRADING_*` settings; export
-them explicitly because the application does not auto-load `.env`.
+Các test JavaScript cũng được gọi từ pytest khi Node.js có sẵn; nếu thiếu Node, các test tương ứng được bỏ qua. Phần lớn test backend dùng fake model hoặc phản hồi ghi sẵn, không yêu cầu Ollama.
 
-Approved mode accepts `mode=approved_snapshot`, exact `exam_id`, `exam_revision`,
-`student_id` and `answers`; reference data loads server-side from that revision.
-New teacher-UI approvals supply explicit `grading_contexts` with reviewed reference
-expressions, rubric IDs and per-step skills. These are stored as each question's
-`grading_context` in the approved revision; the original marking scheme is preserved.
-Older snapshots without those mappings still return `GRADING_CONTEXT_NOT_READY`.
-The API never silently fabricates mappings when grading an existing snapshot.
-`GET /api/v1/exams/{exam_id}/grading-context?revision=N` prepares answer editors from
-the exact approved snapshot. `GET /api/v1/grading/jobs` lists recent stored jobs;
-the optional `exam_id` filter selects approved-snapshot jobs for that exam.
-The canonical `student_answer_attempt` table exists but is empty; historical
-`test_questions` has no original free-text submission. Future database access is
-an explicit repository interface, not a completed integration.
+Để kiểm tra grading với model thật sau khi cấu hình Ollama:
 
-The older `src/ai/answer_grading.py` and `scripts/grading/run_demo.py` remain isolated;
-their post-extraction semantics differ from this API. Legacy `requires_teacher` and
-`teacher_comment` fields remain only for frozen output compatibility, with no teacher
-grading workflow. See the [Vietnamese final design](docs/design/W08_AI_Grading_Design_Final.md)
-and [precise handoff](docs/report/W08_AI_Grading_Handoff.md) for contracts, database audit,
-verification evidence and remaining model limitations.
+```powershell
+.\.venv\Scripts\python.exe tools/run_grading_smoke.py --live
+```
+
+Test tự động kiểm chứng logic, hợp đồng API và lưu trữ; không thay thế đánh giá toán học của giáo viên hoặc phép đo hiệu năng với model thật.
+
+## Xử lý lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Không mở được cổng 8000 | Thêm `--port 8001` vào lệnh launcher. |
+| UI yêu cầu token sau khi tải lại trang | Nhập token đã cấu hình, hoặc mở lại ứng dụng bằng launcher để nhận phiên kết nối mới. |
+| Không kết nối được Ollama / không tìm thấy model | Kiểm tra dịch vụ Ollama, chạy `ollama list` và đối chiếu chính xác tag với `QWEN_MODEL`, `GRADING_MODEL`. |
+| `GRADING_CONTEXT_NOT_READY` | Rà soát reference và rubric. Với snapshot cũ thiếu grading context, tạo bản nháp mới rồi duyệt lại. |
+| `EXAM_REVISION_CONFLICT` | Tải lại đề mới nhất trước khi duyệt hoặc thay câu. |
+| `INSUFFICIENT_QUESTION_BANK` | Xem cảnh báo thiếu nguồn; thử giảm số câu hoặc điều chỉnh cấu hình đề. |
+| `PCM_NOT_CONFIGURED` hoặc không có route PCM | Kiểm tra `PCM_REGISTRY_FILE` và `PROFILE_SOURCE=m3`, rồi khởi động lại backend. |
+
+## Tài liệu kỹ thuật
+
+- [Tích hợp hồ sơ, grading và PCM/EAP](docs/report/PCM_System_Integration.md)
+- [API sinh đề, duyệt và chấm bài](docs/api/W08_Exam_and_Grading_Contract.md)
+- [Rubric chất lượng đề](docs/notes/W06_Rubric.md)
+- [Thiết kế AI grading](docs/design/W08_AI_Grading_Design_Final.md)
+- [Tích hợp Exam Generator](docs/report/finalized_generator_integration.md)
+- [Quyết định thiết kế](docs/decisions/)
+- [Dữ liệu hồ sơ mẫu](data/sample/memory/USAGE.md)
+
+Các tài liệu bàn giao ghi lại trạng thái tại từng giai đoạn; khi phát triển, đối chiếu schema và cấu hình trong code hiện tại.

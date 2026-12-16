@@ -1,12 +1,17 @@
 # W08 — Tích hợp backend chấm tự luận AI
 
+> **Cập nhật 16/12/2026:** Nội dung bên dưới ghi lịch sử W08. Luồng mới thêm mức
+> rubric 0–4 tự động và PCM tích lũy; xem [bàn giao mới](../report/Automatic_Assessment_Implementation.md),
+> [rubric bài làm](Student_Answer_Rubric.md) và [ADR-005](../decisions/ADR-005-automatic-rubric-cumulative-assessment.md).
+> Các giới hạn “chưa có observed_level/PCM” bên dưới áp dụng cho phiên bản lịch sử.
+
 **Tác giả:** Phạm Yến Trân — AI & Algorithm Lead  
 **Ngày triển khai và kiểm chứng:** 20/11/2026 (Asia/Saigon)  
 **Engine kế thừa:** `R2026-11-17-scoped-skill-guidance-v11`  
 **Integration revision:** `W08-2026-11-20-v1`
 
 **Cập nhật tích hợp ngày 21/11/2026:** Luồng UI mới nay hỗ trợ duyệt đề kèm
-`grading_contexts` do giáo viên kiểm tra, chuyển đúng revision sang `/grading`,
+`grading_contexts` mà giáo viên có thể kiểm tra nếu muốn, chuyển đúng revision sang `/grading`,
 nhập bài làm từng câu, chấm và mở lại lịch sử đã lưu. Bản tích hợp mới mang mã
 `W08-2026-11-21-teacher-workflow-v2`; engine v11 và prompt vẫn giữ nguyên.
 Các giới hạn về snapshot thiếu mapping ở báo cáo ngày 20/11 bên dưới mô tả
@@ -98,6 +103,11 @@ Rubric được hỗ trợ có đúng cấu trúc:
   {"id":"R2","description":"Cộng số lượng và kết luận có 5 cách.","skill_ids":["A001","A008"]}
 ]
 ```
+
+Giáo viên có thể kiểm tra và chỉnh sửa rubric nếu muốn; việc kiểm tra nội dung
+rubric bằng tay là tùy chọn, không phải điều kiện bắt buộc trước khi duyệt đề.
+Context dùng để chấm vẫn phải có đủ các trường hợp lệ theo contract và được lưu
+cùng revision đã duyệt.
 
 Tôi kiểm tra ID, bounds, rubric ID không trùng, skill thuộc A001–A009 và mapping
 rubric thuộc danh sách kỹ năng của câu. A008 là ứng viên số học ngầm định đã có
