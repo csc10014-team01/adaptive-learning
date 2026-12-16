@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.grading.adapter import normalize_request, prepare_grading_review
+from src.grading.descriptions import clearly_english
 from src.grading.schemas import (
     ExperimentalRequest,
     GradingContext,
@@ -71,8 +72,18 @@ def test_replays_preserve_verdicts_and_only_attribute_confirmed_incomplete(tmp_p
         k: v for k, v in payload["questions"][0].items() if k != "target_skill_id"
     }
     calls = []
+    rewrite_calls = []
 
     def transport(path, data, timeout):
+        if "Viết lại riêng các mô tả" in data["prompt"]:
+            rewrite_calls.append(data)
+            request_data = json.loads(data["prompt"].split("\n", 1)[1])
+            return envelope({
+                "steps": [
+                    {"step": item["step"], "description": f"Bước {item['step']} trong lời giải."}
+                    for item in request_data["steps"]
+                ]
+            }, model=data["model"])
         assert "target_skill_id" not in json.loads(data["prompt"].split("\nDATA:\n")[-1])
         response = json.loads(saved["responses"][len(calls)])
         calls.append(data)
@@ -89,6 +100,9 @@ def test_replays_preserve_verdicts_and_only_attribute_confirmed_incomplete(tmp_p
         if mode == "approved_snapshot":
             assert context["approved_snapshot"] == snapshot
     expected = copy.deepcopy(saved["expected_submission"])
+    for answer in expected["answer"]:
+        if clearly_english(answer["description"]):
+            answer["description"] = f"Bước {answer['step']} trong lời giải."
     actual = done["result"]["submissions"][0]["grading_result"]
     for error in expected["grading_result"]["errors"]:
         if error["error_type"] == "INCOMPLETE_SOLUTION":
@@ -117,6 +131,10 @@ def test_replays_preserve_verdicts_and_only_attribute_confirmed_incomplete(tmp_p
         assert actual["errors"] == []
     assert done["result"]["submissions"] == [expected]
     assert len(calls) == len(saved["responses"])
+    assert len(rewrite_calls) == int(any(
+        clearly_english(answer["description"])
+        for answer in saved["expected_submission"]["answer"]
+    ))
 
 
 @pytest.mark.parametrize("mode", ["experimental", "approved_snapshot"])

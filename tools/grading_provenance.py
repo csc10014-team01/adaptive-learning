@@ -30,6 +30,79 @@ INJECTIONS = {
     ),
 }
 
+COUNTING_INJECTIONS = {
+    "normalize_answer_quote": (
+        r"""unit_expression, _ = strip_counting_unit(text)
+if unit_expression:
+    text = unit_expression""",
+        r"""units = (r'cách(?:\s+(?:đi|chọn|xếp|sắp xếp|trao giải))?|đường đi|nhóm|cặp|số|kết quả|'
+         r'người|học sinh|quyển sách|quyển|viên bi|bông hoa|vé|chuỗi|mã')
+text = re.sub(r'\s+(?:'+units+r')(?:\s+ạ)?!?$', '', text, flags=re.I).strip()""",
+    ),
+    "validate_case": (
+        r"""expected_unit = c.get('reference_unit_category')
+actual_unit = extraction.get('unit_category')
+if expected_unit and actual_unit and expected_unit != actual_unit:
+    return review('Final-answer unit conflicts with the approved reference unit', 'semantic',
+                  expected_unit=expected_unit, actual_unit=actual_unit)""",
+        "",
+    ),
+}
+
+
+def undo_counting_injection(integrated, name):
+    """Remove only the pinned counting-unit additions from frozen definitions."""
+    actual = copy.deepcopy(integrated)
+    if name == "extract_final_answer":
+        calls = [
+            node
+            for node in ast.walk(actual)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "detail"
+            and node.func.attr == "update"
+            and any(keyword.arg == "unit_category" for keyword in node.keywords)
+        ]
+        if len(calls) != 1:
+            raise ProvenanceError("extract_final_answer: expected one pinned counting-unit field")
+        call = calls[0]
+        keyword = next(k for k in call.keywords if k.arg == "unit_category")
+        expected = ast.parse("counting_unit_category(quote)", mode="eval").body
+        if dump(keyword.value) != dump(expected):
+            raise ProvenanceError("extract_final_answer: mismatching counting-unit field")
+        call.keywords.remove(keyword)
+        return actual
+
+    if name not in COUNTING_INJECTIONS:
+        return actual
+    injected, original = COUNTING_INJECTIONS[name]
+    injected_nodes = ast.parse(injected).body
+    original_nodes = ast.parse(original).body if original else []
+    expected = [dump(node) for node in injected_nodes]
+    matches = []
+
+    def find_sequence(node):
+        for field, value in ast.iter_fields(node):
+            if not isinstance(value, list):
+                if isinstance(value, ast.AST):
+                    find_sequence(value)
+                continue
+            values = [dump(item) if isinstance(item, ast.AST) else None for item in value]
+            for start in range(len(value) - len(expected) + 1):
+                if values[start:start + len(expected)] == expected:
+                    matches.append((value, start))
+            for item in value:
+                if isinstance(item, ast.AST):
+                    find_sequence(item)
+
+    find_sequence(actual)
+    if len(matches) != 1:
+        raise ProvenanceError(f"{name}: expected one pinned counting-unit block")
+    body, start = matches[0]
+    body[start:start + len(injected_nodes)] = copy.deepcopy(original_nodes)
+    return actual
+
 
 class ProvenanceError(ValueError):
     """A source identity, inventory, injection or structural mismatch."""
@@ -228,6 +301,8 @@ def verify_sources(reference_bytes, sources, manifest):
                 checked = (
                     undo_authorized_injection(reference[name], actual[name], name)
                     if name in INJECTIONS
+                    else undo_counting_injection(actual[name], name)
+                    if name in COUNTING_INJECTIONS or name == "extract_final_answer"
                     else actual[name]
                 )
                 if name == "skill_guidance":
