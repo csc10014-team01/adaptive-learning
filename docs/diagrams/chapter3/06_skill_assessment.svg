@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1690" viewBox="0 0 1200 1690" role="img" aria-labelledby="title desc">
-<title id="title">Automatic skill assessment from accumulated evidence</title><desc id="desc">Automatic skill assessment from eligible, deduplicated answer observations. Frozen item parameters support joint PCM/EAP estimation and mastery mapping; an atomic update supplies the next profile lookup and adaptive plan.</desc>
+<title id="title">Automatic skill assessment from accumulated evidence</title><desc id="desc">Automatic skill assessment in one transaction, from eligibility filtering to persisted status. Eligible observations support cumulative PCM/EAP and mastery mapping; an empty set still commits no_eligible_evidence and exclusion reasons.</desc>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#203F5A" stroke-width="1.3"/></marker></defs>
 <rect width="1200" height="100%" fill="white"/>
-<rect x="325" y="720" width="550" height="745" rx="12" fill="#EEF6F0" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
+<rect x="25" y="380" width="850" height="1085" rx="12" fill="#EEF6F0" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
 <path d="M600,195 L600,245" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M415,297.5 L305,297.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M600,350 L600,420" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M600,535 L600,590" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M600,350 L600,435" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M600,550 L600,590" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M415,640 L305,640" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M600,690 L600,775" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M900,822.5 L845,822.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
@@ -21,14 +21,14 @@
 <path data-card="enabled" d="M600.0,245 L785,297.5 L600.0,350 L415,297.5 Z" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
 <rect data-card="disabled" x="45" y="245" width="260" height="115" rx="9" fill="#F5F7F9" stroke="#203F5A" stroke-width="1.3"/>
 <g transform="translate(63 260) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
-<rect data-card="legacy" x="45" y="415" width="260" height="145" rx="9" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3" stroke-dasharray="6 4"/>
-<g transform="translate(63 430) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5-6 7 6 7M17 5l6 7-6 7M14 2l-4 20"/></g>
+<rect data-card="legacy" x="900" y="445" width="255" height="145" rx="9" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3" stroke-dasharray="6 4"/>
+<g transform="translate(918 460) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5-6 7 6 7M17 5l6 7-6 7M14 2l-4 20"/></g>
 <rect data-card="configuration" x="900" y="245" width="255" height="150" rx="9" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3" stroke-dasharray="6 4"/>
 <g transform="translate(918 260) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="19" r="2" fill="white"/></g>
-<rect data-card="filter" x="355" y="420" width="490" height="115" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
-<g transform="translate(373 435) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/></g>
+<rect data-card="filter" x="355" y="435" width="490" height="115" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(373 450) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/></g>
 <path data-card="any" d="M600.0,590 L785,640.0 L600.0,690 L415,640.0 Z" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
-<rect data-card="empty" x="45" y="590" width="260" height="115" rx="9" fill="#F5F7F9" stroke="#203F5A" stroke-width="1.3"/>
+<rect data-card="empty" x="45" y="590" width="260" height="140" rx="9" fill="#F5F7F9" stroke="#203F5A" stroke-width="1.3"/>
 <g transform="translate(63 605) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
 <rect data-card="versions" x="355" y="775" width="490" height="95" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
 <g transform="translate(373 790) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/></g>
@@ -57,26 +57,27 @@
 <text x="63" y="323" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="disabled">Grading retained</text>
 <rect x="342.9375" y="265.625" width="34.125" height="24.5" rx="3" fill="white"/>
 <text x="360" y="277" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">No</text>
-<text x="102" y="441" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="legacy">Legacy PCM API</text>
-<text x="63" y="469" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="legacy">PUT /jobs/{id}/pcm</text>
-<text x="63" y="493" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="legacy">Explicit levels supplied</text>
-<text x="63" y="517" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="legacy">Separate pcm_reviews</text>
+<text x="957" y="471" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="legacy">Legacy PCM API</text>
+<text x="918" y="499" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="legacy">PUT /jobs/{id}/pcm</text>
+<text x="918" y="523" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="legacy">Explicit levels supplied</text>
+<text x="918" y="547" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="legacy">Separate pcm_reviews</text>
 <text x="957" y="271" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="configuration">Auto-update config</text>
 <text x="918" y="299" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="configuration">M3 profiles</text>
 <text x="918" y="323" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="configuration">Rubric stage enabled</text>
 <text x="918" y="347" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="configuration">Compatible registry</text>
-<text x="412" y="446" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="filter">Filter eligible observations</text>
-<text x="373" y="474" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="filter">Resolved verdict + validated level 0–4</text>
-<text x="373" y="498" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="filter">Supported context; one frozen primary skill</text>
-<rect x="613.3875" y="370.625" width="43.224999999999994" height="24.5" rx="3" fill="white"/>
-<text x="635" y="382" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">Yes</text>
+<text x="43" y="409" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">ATOMIC UPDATE · BEGIN IMMEDIATE</text>
+<text x="412" y="461" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="filter">Filter eligible observations</text>
+<text x="373" y="489" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="filter">Resolved verdict + validated level 0–4</text>
+<text x="373" y="513" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="filter">Supported context; one frozen primary skill</text>
+<rect x="613.3875" y="353.625" width="43.224999999999994" height="24.5" rx="3" fill="white"/>
+<text x="635" y="365" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">Yes</text>
 <text x="600.0" y="640.0" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="any">Any eligible observations?</text>
 <text x="102" y="616" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="empty">No eligible evidence</text>
 <text x="63" y="644" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="empty">no_eligible_evidence</text>
-<text x="63" y="668" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="empty">Exclusions are recorded</text>
+<text x="63" y="668" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="empty">Commit state + reasons</text>
+<text x="63" y="692" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="empty">Profile unchanged</text>
 <rect x="342.9375" y="607.625" width="34.125" height="24.5" rx="3" fill="white"/>
 <text x="360" y="619" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">No</text>
-<text x="343" y="749" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">ATOMIC UPDATE</text>
 <text x="412" y="801" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="versions">Validate registry and history</text>
 <text x="373" y="829" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="versions">Source / primary skill / parameter versions</text>
 <text x="373" y="853" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="versions">Reject changed or incompatible parameters</text>

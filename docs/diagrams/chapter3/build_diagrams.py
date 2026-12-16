@@ -225,7 +225,7 @@ class Figure:
 
 def physical():
     f = Figure("01_physical_deployment", 1, "Physical system deployment", 900,
-        "Local deployment of MIRA. The browser communicates with FastAPI over authenticated HTTP; the backend calls Ollama for Qwen inference and accesses read-only source databases and writable runtime SQLite files.",
+        "Local deployment of MIRA. One FastAPI process contains a background grading thread; it serves the browser, calls Ollama over HTTP and accesses read-only source databases and writable runtime SQLite files.",
         ["src/ui/__main__.py", "src/ui/routes.py", "src/api/main.py", "src/grading/config.py", "src/grading/qwen_client.py", "src/api/exam_store.py", "src/grading/store.py"],
         ["Loopback addresses describe the default launcher, not an Internet deployment.", "CPU inference is supported; a GPU is optional. The application enforces no RAM/VRAM minimum.", "PCM registry configuration is optional; it does not add a separate database server."])
     f.group("host", 28, 85, 1144, 705, "LOCAL WORKSTATION", "gray", True)
@@ -233,20 +233,20 @@ def physical():
     f.card("teacher", 85, 189, 190, 66, "Teacher", icon="user")
     f.card("browser", 345, 189, 760, 66, "Browser · HTML / CSS / JavaScript", icon="browser")
     f.edge([(275,222), (345,222)])
-    f.group("processes", 60, 345, 1080, 170, "Application processes", "lavender")
-    f.card("backend", 85, 390, 485, 98, "FastAPI + Uvicorn", "One process + one grading worker\nHTTP · 127.0.0.1:8000", "server")
-    f.card("ollama", 780, 390, 325, 98, "Local Ollama", "Qwen3 · configurable tag\nHTTP · 127.0.0.1:11434", "model")
+    f.group("processes", 60, 345, 1080, 185, "Application processes", "lavender")
+    f.card("backend", 85, 390, 485, 122, "FastAPI + Uvicorn", "One FastAPI process with one\nbackground grading thread\nHTTP · 127.0.0.1:8000", "server")
+    f.card("ollama", 780, 390, 325, 122, "Local Ollama", "Qwen3 · configurable tag\nHTTP · 127.0.0.1:11434", "model")
     f.edge([(725,255), (725,315), (327,315), (327,390)], "HTTP · teacher bearer token", 510, 315)
-    f.edge([(570,437), (780,437)], "HTTP / JSON", 675, 416, both=True)
-    f.text(675,469,"POST /api/generate",17,anchor="middle",color=MUTED)
-    f.group("files", 60, 535, 1080, 220, "SQLite files · local filesystem", "green")
+    f.edge([(570,451), (780,451)], "HTTP / JSON", 675, 430, both=True)
+    f.text(675,483,"POST /api/generate",17,anchor="middle",color=MUTED)
+    f.group("files", 60, 550, 1080, 205, "SQLite files · local filesystem", "green")
     cards = [(85,"bank","Question bank","question_bank.db\nRead-only"),
              (350,"profiles","Initial profiles","student_profiles_\nsample.db · read-only"),
              (615,"exams","Exam revisions","exams.db\nRead / write"),
              (880,"grading","Grading + skills","grading.db\nRead / write")]
-    for x,key,title,body in cards: f.card(key,x,620,235,110,title,body,"db",title_size=19,size=17.5)
-    for x,_,_,_ in cards: f.edge([(327,488),(327,525),(600,525),(600,590),(x+117.5,590),(x+117.5,620)])
-    f.text(800,590,"SQLite file access",18,anchor="middle",color=MUTED)
+    for x,key,title,body in cards: f.card(key,x,635,235,110,title,body,"db",title_size=19,size=17.5)
+    for x,_,_,_ in cards: f.edge([(327,512),(327,540),(600,540),(600,605),(x+117.5,605),(x+117.5,635)])
+    f.text(800,605,"SQLite file access",18,anchor="middle",color=MUTED)
     f.texts[-1]["label_background"] = True
     f.text(60,774,"CPU inference supported · GPU optional · memory needs depend on the selected model tag",18,color=MUTED)
     f.card("registry_note",60,810,1080,52,"Optional assessment: PCM_REGISTRY_FILE + M3 profiles; registry is a JSON configuration.",icon="config",color="yellow",dashed=True,title_size=19)
@@ -386,7 +386,7 @@ def prompts():
 
 def assessment():
     f = Figure("06_skill_assessment",6,"Automatic skill assessment from accumulated evidence",1690,
-        "Automatic skill assessment from eligible, deduplicated answer observations. Frozen item parameters support joint PCM/EAP estimation and mastery mapping; an atomic update supplies the next profile lookup and adaptive plan.",
+        "Automatic skill assessment in one transaction, from eligibility filtering to persisted status. Eligible observations support cumulative PCM/EAP and mastery mapping; an empty set still commits no_eligible_evidence and exclusion reasons.",
         ["src/grading/service.py:submit,finalize,start","src/grading/assessment_store.py:finalize_assessment","src/grading/pcm.py:Registry,estimate,mastery_level","src/grading/store.py:admit,apply_pcm","src/api/main.py:current_profile","src/grading/routes.py"],
         ["Automatic assessment requires M3 profiles, rubric-enabled grading and a registry for student-answer-v1.","A blank answer in supported context is eligible level 0; unresolved/context-unsupported answers are excluded.","The default generated registry is synthetic, not empirically calibrated.","The legacy explicit-level API is separate and uses its own pcm_reviews table.","No late observations are added after an attempt has been finalized; incompatible parameter histories require migration."])
     f.card("start",355,100,490,95,"Completed grading job", "Saved levels / exclusion reasons + frozen revision", "doc")
@@ -394,15 +394,15 @@ def assessment():
     f.edge([(600,195),(600,245)])
     f.card("disabled",45,245,260,115,"Update disabled", "No configuration\nGrading retained", "doc",color="gray",title_size=19,size=17.5)
     f.edge([(415,297.5),(305,297.5)],"No",360,277)
-    f.card("legacy",45,415,260,145,"Legacy PCM API", "PUT /jobs/{id}/pcm\nExplicit levels supplied\nSeparate pcm_reviews", "api",color="yellow",dashed=True,title_size=18.5,size=17.5)
+    f.card("legacy",900,445,255,145,"Legacy PCM API", "PUT /jobs/{id}/pcm\nExplicit levels supplied\nSeparate pcm_reviews", "api",color="yellow",dashed=True,title_size=18.5,size=17.5)
     f.card("configuration",900,245,255,150,"Auto-update config", "M3 profiles\nRubric stage enabled\nCompatible registry", "config",color="yellow",dashed=True,title_size=18.5,size=18)
-    f.card("filter",355,420,490,115,"Filter eligible observations", "Resolved verdict + validated level 0–4\nSupported context; one frozen primary skill", "check")
-    f.edge([(600,350),(600,420)],"Yes",635,382)
+    f.group("transaction",25,380,850,1085,"ATOMIC UPDATE · BEGIN IMMEDIATE", "green")
+    f.card("filter",355,435,490,115,"Filter eligible observations", "Resolved verdict + validated level 0–4\nSupported context; one frozen primary skill", "check")
+    f.edge([(600,350),(600,435)],"Yes",635,365)
     f.diamond("any",415,590,370,100,"Any eligible observations?")
-    f.edge([(600,535),(600,590)])
-    f.card("empty",45,590,260,115,"No eligible evidence", "no_eligible_evidence\nExclusions are recorded", "doc",color="gray",title_size=18.5,size=18)
+    f.edge([(600,550),(600,590)])
+    f.card("empty",45,590,260,140,"No eligible evidence", "no_eligible_evidence\nCommit state + reasons\nProfile unchanged", "doc",color="gray",title_size=18.5,size=18)
     f.edge([(415,640),(305,640)],"No",360,619)
-    f.group("transaction",325,720,550,745,"ATOMIC UPDATE", "green")
     f.card("versions",355,775,490,95,"Validate registry and history", "Source / primary skill / parameter versions\nReject changed or incompatible parameters", "check")
     f.edge([(600,690),(600,775)],"Yes",635,703)
     f.card("registry",900,745,255,170,"PCM item registry", "Item thresholds\nSkill + rubric levels\nMastery cutoffs\nFrozen parameters", "config",color="yellow",dashed=True,title_size=18.5,size=17.5)
@@ -444,11 +444,11 @@ def databases():
     f.card("old_reviews",500,930,280,115,"Legacy manual review", "pcm_reviews\nExplicit-level API", "db",color="gray",dashed=True,title_size=18.5,size=17.5)
     f.card("binding",805,930,300,145,"Observation binding", "Student / attempt / item\nFrozen primary skill\nSource + level + versions", "doc",title_size=18.5,size=17.5)
     f.edge([(230,225),(230,315),(215,315),(215,415)],"R · sources",230,289)
-    f.edge([(390,185),(405,185),(405,502),(480,502)],"W · revisions",440,479)
+    f.edge([(390,185),(405,185),(405,502),(480,502)],"R/W · revisions",405,285)
     f.edge([(600,225),(600,315),(430,315),(430,625),(790,625),(790,650)],"R / W · evidence + estimates",750,625)
     f.edge([(430,625),(430,837.5),(365,837.5)],"R",398,817)
     f.edge([(970,225),(970,290),(1175,290),(1175,510),(1130,510)],"R · exact approved revision",1025,269)
-    f.edge([(1175,510),(1175,800),(1130,800)],"W",1152,779)
+    f.edge([(1175,510),(1175,800),(1130,800)],"R/W",1165,740)
     f.card("view",65,1205,1065,80,"Composed profile = initial source data + stored cumulative estimates", "Read by the profile API, plan preview and subsequent exam generation. Source files remain unchanged.", "browser",title_size=21,size=18)
     f.edge([(215,955),(215,1205)])
     f.edge([(800,1110),(800,1205)])

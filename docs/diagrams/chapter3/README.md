@@ -18,7 +18,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](01_physical_deployment.svg) · [PNG](01_physical_deployment.png) · [Editable draw.io](01_physical_deployment.drawio)
 
-**Caption.** Local deployment of MIRA. The browser communicates with FastAPI over authenticated HTTP; the backend calls Ollama for Qwen inference and accesses read-only source databases and writable runtime SQLite files.
+**Caption.** Local deployment of MIRA. One FastAPI process contains a background grading thread; it serves the browser, calls Ollama over HTTP and accesses read-only source databases and writable runtime SQLite files.
 
 **Code evidence.**
 
@@ -134,7 +134,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](06_skill_assessment.svg) · [PNG](06_skill_assessment.png) · [Editable draw.io](06_skill_assessment.drawio)
 
-**Caption.** Automatic skill assessment from eligible, deduplicated answer observations. Frozen item parameters support joint PCM/EAP estimation and mastery mapping; an atomic update supplies the next profile lookup and adaptive plan.
+**Caption.** Automatic skill assessment in one transaction, from eligibility filtering to persisted status. Eligible observations support cumulative PCM/EAP and mastery mapping; an empty set still commits no_eligible_evidence and exclusion reasons.
 
 **Code evidence.**
 

@@ -80,16 +80,16 @@
 <text x="823" y="1032" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="binding">Source + level + versions</text>
 <rect x="176.3625" y="277.625" width="107.275" height="24.5" rx="3" fill="white"/>
 <text x="230" y="289" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R · sources</text>
-<rect x="379.7125" y="467.625" width="120.575" height="24.5" rx="3" fill="white"/>
-<text x="440" y="479" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">W · revisions</text>
+<rect x="334.65" y="273.625" width="140.7" height="24.5" rx="3" fill="white"/>
+<text x="405" y="285" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R/W · revisions</text>
 <rect x="629.25" y="613.625" width="241.5" height="24.5" rx="3" fill="white"/>
 <text x="750" y="625" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R / W · evidence + estimates</text>
 <rect x="385.4875" y="805.625" width="25.025" height="24.5" rx="3" fill="white"/>
 <text x="398" y="817" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R</text>
 <rect x="907.3125" y="257.625" width="235.375" height="24.5" rx="3" fill="white"/>
 <text x="1025" y="269" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R · exact approved revision</text>
-<rect x="1137.5625" y="767.625" width="28.875" height="24.5" rx="3" fill="white"/>
-<text x="1152" y="779" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">W</text>
+<rect x="1140.5" y="728.625" width="49.0" height="24.5" rx="3" fill="white"/>
+<text x="1165" y="740" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R/W</text>
 <text x="122" y="1231" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="view">Composed profile = initial source data + stored cumulative estimates</text>
 <text x="83" y="1259" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="view">Read by the profile API, plan preview and subsequent exam generation. Source files remain unchanged.</text>
 <text x="40" y="1305" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A">R / W labels describe module access. Registry JSON is configuration; its frozen parameter snapshot is stored at runtime.</text>

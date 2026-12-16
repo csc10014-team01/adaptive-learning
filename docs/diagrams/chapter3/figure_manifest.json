@@ -2,7 +2,7 @@
   {
     "id": "01_physical_deployment",
     "title": "Physical system deployment",
-    "caption": "Local deployment of MIRA. The browser communicates with FastAPI over authenticated HTTP; the backend calls Ollama for Qwen inference and accesses read-only source databases and writable runtime SQLite files.",
+    "caption": "Local deployment of MIRA. One FastAPI process contains a background grading thread; it serves the browser, calls Ollama over HTTP and accesses read-only source databases and writable runtime SQLite files.",
     "sources": [
       "src/ui/__main__.py",
       "src/ui/routes.py",
@@ -123,7 +123,7 @@
   {
     "id": "06_skill_assessment",
     "title": "Automatic skill assessment from accumulated evidence",
-    "caption": "Automatic skill assessment from eligible, deduplicated answer observations. Frozen item parameters support joint PCM/EAP estimation and mastery mapping; an atomic update supplies the next profile lookup and adaptive plan.",
+    "caption": "Automatic skill assessment in one transaction, from eligibility filtering to persisted status. Eligible observations support cumulative PCM/EAP and mastery mapping; an empty set still commits no_eligible_evidence and exclusion reasons.",
     "sources": [
       "src/grading/service.py:submit,finalize,start",
       "src/grading/assessment_store.py:finalize_assessment",
