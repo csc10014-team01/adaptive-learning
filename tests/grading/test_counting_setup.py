@@ -8,7 +8,63 @@ import pytest
 from src.grading import engine
 from src.grading.config import GradingConfig
 from src.grading.qwen_client import QwenClient
+from src.grading.adapter import normalize_grading_reference
 from tests.grading.test_engine import MODEL, REPLAYS, envelope
+
+
+def qa0010_case(student_answer):
+    return {
+        "question_id": "QA0010",
+        "question_text": "Có bao nhiêu số tự nhiên có chín chữ số mà các chữ số được viết theo thứ tự giảm dần?",
+        "rubric": [{"id": "R1", "description": "Lập luận theo điều kiện đề bài và kết luận số lượng.",
+                    "skill_ids": ["A003"]}],
+        "reference_answer": normalize_grading_reference("10 số tự nhiên"),
+        "reference_unit_category": engine.counting_unit_category("10 số tự nhiên"),
+        "student_answer": student_answer,
+        "skill_ids": ["A003"],
+    }
+
+
+def qa0010_proposal(answer, decision="CORRECT"):
+    return {"steps": [{"evidence": answer, "description": "Áp dụng điều kiện của đề để xác định số lượng.",
+                       "rubric_ids": ["R1"], "decision": decision, "skill_errors": []}],
+            "final_answer_quote": answer.rsplit("là ", 1)[-1]}
+
+
+@pytest.mark.parametrize("conclusion", ["10 số tự nhiên", "10 số", "10"])
+def test_qa0010_counting_conclusions_share_value_after_rubric(conclusion):
+    answer = "Theo điều kiện đề bài, kết quả đếm là " + conclusion + "."
+    case = qa0010_case(answer)
+    proposal = qa0010_proposal(answer)
+    result, diag = engine.validate_case(case, proposal)
+    assert result["overall_result"] == "CORRECT"
+    assert diag["final_answer_extraction"]["normalized_value"] == "10"
+
+
+def test_qa0010_bare_value_is_read_but_incomplete_work_is_not_correct():
+    assert engine.normalize_answer_quote("10") == (10, "quoted_expression")
+    result, diag = engine.validate_case(
+        qa0010_case("10"), qa0010_proposal("10", decision="INCOMPLETE_SOLUTION")
+    )
+    assert result["overall_result"] == "INCORRECT"
+    assert result["final_answer_correct"] is not True
+
+
+def test_qa0010_wrong_count_and_conflicting_conclusions_are_not_accepted():
+    wrong = "Theo điều kiện đề bài, kết quả đếm là 11 số."
+    result, diag = engine.validate_case(qa0010_case(wrong), qa0010_proposal(wrong))
+    assert result["overall_result"] == "UNCERTAIN"
+    assert diag["final_answer_extraction"]["normalized_value"] == "11"
+
+    conflicting = "Theo điều kiện đề bài, kết quả đếm là 10 số tự nhiên và 11 số tự nhiên."
+    result, diag = engine.validate_case(qa0010_case(conflicting), qa0010_proposal(conflicting))
+    assert result["overall_result"] == "UNCERTAIN"
+    assert "normalized_value" not in diag["final_answer_extraction"]
+
+    wrong_unit = "Theo điều kiện đề bài, kết quả đếm là 10 cách."
+    result, diag = engine.validate_case(qa0010_case(wrong_unit), qa0010_proposal(wrong_unit))
+    assert result["overall_result"] == "UNCERTAIN"
+    assert diag["review_kind"] == "semantic"
 
 
 @pytest.mark.parametrize("defect", ["true_arithmetic", "rubric_as_evidence"])

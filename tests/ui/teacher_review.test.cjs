@@ -391,6 +391,64 @@ async function run() {
   }
   {
     const h = harness('fake', true);
+    const skills = [
+      {skill_id: 'A001', name: 'Quy tắc cộng'},
+      {skill_id: 'A002', name: 'Quy tắc nhân'},
+      {skill_id: 'A003', name: 'Hoán vị'},
+    ];
+    h.state.topics = [{topic_id: 'combinatorics', grade_level: 10, skills}];
+    h.run('view.current = "profile"; view.studentId = "ST009"');
+    const before = {...profile, student_id: 'ST009', student_name: 'Học sinh ST009',
+      learning_history: [{test_id: 'TA0010'}],
+      skill_mastery: [
+        {skill_id: 'A001', mastery_score: 2, evidence_count: 1},
+        {skill_id: 'A002', mastery_score: 0.5, evidence_count: 1},
+        {skill_id: 'A003', mastery_score: 2, evidence_count: 1},
+      ],
+      assessment_details: {A001: {source: 'initial_profile'}, A002: {source: 'initial_profile'},
+        A003: {source: 'initial_profile'}}};
+    const after = {...before, learning_history: [{test_id: 'TA0010'}, {test_id: 'G_ST009'}],
+      skill_mastery: before.skill_mastery.map(skill => ['A001', 'A003'].includes(skill.skill_id)
+        ? {...skill, mastery_score: 3, evidence_count: 2} : skill),
+      assessment_details: {A001: {source: 'pcm_accumulated'}, A002: {source: 'initial_profile'},
+        A003: {source: 'pcm_accumulated'}}};
+    const response = body => { respond(h, body); respond(h, {items: [{topic_id: 'combinatorics', grade_level: 10, skills}]});
+      respond(h, {...plan, skill_classifications: {A001: 'PARTIAL', A002: 'PARTIAL', A003: 'PARTIAL'}}); };
+    response(before);
+    await h.run('loadProfileView("ST009")');
+    const beforeRows = h.get('pf-skills').children.map(node => node.textContent);
+    assert.ok(beforeRows[0].includes('Minh chứng: 1 · Cần thêm dữ liệu'));
+    assert.ok(beforeRows[0].includes('50%'));
+    assert.ok(beforeRows[1].includes('Minh chứng: 1 · Cần thêm dữ liệu'));
+    assert.ok(beforeRows[1].includes('13%'));
+    assert.ok(beforeRows[2].includes('Minh chứng: 1 · Cần thêm dữ liệu'));
+    assert.ok(beforeRows[2].includes('50%'));
+
+    respond(h, after);
+    respond(h, {...plan, skill_classifications: {A001: 'PARTIAL', A002: 'PARTIAL', A003: 'PARTIAL'}});
+    assert.equal(h.run('JSON.stringify({current: view.current, studentId: view.studentId, seq: pf.seq})'), '{"current":"profile","studentId":"ST009","seq":1}');
+    await h.run('refreshOpenProfile("ST009", pf.seq, [{topic_id: "combinatorics", skills: state.topics[0].skills}])');
+    const afterRows = h.get('pf-skills').children.map(node => node.textContent);
+    assert.ok(afterRows[0].includes('Minh chứng: 2 · Cần thêm dữ liệu'));
+    assert.ok(afterRows[0].includes('75%'), JSON.stringify({afterRows, requests: h.requests.map(r => r.url)}));
+    assert.ok(afterRows[1].includes('Minh chứng: 1 · Cần thêm dữ liệu'));
+    assert.ok(afterRows[1].includes('13%'));
+    assert.ok(afterRows[2].includes('Minh chứng: 2 · Cần thêm dữ liệu'));
+    assert.ok(afterRows[2].includes('75%'));
+    assert.equal(h.get('pf-exams').textContent, '2 bài');
+    assert.deepEqual(h.requests.filter(request => request.url === '/api/v1/students/ST009/profile').length, 2);
+
+    h.run('showView("students")');
+    const renderedBeforeLeave = h.get('pf-skills').children.length;
+    await h.run('refreshOpenProfile("ST009", pf.seq - 1, [{topic_id: "combinatorics", skills: state.topics[0].skills}])');
+    assert.equal(h.get('pf-skills').children.length, renderedBeforeLeave);
+    h.run('showView("profile", "ST010")');
+    assert.equal(h.get('pf-skills').children.length, 0);
+    h.run('clearTimeout(pf.timer)');
+    passed++;
+  }
+  {
+    const h = harness('fake', true);
     h.state.token = 'synthetic+token';
     h.run('setControls()');
     assert.equal(h.get('nav-grading').href, '/grading#token=synthetic%2Btoken');

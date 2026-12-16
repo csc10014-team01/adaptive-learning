@@ -1,31 +1,47 @@
 # get_student_profiles
 
-## Hồ sơ thử đa dạng — cập nhật 27/10/2026
+## Dữ liệu dùng cho demo và báo cáo
 
-`student_profiles_sample.db` có 20 học sinh và 140 dòng `student_skill_mastery`
-(7 kỹ năng A001–A007 mỗi học sinh). Điểm mastery 0–4 và evidence 0–18 trong lần
-cập nhật này là **dữ liệu giả lập để test planner**, không phải kết quả đánh giá
-thật và không được tính lại từ lịch sử bài làm. Thông tin học sinh, bảng `Tests`
-và `test_questions` được giữ nguyên.
+Khi viết test case cho bản demo, lấy mastery và evidence từ bảng
+`student_skill_mastery` trong [student_profiles_sample.db](student_profiles_sample.db)
+ở cùng commit với bản demo. File có 20 học sinh. ST001–ST015 mỗi em có điểm cho
+9 kỹ năng A001–A009 (135 dòng). ST016–ST020 đã có hồ sơ nhưng chưa có dòng điểm kỹ năng.
 
-Nguồn có thể tái tạo: [profile_scenarios.json](profile_scenarios.json).
-Seed offline có backup và transaction:
+**Test case ST003.** Chọn ST003 ở chế độ Adaptive. Kết quả mong đợi là chỉ
+A002 (quy tắc nhân) được xếp `WEAK`. A002 có mastery 1,8 và vừa đủ 3 bằng chứng.
+Mỗi kỹ năng còn lại đều có ít hơn 3 bằng chứng.
 
-```powershell
-.\.venv\Scripts\python.exe data/sample/memory/seed_sample_profiles.py
+| Kỹ năng của ST003 | Mastery | Số bằng chứng trên mỗi kỹ năng |
+|---|---:|---:|
+| A001 | 3,2 | 1 |
+| A002 | 1,8 | 3 |
+| A003–A007 | 2,0 | 1 |
+| A008 | 3,5 | 2 |
+| A009 | 2,0 | 1 |
+
+Có thể kiểm tra lại số liệu trên file SQLite của bản nộp bằng truy vấn sau.
+
+```sql
+SELECT skill_id, mastery_score, evidence_count
+FROM student_skill_mastery
+WHERE student_id = 'ST003'
+ORDER BY skill_id;
 ```
 
-Chạy từ repository root. Lệnh chỉ cập nhật mastery/evidence trong database
-sample; ứng dụng vẫn chỉ đọc dữ liệu M3. Bản SQLite trước mỗi thay đổi nằm trong
-`data/sample/memory/backups/`; tên file dùng thời gian UTC. Chạy lại khi dữ liệu
-đã đúng fixture sẽ không ghi lại hoặc tạo thêm backup. Script từ chối danh mục
-kỹ năng hoặc danh sách học sinh không khớp, không tự remap dữ liệu.
+## Kịch bản giả lập dùng để test planner ngày 27/10/2026
 
-| Học sinh | Tình huống | Kết quả khi chọn Adaptive |
+Bảng dưới mô tả [profile_scenarios.json](profile_scenarios.json). Bộ giả lập
+gồm 20 học sinh, mỗi em có 7 kỹ năng A001–A007. Kết quả mong đợi trong bảng
+dùng ngưỡng mastery dưới 3,0 và ít nhất 3 bằng chứng để xếp một kỹ năng là `WEAK`.
+[Script seed](seed_sample_profiles.py) yêu cầu danh mục kỹ năng trong JSON khớp
+với ngân hàng câu hỏi. Ngân hàng của bản demo có 9 kỹ năng nên script sẽ dừng
+trước khi ghi dữ liệu với bộ JSON này.
+
+| Học sinh | Tình huống trong bộ giả lập 27/10 | Kết quả Adaptive của kịch bản |
 |---|---|---|
 | ST001 | Yếu quy tắc cộng, đủ evidence | Focus một kỹ năng |
 | ST002 | Yếu quy tắc nhân, đủ evidence | Focus một kỹ năng |
-| ST003 | Yếu quy tắc cộng và nhân | Focus hai kỹ năng |
+| ST003 | A001 (cộng) 1,7 với 6 bằng chứng, A002 (nhân) 2,2 với 7 bằng chứng | Focus hai kỹ năng |
 | ST004 | Yếu quy tắc nhân và hoán vị | Focus hai kỹ năng |
 | ST005 | Yếu quy tắc cộng và hoán vị | Focus hai kỹ năng |
 | ST006 | Ba kỹ năng yếu với điểm khác nhau | Chọn hai kỹ năng yếu nhất |
@@ -44,7 +60,7 @@ kỹ năng hoặc danh sách học sinh không khớp, không tự remap dữ li
 | ST019 | Trộn achieved và nhiều kỹ năng thiếu dữ liệu | Diagnostic + Maintenance |
 | ST020 | Mastery 3.49, 3.50 và các mức cao | Advanced Review, kiểm tra biên 3.50 |
 
-Hiện có 53 câu đủ primary annotation: A001=9, A002=42, A003=2; A004–A007 chưa có
+Ở thời điểm lập bộ giả lập, có 53 câu đủ primary annotation (A001=9, A002=42, A003=2). A004–A007 chưa có
 câu đủ điều kiện primary. Vì vậy ST017/ST018 vẫn chọn chiến lược focused_practice
 nhưng có thể không đạt câu Focus nào và trả `personalized=false` cùng warnings.
 Fixture không tự sửa metadata ngân hàng để che thiếu hụt này.
@@ -54,9 +70,6 @@ Trong UI, chọn **Cá nhân hóa theo hồ sơ → Xem kế hoạch** để ki�
 Nếu đang chạy `--fake`, bước tạo đề chỉ ghép câu nguồn; để kiểm tra generation
 cá nhân hóa phải chạy backend Qwen. Chọn Standard luôn dùng đề chuẩn dù hồ sơ
 đủ evidence. Tổng thể fixture có 13 Focus, 4 Diagnostic và 3 Advanced scenarios.
-
-Các mô tả legacy getter ở phần dưới không thay thế policy hiện hành:
-evidence được xét theo từng skill với ngưỡng 3, mastery target 3.0/4.
 
 ## 1. Overview
 

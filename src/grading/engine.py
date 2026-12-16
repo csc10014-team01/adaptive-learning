@@ -9,6 +9,7 @@ import math
 import re
 import time
 from fractions import Fraction
+from src.grading.counting import counting_unit_category, strip_counting_unit
 
 from src.grading.qwen_client import call_model
 
@@ -453,9 +454,9 @@ def normalize_answer_quote(quote):
                   r'có|còn(?:\s+lại)?|được|tính được|thu được)|tổng cộng(?:\s+là)?|là)\s+',
                   '', text, flags=re.I)
     # An explicit vocabulary avoids deleting arbitrary letters (or choosing the last number).
-    units = (r'cách(?:\s+(?:đi|chọn|xếp|sắp xếp|trao giải))?|đường đi|nhóm|cặp|số|kết quả|'
-             r'người|học sinh|quyển sách|quyển|viên bi|bông hoa|vé|chuỗi|mã')
-    text = re.sub(r'\s+(?:'+units+r')(?:\s+ạ)?!?$', '', text, flags=re.I).strip()
+    unit_expression, _ = strip_counting_unit(text)
+    if unit_expression:
+        text = unit_expression
     # Full expression boundaries are mandatory, including the LHS of an equality.
     # In particular, clean() must never join malformed spaced digits or strip prose into a number.
     if (not text or re.search(r'\d\s+\d', text)
@@ -486,7 +487,8 @@ def extract_final_answer(raw, quote):
         try:
             number, mode = normalize_answer_quote(quote)
             detail.update(candidate_spans=spans, span_ambiguous=len(spans)>1,
-                          normalized_value=str(number), normalization=mode)
+                          normalized_value=str(number), normalization=mode,
+                          unit_category=counting_unit_category(quote))
             return number, detail
         except (ValueError, SyntaxError, ZeroDivisionError, OverflowError, RecursionError) as exc:
             detail['failure'] = 'Selected source quote cannot be normalized: '+str(exc)
@@ -672,6 +674,11 @@ def validate_case(c, proposal):
     if number is None:
         return review(extraction['failure'], 'extraction')
     try:
+        expected_unit = c.get('reference_unit_category')
+        actual_unit = extraction.get('unit_category')
+        if expected_unit and actual_unit and expected_unit != actual_unit:
+            return review('Final-answer unit conflicts with the approved reference unit', 'semantic',
+                          expected_unit=expected_unit, actual_unit=actual_unit)
         final_ok = number == value(parse(c['reference_answer']))
     except (ValueError,SyntaxError,ZeroDivisionError,OverflowError,RecursionError):
         return review('Reference normalization is outside the supported subset', 'schema')

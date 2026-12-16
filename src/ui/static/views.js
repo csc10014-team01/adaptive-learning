@@ -130,6 +130,21 @@ function setLoading(name, on) { $(`view-${name}`).dataset.loading = String(on); 
 
 function showView(name, studentId) {
   clearTimeout(cf.timer);
+  clearTimeout(pf.timer);
+  pf.timer = null;
+  if (name === "profile" && pf.studentId !== studentId) {
+    $("pf-name").textContent = "";
+    $("pf-grade").textContent = "";
+    $("pf-exams").textContent = "";
+    $("pf-ratio").textContent = "";
+    $("pf-skills").replaceChildren();
+    $("pf-weak-text").textContent = "";
+    $("pf-rec-text").textContent = "";
+    $("pf-summary-name").textContent = "";
+    $("pf-summary-id").textContent = "";
+    $("pf-summary-status").textContent = "";
+    $("pf-data-label").textContent = "Dữ liệu hồ sơ: —";
+  }
   if (view.current === "profile") selectHistory(false);
   ++pf.seq;
   ++cf.loadSeq;
@@ -190,21 +205,22 @@ function setAlert(prefix, kind, message) {
 /* ═══════════════════════════════════════════════════════════
    MÀN 1: HỒ SƠ HỌC SINH
 ═══════════════════════════════════════════════════════════ */
-const pf = {seq: 0};
+const pf = {seq: 0, timer: null, studentId: null};
 
 function skillRow(name, record, classification) {
   const evidence = record?.evidence_count || 0;
   const hasData = evidence > 0 && record;
   const pct = hasData ? clamp(Math.round((record.mastery_score / 4) * 100), 0, 100) : null;
   const kind = classification || (hasData ? "PARTIAL" : "NO_DATA");
+  const evidenceLabel = "Minh chứng";
   const row = el("div", null, `fg-skill${kind === "PARTIAL" ? " is-partial" : kind === "NO_DATA" ? " is-nodata" : ""}`);
   const label = el("div");
   const sub = {
     NO_DATA: "Chưa có dữ liệu",
-    PARTIAL: `Cần thêm dữ liệu · ${evidence}/${MIN_EVIDENCE} câu`,
-    WEAK: `${evidence} câu đã làm · Cần củng cố`,
-    ACHIEVED: `${evidence} câu đã làm · Đạt mục tiêu`,
-  }[kind] || `${evidence} câu đã làm`;
+    PARTIAL: `${evidenceLabel}: ${evidence} · Cần thêm dữ liệu`,
+    WEAK: `${evidenceLabel}: ${evidence} · Cần củng cố`,
+    ACHIEVED: `${evidenceLabel}: ${evidence} · Đạt mục tiêu`,
+  }[kind] || `${evidenceLabel}: ${evidence}`;
   label.append(el("div", `${name}:`, "fg-skill-n"), el("div", sub, "fg-skill-s"));
   const bar = el("div", null, "fg-mbar"); bar.setAttribute("aria-hidden", "true");
   const fill = el("i"); fill.style.width = `${kind === "NO_DATA" ? 0 : pct ?? 0}%`; bar.append(fill);
@@ -232,7 +248,8 @@ function renderProfile(profile, topics, plan) {
   const noneHasData = skills.every((s) => (cls[s.skill_id] || "NO_DATA") === "NO_DATA");
   if (noneHasData) list.append(el("p", "Chưa có dữ liệu năng lực. Học sinh cần làm thêm bài kiểm tra để hệ thống đánh giá.", "fg-empty"));
   for (const skill of skills) {
-    list.append(skillRow(skill.name, profile.skill_mastery.find((r) => r.skill_id === skill.skill_id), cls[skill.skill_id]));
+    const record = profile.skill_mastery.find((r) => r.skill_id === skill.skill_id);
+    list.append(skillRow(skill.name, record, cls[skill.skill_id]));
   }
 
   const a = buildAssessment(plan, topics);
@@ -250,6 +267,9 @@ function renderProfile(profile, topics, plan) {
 
 async function loadProfileView(studentId) {
   selectHistory(false);
+  clearTimeout(pf.timer);
+  pf.timer = null;
+  pf.studentId = studentId;
   const seq = ++pf.seq;
   setLoading("profile", true);
   try {
@@ -261,8 +281,27 @@ async function loadProfileView(studentId) {
     if (seq !== pf.seq || view.current !== "profile") return;
     renderProfile(profile, topicsResp.items, plan);
     setLoading("profile", false);
+    pf.timer = setTimeout(() => refreshOpenProfile(studentId, seq, topicsResp.items), 5000);
   } catch (err) {
     if (seq === pf.seq && view.current === "profile") handleLoadError(err);
+  }
+}
+
+async function refreshOpenProfile(studentId, seq, topics) {
+  if (seq !== pf.seq || view.current !== "profile" || view.studentId !== studentId) return;
+  try {
+    const [profile, plan] = await Promise.all([
+      api(`/api/v1/students/${enc(studentId)}/profile`),
+      api("/api/v1/exams/plan", {method: "POST", body: planBody(studentId, DEFAULTS.questions, DEFAULTS.duration)}),
+    ]);
+    if (seq !== pf.seq || view.current !== "profile" || view.studentId !== studentId) return;
+    renderProfile(profile, topics, plan);
+  } catch (err) {
+    // Keep the last successful profile visible; the next poll retries the API.
+    if (seq !== pf.seq || view.current !== "profile" || view.studentId !== studentId) return;
+  }
+  if (seq === pf.seq && view.current === "profile" && view.studentId === studentId) {
+    pf.timer = setTimeout(() => refreshOpenProfile(studentId, seq, topics), 5000);
   }
 }
 $("pf-generate").addEventListener("click", () => { if (view.studentId) location.hash = `#/generator?student=${enc(view.studentId)}`; });

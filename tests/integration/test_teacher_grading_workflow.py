@@ -185,6 +185,8 @@ def test_new_read_endpoints_require_teacher_auth(tmp_path):
 
 
 @pytest.mark.parametrize("text,expected", [
+    ("10 số tự nhiên", "10"), ("10 số", "10"),
+    ("12 cách chọn", "12"), ("12 cách", "12"),
     ("53 cách chọn", "53"), ("43200 cách", "43200"), ("C(20,2) = 190", "190"),
     ("1/2", "1/2"), ("Có 3 trường hợp và 5 cách chọn", None),
     ("A_5^3 = 60", None),

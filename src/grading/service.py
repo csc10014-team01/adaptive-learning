@@ -1,10 +1,12 @@
 """One bounded local worker. No generic inference retry or canonical DB writer."""
 
+import json
 import logging
 from threading import Event, RLock, Thread
 
 from src.api.data_adapter import ApiFailure
 from src.grading.adapter import normalize_request
+from src.grading.counting import counting_unit_category
 from src.grading.descriptions import rewrite_display_descriptions
 from src.grading.engine import (
     INCOMPLETE_REASON,
@@ -12,7 +14,12 @@ from src.grading.engine import (
     grade_question,
     review_result,
 )
-from src.grading.schemas import CompactExam, GradingContext
+from src.grading.schemas import (
+    ApprovedRequest,
+    AnswerRecord,
+    CompactExam,
+    GradingContext,
+)
 from src.grading.rubric import RUBRIC_VERSION
 from src.grading.rubric_assessment import assess_level
 from src.grading.store import GradingStore, ProcessLease, encode, fingerprint
@@ -83,6 +90,28 @@ class GradingService:
         self.wake, self.stopping = Event(), Event()
         self.thread = None
         self.registry = registry
+        self.poller = None
+        self.poller_stopping = Event()
+
+    def start_poller(self):
+        """Poll the inbox without opening grading storage until work exists."""
+        with self.lock:
+            if self.poller is None:
+                self.poller = Thread(
+                    target=self._poll_demo_submissions,
+                    name="mira-demo-submissions", daemon=True,
+                )
+                self.poller.start()
+
+    def _poll_demo_submissions(self):
+        while not self.poller_stopping.is_set():
+            try:
+                if self.store.path.exists() and self.store.has_pending_demo_submission():
+                    self.start()
+                    self.wake.set()
+            except Exception:
+                logger.exception("Demo submission polling failed")
+            self.poller_stopping.wait(2.0)
 
     def start(self):
         with self.lock:
@@ -156,6 +185,9 @@ class GradingService:
         return self.store.get(job_id)["metadata"]["assessment"]
 
     def stop(self):
+        self.poller_stopping.set()
+        if self.poller is not None:
+            self.poller.join(timeout=0.2)
         with self.lock:
             if self.thread is None:
                 return
@@ -171,7 +203,8 @@ class GradingService:
             while not self.stopping.is_set():
                 claimed = self.store.claim()
                 if claimed is None:
-                    self.wake.wait(0.5)
+                    if not self._ingest_demo_submission():
+                        self.wake.wait(2.0)
                     self.wake.clear()
                     continue
                 job_id, snapshot = claimed
@@ -190,6 +223,33 @@ class GradingService:
         finally:
             self.lease.close()
 
+    def _ingest_demo_submission(self):
+        row = self.store.next_demo_submission()
+        if row is None:
+            return False
+        submission_id = row["submission_id"]
+        try:
+            answers = json.loads(row["answers_json"])
+            if not isinstance(answers, list):
+                raise ValueError("answers_json must be a JSON array")
+            payload = ApprovedRequest(
+                mode="approved_snapshot",
+                idempotency_key="demo-submission:" + submission_id,
+                exam_id=row["exam_id"], exam_revision=row["exam_revision"],
+                student_id=row["student_id"],
+                answers=[AnswerRecord.model_validate(answer) for answer in answers],
+            )
+        except Exception as exc:
+            reason = getattr(exc, "message", None) or str(exc) or type(exc).__name__
+            logger.warning("Demo submission %s rejected: %s", submission_id, reason)
+            self.store.finish_demo_submission(submission_id, error=reason[:2000])
+            return True
+        envelope = self.submit(payload)
+        self.store.finish_demo_submission(
+            submission_id, job_id=envelope["metadata"]["job_id"]
+        )
+        return True
+
     def _process(self, job_id, context):
         rows = []
         answers = {a.question_id: a.student_answer for a in context.answers}
@@ -197,10 +257,19 @@ class GradingService:
             if self.stopping.is_set():
                 return
             case = question.model_dump(exclude={"reference_solution"})
+            if context.approved_snapshot:
+                source_question = next(
+                    (item for item in context.approved_snapshot.get("questions", [])
+                     if item.get("question_id") == question.question_id),
+                    None,
+                )
+                if source_question:
+                    case["reference_unit_category"] = counting_unit_category(
+                        source_question.get("answer", {}).get("correct_answer", "")
+                    )
             case["student_answer"] = answers[question.question_id]
             if question.reference_status == "unsupported" or question.context_issue:
-                # Keep unsupported multi-part/symbolic reference text intact.
-                # It is a system capability limit, not a student mistake.
+                # Unsupported references are a capability limit, not a student mistake.
                 row = {**case, "grading_result": review_result(), "proposal": None,
                        "validation": {}, "wall_seconds": 0, "calls": []}
             else:
