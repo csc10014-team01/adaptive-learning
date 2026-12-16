@@ -3,6 +3,7 @@
 import sqlite3
 
 from src.api.data_adapter import ApiFailure
+from src.grading.overall_feedback import build_overall_feedback
 
 
 def exam_history(exams, grading, student_id):
@@ -50,6 +51,17 @@ def _assignment(exam, job):
         "approved_at": exam["teacher_review"]["approved_at"],
         "title": exam["title"],
         "state": state,
-        "feedback": result.get("feedback") if state == "COMPLETED" else None,
+        "feedback": build_overall_feedback([
+            {
+                **submission,
+                "target_skill_id": next(
+                    (q.get("target_skill_id") or q.get("primary_skill_id")
+                     for q in exam["questions"]
+                     if q["question_id"] == submission["question_id"]),
+                    None,
+                ),
+            }
+            for submission in result.get("submissions", [])
+        ]) if state == "COMPLETED" else None,
         "questions": questions,
     }

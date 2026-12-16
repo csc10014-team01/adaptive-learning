@@ -21,7 +21,8 @@ def snapshot(db, revision, student=STUDENT, status="approved"):
         "teacher_review": {"approved_at": f"2025-12-{revision:02}T10:00:00Z"},
         "title": f"Đề {revision}",
         "questions": [
-            {"question_id": f"q{i}", "order_index": i, "content_latex": f"Bài {i}"}
+            {"question_id": f"q{i}", "order_index": i, "content_latex": f"Bài {i}",
+             "target_skill_id": "A001"}
             for i in (3, 1, 2)
         ],
     }
@@ -45,13 +46,15 @@ def attempt(db, revision, state, student=STUDENT, mode="approved_snapshot"):
         ]
     }
     result = {
-        "feedback": state,
+        "feedback": "Các kỹ năng có lỗi đã ghi nhận: A009.",
         "submissions": [
             {
                 "question_id": f"q{i}",
                 "answer": "generated",
                 "grading_result": {
                     "overall_result": grade,
+                    "grading_status": "AI_GRADED",
+                    "target_skill_id": "A001",
                     "errors": []
                     if i == 1
                     else [{"reason": "first"}, {"reason": "next"}],
@@ -114,7 +117,9 @@ def test_latest_per_revision(client, tmp_path, state):
         attempt(db, 2, "FAILED", mode="experimental")
         attempt(db, 1, state)
     completed, pending = client.get(URL).json()["items"]
-    assert completed["state"] == completed["feedback"] == "COMPLETED"
+    assert completed["state"] == "COMPLETED"
+    assert "Em đã làm đúng" in completed["feedback"]
+    assert "A009" not in completed["feedback"]
     a, b, c = completed["questions"]
     assert a["student_answer"] == "Một\nHai <b>"
     assert b["overall_result"] == "UNCERTAIN" and b["reason"] == "first"
