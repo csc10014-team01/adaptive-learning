@@ -12,6 +12,7 @@ import json
 import os
 import struct
 import subprocess
+import zipfile
 import zlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -91,7 +92,7 @@ class Figure:
             body_top = top + (len(title_lines) - 1) * 25 + 28
             for i, line in enumerate(body_lines):
                 self.text(x + 18, body_top + i * 24, line, size, owner=key, color=MUTED)
-            if body_top + (len(body_lines) - 1) * 24 + 7 > y + h:
+            if body_top + (len(body_lines) - 1) * 24 + 14 > y + h:
                 OVERFLOWS.append(f"{self.slug}/{key}: {body_lines}")
 
     def diamond(self, key, x, y, w, h, title):
@@ -224,7 +225,7 @@ class Figure:
 
 def physical():
     f = Figure("01_physical_deployment", 1, "Physical system deployment", 900,
-        "MIRA runs as a browser, a local FastAPI application and a separate Ollama process on one workstation. Source SQLite files are read-only; exam and grading runtime files are writable.",
+        "Local deployment of MIRA. One FastAPI process contains a background grading thread; it serves the browser, calls Ollama over HTTP and accesses read-only source databases and writable runtime SQLite files.",
         ["src/ui/__main__.py", "src/ui/routes.py", "src/api/main.py", "src/grading/config.py", "src/grading/qwen_client.py", "src/api/exam_store.py", "src/grading/store.py"],
         ["Loopback addresses describe the default launcher, not an Internet deployment.", "CPU inference is supported; a GPU is optional. The application enforces no RAM/VRAM minimum.", "PCM registry configuration is optional; it does not add a separate database server."])
     f.group("host", 28, 85, 1144, 705, "LOCAL WORKSTATION", "gray", True)
@@ -232,28 +233,29 @@ def physical():
     f.card("teacher", 85, 189, 190, 66, "Teacher", icon="user")
     f.card("browser", 345, 189, 760, 66, "Browser · HTML / CSS / JavaScript", icon="browser")
     f.edge([(275,222), (345,222)])
-    f.group("processes", 60, 345, 1080, 170, "Application processes", "lavender")
-    f.card("backend", 85, 390, 485, 98, "FastAPI + Uvicorn", "One process + one grading worker\nHTTP · 127.0.0.1:8000", "server")
-    f.card("ollama", 780, 390, 325, 98, "Local Ollama", "Qwen3 · configurable tag\nHTTP · 127.0.0.1:11434", "model")
+    f.group("processes", 60, 345, 1080, 185, "Application processes", "lavender")
+    f.card("backend", 85, 390, 485, 122, "FastAPI + Uvicorn", "One FastAPI process with one\nbackground grading thread\nHTTP · 127.0.0.1:8000", "server")
+    f.card("ollama", 780, 390, 325, 122, "Local Ollama", "Qwen3 · configurable tag\nHTTP · 127.0.0.1:11434", "model")
     f.edge([(725,255), (725,315), (327,315), (327,390)], "HTTP · teacher bearer token", 510, 315)
-    f.edge([(570,437), (780,437)], "HTTP / JSON", 675, 416, both=True)
-    f.text(675,469,"POST /api/generate",17,anchor="middle",color=MUTED)
-    f.group("files", 60, 535, 1080, 220, "SQLite files · local filesystem", "green")
+    f.edge([(570,451), (780,451)], "HTTP / JSON", 675, 430, both=True)
+    f.text(675,483,"POST /api/generate",17,anchor="middle",color=MUTED)
+    f.group("files", 60, 550, 1080, 205, "SQLite files · local filesystem", "green")
     cards = [(85,"bank","Question bank","question_bank.db\nRead-only"),
              (350,"profiles","Initial profiles","student_profiles_\nsample.db · read-only"),
              (615,"exams","Exam revisions","exams.db\nRead / write"),
              (880,"grading","Grading + skills","grading.db\nRead / write")]
-    for x,key,title,body in cards: f.card(key,x,620,235,110,title,body,"db",title_size=19,size=17.5)
-    for x,_,_,_ in cards: f.edge([(327,488),(327,525),(600,525),(600,590),(x+117.5,590),(x+117.5,620)])
-    f.text(800,590,"SQLite file access",18,anchor="middle",color=MUTED)
+    for x,key,title,body in cards: f.card(key,x,635,235,110,title,body,"db",title_size=19,size=17.5)
+    for x,_,_,_ in cards: f.edge([(327,512),(327,540),(600,540),(600,605),(x+117.5,605),(x+117.5,635)])
+    f.text(800,605,"SQLite file access",18,anchor="middle",color=MUTED)
     f.texts[-1]["label_background"] = True
+    f.text(60,774,"CPU inference supported · GPU optional · memory needs depend on the selected model tag",18,color=MUTED)
     f.card("registry_note",60,810,1080,52,"Optional assessment: PCM_REGISTRY_FILE + M3 profiles; registry is a JSON configuration.",icon="config",color="yellow",dashed=True,title_size=19)
     return f
 
 
 def modules():
     f = Figure("02_backend_modules",2,"Backend modules and shared interfaces",1160,
-        "Protected API routes coordinate the modular generator, asynchronous grading worker and configured automatic assessment finalizer. Matching L and D tags identify shared inference and storage interfaces without implying extra services.",
+        "Backend modules within a single FastAPI process. API routes coordinate exam generation, grading and configured skill assessment; shared inference clients and SQLite adapters are identified by dependency tags.",
         ["src/api/main.py","src/api/adaptive_generator.py","src/exam_generator/orchestration/exam_service.py","src/exam_generator/adaptation/planner.py","src/grading/service.py","src/grading/engine.py","src/grading/rubric_assessment.py","src/grading/assessment_store.py","src/grading/pcm.py"],
         ["The backend is one process, not three microservices.","Automatic assessment requires a compatible configured registry and M3 profiles.","The legacy explicit-level PCM API remains separate from automatic levels."])
     f.group("api_group",40,90,1120,150,"API / routing layer", "blue")
@@ -261,7 +263,7 @@ def modules():
     for x,key,title,color in [(40,"gen_group","Generation","blue"),(425,"grade_group","Grading","lavender"),(810,"assess_group","Assessment","green")]:
         f.group(key,x,300,350,430,title,color)
     f.card("gen_service",65,350,300,112,"AdaptiveExamGenerator", "ExamService\nPlan → construct → assemble", "process",title_size=20)
-    f.card("grade_service",450,350,300,112,"GradingService", "One local worker\nProcess, persist, then finalize", "process",title_size=20)
+    f.card("grade_service",450,350,300,112,"GradingService", "One local worker\nGrade, persist, finalize", "process",title_size=20)
     f.card("assess_service",835,350,300,112,"AssessmentStore", "Automatic finalizer\nAfter grading completes", "process",title_size=20)
     f.edge([(600,211),(600,270),(215,270),(215,350)],"request + profile",215,271)
     f.edge([(600,211),(600,350)],"submission",660,279)
@@ -283,7 +285,7 @@ def modules():
 
 def generation():
     f = Figure("03_exam_generation",3,"Adaptive exam generation and approval",1800,
-        "The request mode selects adaptive planning or the implemented non-adaptive bank assembler. Adaptive evidence checks are per skill; template mathematics is deterministic and Qwen supplies wording only. Validation, bounded fallback and explicit revision approval precede delivery.",
+        "Exam generation from current mastery evidence to an approved revision. Adaptive planning assigns skills and difficulty quotas; deterministic question construction, bounded wording recovery and validation precede explicit teacher approval.",
         ["src/api/main.py","src/api/services.py","src/exam_generator/adaptation/policy.py","src/exam_generator/adaptation/planner.py","src/exam_generator/adaptation/difficulty_allocator.py","src/exam_generator/adaptation/source_selector.py","src/exam_generator/orchestration/exam_service.py","src/exam_generator/orchestration/question_generation.py","src/exam_generator/orchestration/review_service.py"],
         ["No global evidence threshold silently switches an adaptive request into a standard exam.","The default planner uses min_evidence=3 and mastery_target=2.0; both are policy settings.","Non-adaptive generation currently uses FakeExamGenerator and does not call Qwen.","Indirect validation does not prove mathematical semantic equivalence.","Wording attempts, Direct fallback and template exclusion are bounded by a common deadline."])
     f.card("request",370,95,470,65,"Student + exam settings",icon="user")
@@ -321,18 +323,18 @@ def generation():
 
 def grading():
     f = Figure("04_ai_grading",4,"AI-assisted grading and rubric assessment",1710,
-        "The worker grades each answer against its exact approved snapshot, verifies supported evidence and arithmetic, and separately assesses whole-answer achievement. Question results are durable before overall feedback and configured automatic skill assessment.",
+        "Grading against a frozen approved revision. Verified model proposals produce question verdicts, followed by a separate whole-answer rubric assessment. Durable results support deterministic feedback and configured automatic skill updates.",
         ["src/grading/adapter.py","src/grading/service.py","src/grading/engine.py","src/grading/rubric_assessment.py","src/grading/qwen_client.py","src/grading/store.py","src/grading/routes.py"],
         ["One verdict repair and one rubric-stage repair are separate bounded budgets, each configurable to zero.","Provider failures/timeouts do not trigger a verdict retry; unresolved outputs remain UNCERTAIN.","Source quoting and arithmetic checks do not prove unrestricted mathematical reasoning.","Feedback is deterministic; there is no separate LLM feedback-writing call.","COMPLETED grading may still have a pending or failed assessment update."])
     f.card("request",365,95,480,75,"Submit approved revision + answers",icon="user")
     f.card("admit",365,225,480,115,"Authenticate and bind the snapshot", "Student / revision / answer membership\nAttempt identity / registry coverage / capacity", "api",size=18.5)
     f.edge([(605,170),(605,225)])
-    f.card("reject",50,225,255,115,"Request rejected", "401 / 403 / 409 / 422 / 503\nNo model call", "doc",color="gray",title_size=19,size=17.5)
+    f.card("reject",50,225,255,115,"Request rejected", "Invalid / busy request\nNo model call", "doc",color="gray",title_size=19,size=17.5)
     f.edge([(365,282.5),(305,282.5)])
     f.card("queue",365,395,480,85,"Persist input and queue the job", "Return 202 + job ID; one local worker", "server")
     f.edge([(605,340),(605,395)])
     f.group("loop",335,535,540,950,"FOR EACH ANSWER", "lavender")
-    f.card("boundary",365,590,480,110,"Handle deterministic boundaries", "Unsupported context → UNCERTAIN; no model\nBlank + supported context → INCORRECT, level 0", "check",size=18)
+    f.card("boundary",365,590,480,110,"Handle deterministic boundaries", "Unsupported context → UNCERTAIN\nSupported blank → INCORRECT; level 0", "check",size=18)
     f.edge([(605,480),(605,590)])
     f.card("qwen",365,755,480,95,"Construct verdict prompt → Qwen", "Question + reference + rubric + raw answer\nStructured action proposal, not a numeric score", "model",size=18)
     f.edge([(605,700),(605,755)],"supported, nonblank",710,726)
@@ -343,7 +345,7 @@ def grading():
     f.card("repair",50,1030,255,140,"Verdict repair", "At most one repair\nNo retry on timeout or\nprovider failure", "process",color="yellow",title_size=19,size=18)
     f.edge([(430,1110),(305,1110)],"No",365,1087)
     f.edge([(177.5,1030),(177.5,957.5),(365,957.5)],"revalidate",255,935)
-    f.card("uncertain",50,1220,255,115,"Still unresolved", "UNCERTAIN; level = null\nNo PCM observation", "doc",color="gray",title_size=19,size=17.5)
+    f.card("uncertain",50,1220,255,115,"Still unresolved", "UNCERTAIN\nNull level; no PCM", "doc",color="gray",title_size=19,size=17.5)
     f.edge([(177.5,1170),(177.5,1220)])
     f.card("level",365,1210,480,140,"Assess whole-answer rubric level", "CORRECT / INCORRECT → separate Qwen call\nWhole-answer level 0–4\nValidate quotes and verdict / level consistency\nOwn bounded repair; failed level stays null", "model",size=18)
     f.edge([(605,1160),(605,1210)],"Yes",640,1184)
@@ -361,7 +363,7 @@ def grading():
 
 def prompts():
     f = Figure("05_prompt_construction",5,"Prompt construction and model output contracts",1190,
-        "Verdict and whole-answer achievement use different prompt contracts. The verdict model returns actions and a quoted final answer; Python derives the question verdict. A separate rubric prompt returns an ordinal level or null, with reasons and source quotations.",
+        "Separate prompt contracts for first-error verdicts and whole-answer levels. Each combines instructions, contextual data and a structured output schema; Python validates the proposals before storing results.",
         ["src/grading/engine.py:question_data,make_payload,case_schema","src/grading/rubric_assessment.py:INSTRUCTIONS,Proposal,assess_level","src/grading/rubric.py","src/grading/qwen_client.py"],
         ["reference_solution is not a separate field in the frozen verdict prompt; reference reasoning is carried by the question rubric.","The rubric prompt does include reference_solution and the shared level definitions.","The exam-quality rubric C1–C4 is never used to grade student work.","The expected JSON shown is a model proposal, not the final persisted API schema."])
     f.group("guard",40,95,1120,140,"Shared guardrails and model options", "gray")
@@ -384,23 +386,23 @@ def prompts():
 
 def assessment():
     f = Figure("06_skill_assessment",6,"Automatic skill assessment from accumulated evidence",1690,
-        "Compatible configuration enables automatic finalization after grading. Valid question-level observations are accumulated by primary skill, evaluated jointly with PCM/EAP, mapped through mastery cutoffs and committed atomically for subsequent profile and planning requests.",
+        "Automatic skill assessment in one transaction, from eligibility filtering to persisted status. Eligible observations support cumulative PCM/EAP and mastery mapping; an empty set still commits no_eligible_evidence and exclusion reasons.",
         ["src/grading/service.py:submit,finalize,start","src/grading/assessment_store.py:finalize_assessment","src/grading/pcm.py:Registry,estimate,mastery_level","src/grading/store.py:admit,apply_pcm","src/api/main.py:current_profile","src/grading/routes.py"],
         ["Automatic assessment requires M3 profiles, rubric-enabled grading and a registry for student-answer-v1.","A blank answer in supported context is eligible level 0; unresolved/context-unsupported answers are excluded.","The default generated registry is synthetic, not empirically calibrated.","The legacy explicit-level API is separate and uses its own pcm_reviews table.","No late observations are added after an attempt has been finalized; incompatible parameter histories require migration."])
     f.card("start",355,100,490,95,"Completed grading job", "Saved levels / exclusion reasons + frozen revision", "doc")
     f.diamond("enabled",415,245,370,105,"Automatic assessment enabled?")
     f.edge([(600,195),(600,245)])
-    f.card("disabled",45,245,260,115,"Update disabled", "Not configured\nGrading results retained", "doc",color="gray",title_size=19,size=17.5)
+    f.card("disabled",45,245,260,115,"Update disabled", "No configuration\nGrading retained", "doc",color="gray",title_size=19,size=17.5)
     f.edge([(415,297.5),(305,297.5)],"No",360,277)
-    f.card("legacy",45,415,260,145,"Legacy PCM API", "PUT /jobs/{id}/pcm\nExplicit levels supplied\nSeparate pcm_reviews", "api",color="yellow",dashed=True,title_size=18.5,size=17.5)
+    f.card("legacy",900,445,255,145,"Legacy PCM API", "PUT /jobs/{id}/pcm\nExplicit levels supplied\nSeparate pcm_reviews", "api",color="yellow",dashed=True,title_size=18.5,size=17.5)
     f.card("configuration",900,245,255,150,"Auto-update config", "M3 profiles\nRubric stage enabled\nCompatible registry", "config",color="yellow",dashed=True,title_size=18.5,size=18)
-    f.card("filter",355,420,490,115,"Filter eligible observations", "Resolved verdict + validated level 0–4\nSupported context; one frozen primary skill", "check")
-    f.edge([(600,350),(600,420)],"Yes",635,382)
+    f.group("transaction",25,380,850,1085,"ATOMIC UPDATE · BEGIN IMMEDIATE", "green")
+    f.card("filter",355,435,490,115,"Filter eligible observations", "Resolved verdict + validated level 0–4\nSupported context; one frozen primary skill", "check")
+    f.edge([(600,350),(600,435)],"Yes",635,365)
     f.diamond("any",415,590,370,100,"Any eligible observations?")
-    f.edge([(600,535),(600,590)])
-    f.card("empty",45,590,260,115,"No eligible evidence", "no_eligible_evidence\nExclusions are recorded", "doc",color="gray",title_size=18.5,size=18)
+    f.edge([(600,550),(600,590)])
+    f.card("empty",45,590,260,140,"No eligible evidence", "no_eligible_evidence\nCommit state + reasons\nProfile unchanged", "doc",color="gray",title_size=18.5,size=18)
     f.edge([(415,640),(305,640)],"No",360,619)
-    f.group("transaction",325,720,550,745,"ATOMIC UPDATE", "green")
     f.card("versions",355,775,490,95,"Validate registry and history", "Source / primary skill / parameter versions\nReject changed or incompatible parameters", "check")
     f.edge([(600,690),(600,775)],"Yes",635,703)
     f.card("registry",900,745,255,170,"PCM item registry", "Item thresholds\nSkill + rubric levels\nMastery cutoffs\nFrozen parameters", "config",color="yellow",dashed=True,title_size=18.5,size=17.5)
@@ -423,7 +425,7 @@ def assessment():
 
 def databases():
     f = Figure("07_database_dataflow",7,"Database responsibilities and data flow",1340,
-        "Read-only source databases are separated from writable exam and grading stores. Exam revisions freeze grading context, while the grading store holds raw submissions, attempt identity, observations and derived skill estimates. Profile lookup composes initial data with runtime results.",
+        "Separation of source and runtime data. Exam revisions freeze grading context, while the grading store records submissions, attempt identity, cumulative observations and derived skill estimates used in the composed student profile.",
         ["src/api/data_adapter.py","src/exam_generator/api/m3_adapter.py","src/exam_generator/api/question_repository.py","src/exam_generator/api/template_repository.py","src/api/exam_store.py","src/grading/adapter.py","src/grading/store.py","src/grading/assessment_store.py"],
         ["The boxes represent SQLite files, not separate database server processes.","Rubrics and references are held inside revision/context JSON, not an invented rubric table.","SQL updates of the canonical source databases are not implemented in the active application path.","Legacy manual pcm_reviews records do not replace the automatic observation history.","Profile composition is a read-time view, not a new physical database."])
     f.group("access",40,90,1120,170,"Application access responsibilities", "blue")
@@ -433,19 +435,20 @@ def databases():
     f.group("sources",40,350,350,665,"SOURCE FILES", "yellow",True)
     f.card("bank",65,415,300,235,"question_bank.db", "questions · answers\nquestion_skills · skills\nquestion_templates\nquestion_template_skills\nSource text, solutions, rules", "db",title_size=19,size=18)
     f.card("initial",65,720,300,235,"Initial profile database", "student_profiles_sample.db\nStudents · Tests\ntest_questions\nstudent_skill_mastery\nInitial mastery and history", "db",title_size=18.5,size=17.5)
+    f.text(65,985,"Read-only",18,color=MUTED)
     f.group("runtime",450,350,710,800,"RUNTIME FILES · READ / WRITE", "green")
     f.card("exam_db",480,415,650,175,"exams.db · SQLiteExamStore", "exam_drafts: current draft JSON\nexam_revisions: immutable revision JSON\nFrozen question text, reference answer and grading_context", "db",size=19)
     f.group("grading_db",480,650,650,460,"grading.db · GradingStore / AssessmentStore", "white")
     f.card("job_tables",500,710,280,175,"Grading + identity", "grading_jobs\ngrading_questions\ngrading_attempts\ngrading_request_keys", "db",title_size=18.5,size=17.5)
     f.card("skill_tables",805,710,300,175,"Cumulative assessment", "assessment_parameters\nassessment_observations\nskill_assessments", "db",title_size=18.5,size=17.5)
-    f.card("old_reviews",500,930,280,115,"Legacy manual review", "pcm_reviews\nOptional explicit-level API", "db",color="gray",dashed=True,title_size=18.5,size=17.5)
+    f.card("old_reviews",500,930,280,115,"Legacy manual review", "pcm_reviews\nExplicit-level API", "db",color="gray",dashed=True,title_size=18.5,size=17.5)
     f.card("binding",805,930,300,145,"Observation binding", "Student / attempt / item\nFrozen primary skill\nSource + level + versions", "doc",title_size=18.5,size=17.5)
     f.edge([(230,225),(230,315),(215,315),(215,415)],"R · sources",230,289)
-    f.edge([(390,185),(405,185),(405,502),(480,502)],"W · revisions",440,479)
+    f.edge([(390,185),(405,185),(405,502),(480,502)],"R/W · revisions",405,285)
     f.edge([(600,225),(600,315),(430,315),(430,625),(790,625),(790,650)],"R / W · evidence + estimates",750,625)
     f.edge([(430,625),(430,837.5),(365,837.5)],"R",398,817)
     f.edge([(970,225),(970,290),(1175,290),(1175,510),(1130,510)],"R · exact approved revision",1025,269)
-    f.edge([(1175,510),(1175,800),(1130,800)],"W",1152,779)
+    f.edge([(1175,510),(1175,800),(1130,800)],"R/W",1165,740)
     f.card("view",65,1205,1065,80,"Composed profile = initial source data + stored cumulative estimates", "Read by the profile API, plan preview and subsequent exam generation. Source files remain unchanged.", "browser",title_size=21,size=18)
     f.edge([(215,955),(215,1205)])
     f.edge([(800,1110),(800,1205)])
@@ -531,7 +534,7 @@ def documentation(figures):
              "- `.png`: 3600 px wide, white background, 300 dpi metadata. Use the original file, not a screenshot of the preview.",
              "- `previews/`: smaller copies for quick inspection; `overview.html` is a local gallery.",
              "- `build_diagrams.py`: reproducible layout and rendering source; Python standard library + local Chrome/Edge.", "",
-             "Insert each figure at full text width. Keep the long generation, grading and assessment flowcharts on portrait pages. Figure numbering below is a suggested order; replace it with the report's final Chapter 3 numbering.", "",
+             "Insert vector figures at full text width. For the long generation, grading and assessment flowcharts, allow one portrait page and check the final PDF at actual size; avoid placing two flowcharts on the same page. Numbering below is a suggested order; replace it with the report's final Chapter 3 numbering.", "",
              "Pastel boundaries identify functional groups; dashed boundaries identify deployment, optional configuration or a read-only source collection. Navy arrows show control flow or module access as labelled. White cards are components or processing steps, not separate services by default.", ""]
     gallery = ['<!doctype html><html lang="en"><meta charset="utf-8"><title>MIRA Chapter 3 diagrams</title>',
                '<style>body{font:16px Arial;color:#183449;background:#fff;margin:32px}main{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}article{border:1px solid #cbd7e0;border-radius:10px;padding:16px}h1{font-size:24px}h2{font-size:16px;font-weight:600;margin:0 0 12px}img{width:100%;height:420px;object-fit:contain}a{color:#203f5a}p{font-size:14px;line-height:1.5}</style>',
@@ -552,6 +555,22 @@ def documentation(figures):
     (HERE / "overview.html").write_text("\n".join(gallery+["</main></html>"]),encoding="utf-8")
 
 
+def package(figures):
+    """Archive complete figures and editable sources, excluding browser scratch data."""
+    names = [f"{f.slug}.{ext}" for f in figures for ext in ("drawio", "svg", "png")]
+    names += [f"previews/{f.slug}.png" for f in figures]
+    names += ["README.md", "overview.html", "build_diagrams.py", "figure_manifest.json",
+              "layout_audit.json", "text_audit.json"]
+    target = HERE.parent / "MIRA_Chapter3_Diagrams.zip"
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name in names:
+            archive.write(HERE / name, f"chapter3/{name}")
+    with zipfile.ZipFile(target) as archive:
+        if archive.testzip() is not None:
+            raise RuntimeError("Archive integrity check failed")
+    return target
+
+
 def main():
     figures = [physical(), modules(), generation(), grading(), prompts(), assessment(), databases()]
     if OVERFLOWS:
@@ -567,14 +586,15 @@ def main():
                       "viewbox":[1200,figure.height]})
     (HERE / "figure_manifest.json").write_text(json.dumps(index,ensure_ascii=False,indent=2),encoding="utf-8")
     (HERE / "layout_audit.json").write_text(json.dumps(qa,indent=2),encoding="utf-8")
-    for figure in figures:
-        print(json.dumps({"figure":figure.slug,"png_pixels":render(figure)},ensure_ascii=True),flush=True)
-        render(figure, scale=1)
     issues = browser_text_audit(figures)
-    documentation(figures)
     print(json.dumps({"actual_font_overflows":len(issues)}),flush=True)
     if issues:
         raise ValueError("See text_audit.json for actual font bounds")
+    for figure in figures:
+        print(json.dumps({"figure":figure.slug,"png_pixels":render(figure)},ensure_ascii=True),flush=True)
+        render(figure, scale=1)
+    documentation(figures)
+    print(json.dumps({"archive":str(package(figures))}),flush=True)
 
 
 if __name__ == "__main__":

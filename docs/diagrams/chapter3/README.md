@@ -10,7 +10,7 @@ Seven diagrams based on the active repository implementation. Labels and caption
 - `previews/`: smaller copies for quick inspection; `overview.html` is a local gallery.
 - `build_diagrams.py`: reproducible layout and rendering source; Python standard library + local Chrome/Edge.
 
-Insert each figure at full text width. Keep the long generation, grading and assessment flowcharts on portrait pages. Figure numbering below is a suggested order; replace it with the report's final Chapter 3 numbering.
+Insert vector figures at full text width. For the long generation, grading and assessment flowcharts, allow one portrait page and check the final PDF at actual size; avoid placing two flowcharts on the same page. Numbering below is a suggested order; replace it with the report's final Chapter 3 numbering.
 
 Pastel boundaries identify functional groups; dashed boundaries identify deployment, optional configuration or a read-only source collection. Navy arrows show control flow or module access as labelled. White cards are components or processing steps, not separate services by default.
 
@@ -18,7 +18,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](01_physical_deployment.svg) · [PNG](01_physical_deployment.png) · [Editable draw.io](01_physical_deployment.drawio)
 
-**Caption.** MIRA runs as a browser, a local FastAPI application and a separate Ollama process on one workstation. Source SQLite files are read-only; exam and grading runtime files are writable.
+**Caption.** Local deployment of MIRA. One FastAPI process contains a background grading thread; it serves the browser, calls Ollama over HTTP and accesses read-only source databases and writable runtime SQLite files.
 
 **Code evidence.**
 
@@ -40,7 +40,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](02_backend_modules.svg) · [PNG](02_backend_modules.png) · [Editable draw.io](02_backend_modules.drawio)
 
-**Caption.** Protected API routes coordinate the modular generator, asynchronous grading worker and configured automatic assessment finalizer. Matching L and D tags identify shared inference and storage interfaces without implying extra services.
+**Caption.** Backend modules within a single FastAPI process. API routes coordinate exam generation, grading and configured skill assessment; shared inference clients and SQLite adapters are identified by dependency tags.
 
 **Code evidence.**
 
@@ -64,7 +64,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](03_exam_generation.svg) · [PNG](03_exam_generation.png) · [Editable draw.io](03_exam_generation.drawio)
 
-**Caption.** The request mode selects adaptive planning or the implemented non-adaptive bank assembler. Adaptive evidence checks are per skill; template mathematics is deterministic and Qwen supplies wording only. Validation, bounded fallback and explicit revision approval precede delivery.
+**Caption.** Exam generation from current mastery evidence to an approved revision. Adaptive planning assigns skills and difficulty quotas; deterministic question construction, bounded wording recovery and validation precede explicit teacher approval.
 
 **Code evidence.**
 
@@ -90,7 +90,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](04_ai_grading.svg) · [PNG](04_ai_grading.png) · [Editable draw.io](04_ai_grading.drawio)
 
-**Caption.** The worker grades each answer against its exact approved snapshot, verifies supported evidence and arithmetic, and separately assesses whole-answer achievement. Question results are durable before overall feedback and configured automatic skill assessment.
+**Caption.** Grading against a frozen approved revision. Verified model proposals produce question verdicts, followed by a separate whole-answer rubric assessment. Durable results support deterministic feedback and configured automatic skill updates.
 
 **Code evidence.**
 
@@ -114,7 +114,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](05_prompt_construction.svg) · [PNG](05_prompt_construction.png) · [Editable draw.io](05_prompt_construction.drawio)
 
-**Caption.** Verdict and whole-answer achievement use different prompt contracts. The verdict model returns actions and a quoted final answer; Python derives the question verdict. A separate rubric prompt returns an ordinal level or null, with reasons and source quotations.
+**Caption.** Separate prompt contracts for first-error verdicts and whole-answer levels. Each combines instructions, contextual data and a structured output schema; Python validates the proposals before storing results.
 
 **Code evidence.**
 
@@ -134,7 +134,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](06_skill_assessment.svg) · [PNG](06_skill_assessment.png) · [Editable draw.io](06_skill_assessment.drawio)
 
-**Caption.** Compatible configuration enables automatic finalization after grading. Valid question-level observations are accumulated by primary skill, evaluated jointly with PCM/EAP, mapped through mastery cutoffs and committed atomically for subsequent profile and planning requests.
+**Caption.** Automatic skill assessment in one transaction, from eligibility filtering to persisted status. Eligible observations support cumulative PCM/EAP and mastery mapping; an empty set still commits no_eligible_evidence and exclusion reasons.
 
 **Code evidence.**
 
@@ -157,7 +157,7 @@ Pastel boundaries identify functional groups; dashed boundaries identify deploym
 
 [SVG](07_database_dataflow.svg) · [PNG](07_database_dataflow.png) · [Editable draw.io](07_database_dataflow.drawio)
 
-**Caption.** Read-only source databases are separated from writable exam and grading stores. Exam revisions freeze grading context, while the grading store holds raw submissions, attempt identity, observations and derived skill estimates. Profile lookup composes initial data with runtime results.
+**Caption.** Separation of source and runtime data. Exam revisions freeze grading context, while the grading store records submissions, attempt identity, cumulative observations and derived skill estimates used in the composed student profile.
 
 **Code evidence.**
 
