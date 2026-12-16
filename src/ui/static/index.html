@@ -192,6 +192,18 @@
           <div class="fg-panels"><div class="fg-sk"></div><div class="fg-sk"></div></div>
         </div>
         <div class="fg-body" id="pf-body">
+          <div id="pf-history-header" hidden>
+            <a href="#/students"><span class="history-back" aria-hidden="true"></span>Danh sách học sinh</a>
+            <h1>Hồ sơ học sinh</h1>
+            <div class="history-summary">
+              <div><strong id="pf-summary-name"></strong><small id="pf-summary-id"></small></div>
+              <span id="pf-summary-status"></span>
+            </div>
+          </div>
+          <nav class="filter-tabs" aria-label="Các mục trong hồ sơ">
+            <button type="button" id="pf-overview" aria-pressed="true">Tổng quan</button>
+            <button type="button" id="pf-history" aria-pressed="false">Lịch sử bài kiểm tra</button>
+          </nav>
           <div class="fg-headcard">
             <h1 class="fg-name" id="pf-name">—</h1>
             <div class="fg-info">
@@ -218,10 +230,11 @@
             </section>
           </div>
 
-          <details class="fg-log" id="pf-log">
-            <summary>Lịch sử bài kiểm tra (<span id="pf-log-count">0</span>)</summary>
-            <ol id="pf-log-list"></ol>
-          </details>
+          <section id="pf-log" hidden aria-labelledby="pf-log-title">
+            <div class="history-line"><h2 id="pf-log-title">Lịch sử bài kiểm tra</h2><small id="pf-log-count"></small></div>
+            <p>Xem đề đã giao, bài làm đã nộp và kết quả chấm của học sinh.</p>
+            <ol id="pf-log-list" aria-live="polite"></ol>
+          </section>
 
           <div class="fg-footer">
             <button type="button" class="fg-pill fg-cta" id="pf-generate"><span>Tạo đề ôn tập thích ứng</span><svg class="ic ic-fill" width="22" height="22"><use href="#i-tri-right"/></svg></button>

@@ -1,0 +1,188 @@
+{
+  "phase": "pilot",
+  "run_status": "GENERATION_COMPLETE",
+  "planned_cases": 1,
+  "case_statuses": {
+    "GENERATED": 1
+  },
+  "attempted_cases": 1,
+  "qwen_calls": 0,
+  "transport_failures": 0,
+  "rejected_wordings": 0,
+  "bank_only_generated_cases": 1,
+  "human_quality_assessment": "NEEDS_ADJUDICATION",
+  "human_reviews": {
+    "status": "NEEDS_ADJUDICATION",
+    "reviewers": {
+      "R1": {
+        "assessed_cases": 1,
+        "generated_cases": 1,
+        "mean_score": 96.0,
+        "pass_cases": 1,
+        "cases": {
+          "C01_S": {
+            "status": "PASS",
+            "total_score": 96.0,
+            "hard_fail_confirmed": false
+          }
+        }
+      },
+      "R2": {
+        "assessed_cases": 1,
+        "generated_cases": 1,
+        "mean_score": 70.0,
+        "pass_cases": 0,
+        "cases": {
+          "C01_S": {
+            "status": "QUALITY_FAIL",
+            "total_score": 70.0,
+            "hard_fail_confirmed": false
+          }
+        }
+      }
+    },
+    "verdict_disagreements": [
+      "C01_S"
+    ]
+  },
+  "w06_mean_score": null,
+  "cases": [
+    {
+      "case_id": "C01_S",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "strict",
+      "status": "GENERATED",
+      "started_at": "2026-12-16T00:19:41.201934+07:00",
+      "execution": "execution_01",
+      "previous_executions": [],
+      "exam_id": "EX_bcf742fe79674d33ad7546c6e4392715",
+      "revision": 1,
+      "sources": {
+        "question": 4
+      },
+      "quality_status": "NEEDS_REVIEW",
+      "content_fingerprint": "8bd5c6b04e9c17decae4203d9a1441668667adc6b84d372ddbe162ab65ff4557",
+      "automatic_w06_score": null,
+      "quota_summary": {
+        "requested_groups": {
+          "diagnostic": 4,
+          "maintenance": 0
+        },
+        "achieved_groups": {
+          "diagnostic": 4,
+          "maintenance": 0
+        },
+        "requested_skills": {
+          "A001": 1,
+          "A002": 1,
+          "A003": 1,
+          "A004": 1
+        },
+        "achieved_skills": {
+          "A001": 1,
+          "A002": 1,
+          "A003": 1,
+          "A004": 1
+        },
+        "requested_levels": {
+          "recognition": 1,
+          "understanding": 2,
+          "application": 1,
+          "advanced_application": 0
+        },
+        "achieved_levels": {
+          "recognition": 1,
+          "understanding": 2,
+          "application": 1,
+          "advanced_application": 0
+        },
+        "requested_skill_levels": {
+          "A001": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A002": {
+            "recognition": 0,
+            "understanding": 0,
+            "application": 1,
+            "advanced_application": 0
+          },
+          "A003": {
+            "recognition": 1,
+            "understanding": 0,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A004": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          }
+        },
+        "achieved_skill_levels": {
+          "A001": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A002": {
+            "recognition": 0,
+            "understanding": 0,
+            "application": 1,
+            "advanced_application": 0
+          },
+          "A003": {
+            "recognition": 1,
+            "understanding": 0,
+            "application": 0,
+            "advanced_application": 0
+          },
+          "A004": {
+            "recognition": 0,
+            "understanding": 1,
+            "application": 0,
+            "advanced_application": 0
+          }
+        }
+      },
+      "warnings": [],
+      "resources": {
+        "note": "test monitor"
+      },
+      "final_qwen_questions": 0,
+      "experimental_questions": 0,
+      "elapsed_seconds": 0.012164,
+      "finished_at": "2026-12-16T00:19:41.216910+07:00",
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "transport_failures": 0,
+      "rejected_wordings": 0,
+      "successful_validated_wordings": 0
+    }
+  ],
+  "by_mode": {
+    "strict": {
+      "attempted": 1,
+      "generated": 1,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": 0.012164
+    }
+  },
+  "by_profile": {
+    "S": {
+      "attempted": 1,
+      "generated": 1,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": 0.012164
+    }
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "protocol_version": "w06-live-v1",
+  "phase": "pilot",
+  "started_at": "2026-12-16T00:19:41.389113+07:00",
+  "status": "BLOCKED",
+  "frozen": {
+    "selection_sha256": "0633ab87f8d98ab176b46240e82819c9502c713852a81a3dd9fe33c9358f8f90",
+    "source_code_sha256": {
+      "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/adaptation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/adaptation/contracts.py": "96557f57170aab9fdbc5cb52e5070c65bbb6014c766135df5dd9a91568a26c3d",
+      "src/adaptation/planner.py": "04ec72a1f956a1b7410ca54fabe66163471536ace17a4e50924c0c3e6f1d27fa",
+      "src/adaptation/policy.py": "2e41dac2e4fd1c0686ce6e0d09c6499b854b74717853dc279627d2e6cff4925c",
+      "src/adaptation/question_selector.py": "775ebbbf069007c6ec8b02ca1e32fac68449f13d79dae86d1a2a7fe6dc4fbe48",
+      "src/adaptation/skill_relationships.py": "0d5086b167cb69e5882e3256b824af91f387d4c27bb148e61af0ddf8e867da7a",
+      "src/ai/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/ai/answer_grading.py": "4d776dd1a84173e281be8e608cfacbd844510fdc16658037f44d70a34521e8f0",
+      "src/ai/contracts.py": "6acc1edf0df9120b3e94090d3b1e81b59946d2c3d36bf9f933081f5e4b43122b",
+      "src/ai/expression_planner.py": "5c6ac12e0ede6a8e0ad3e8c54bc5118d9b065e8d9303676c3a5d541c787fea5a",
+      "src/ai/prompts.py": "c38ba80786c22eefe7fe911279ec985d978c7b9acbc7bf188412462d1a04b862",
+      "src/ai/qwen_client.py": "0b7c4346ede69dd8f783b8ddf08c24d7bd9ac59af3f8d8e25bf7a9bc136c4b0a",
+      "src/ai/qwen_spike.py": "87f8be9800fc8dcd5e91924a0ecbd4659d818aab4e54d55e1354b829fa9ebffd",
+      "src/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/api/adaptive_generator.py": "107b9e94a8c41cae1e3c2ad900208ff68ead092430ebb43d1f198e88e0fecf42",
+      "src/api/data_adapter.py": "b06ed218262a0c481cd2f10c0416310c63fdfe0570379bf52b0ce9ed86854eb1",
+      "src/api/exam_history.py": "f34329c254baf361a6d49e2f92778fdd52fe819cc7d5809c0a42740e9aa48a22",
+      "src/api/exam_store.py": "ebe7153483e356b2e309ec5bc7207d608f4dc88c35c9957a7c03a5d6750268b7",
+      "src/api/m3_adapter.py": "938e0ff2d2a7b18472db3eebf80c02707e239aa27ff55affb886aa493cb6aa4f",
+      "src/api/main.py": "a87b8c3db8d162a58c92d180e2b95ed91f068b7876fd965380151360d25de39c",
+      "src/api/real_generator.py": "d6f11842378f1da6f7171771b19f90b35a969f501aac7a29411a09d940ae0cac",
+      "src/api/schemas.py": "7e0eb89372013c0cfe60aab60a537b47b38265e2416cdf4e0167251a825e1b3d",
+      "src/api/services.py": "a9f551100161324d7c35d3a859067fb52b5707117ccad0d9cfae11d85ddcc32e",
+      "src/assessment/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/assessment/grading_repository.py": "832898f2f04f782eb62f67cfcfeedc21a5c45a91f60cba3a6628678440c3bf4e",
+      "src/assessment/helper_functions.py": "c6e85a6a680c1db7d68ceecba74dea48cf8288054597d170895cfd9d2a90a58e",
+      "src/assessment/question_repository.py": "cd56eae7f3c950f293bca6bf685123b65969cfcbd1d7870bc2a918cc002e9571",
+      "src/assessment/student_profiles_repository.py": "e278a475f3e9beed688258361deecfa02c7752898a9372aebb8be08faf1a61d4",
+      "src/competency/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/exam_generator/__init__.py": "b5e59db9d246955cb811960134619a8d33e107c461043c0e578fe09909fb04c4",
+      "src/exam_generator/adaptation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/exam_generator/adaptation/contracts.py": "c66d4482f5e8cbca5d1dfd77aebf88d91f872b983224c1a2c7e58d51a10f020a",
+      "src/exam_generator/adaptation/difficulty_allocator.py": "2e4720bb09c9656060549282ece0efe402ffd662851d363e6d2adc3b457b9562",
+      "src/exam_generator/adaptation/min_cost_flow.py": "03526cd97590f59da832f368367f56f88c8b6ab7a005c1c7a15e13a0a1bcdbe3",
+      "src/exam_generator/adaptation/planner.py": "eac14bbed4b563cad509bb05283238e2394fac959ef66518d6a906e4778f55a2",
+      "src/exam_generator/adaptation/policy.py": "ac70d9026a1c662b3a9fcb0587bf542c3dcae23e7ff1c63be485d80837ae9439",
+      "src/exam_generator/adaptation/question_selector.py": "dfcef908fe0a3fbadfd372bc8c296f659f519428ff2a3af0e31c2065e922ccf3",
+      "src/exam_generator/adaptation/selection_diagnostics.py": "3761f60f416e53ce715cf514d841c1ff80ffe35cc40645059827eba2d13c5a2d",
+      "src/exam_generator/adaptation/skill_relationships.py": "a3aa1330fbf61e75c8e5d3beee9959f88b551595a63396440675ed7683797dc7",
+      "src/exam_generator/adaptation/source_selector.py": "fe21adfa740661761e5e9f93193710127062daa5fceb3b36d0cb9e33f8a3be07",
+      "src/exam_generator/ai/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/exam_generator/ai/contracts.py": "da3b4a721af2a517ee83ac179d769ac83aabcdbcf04e59f494badbf113ef8f69",
+      "src/exam_generator/ai/expression_planner.py": "b133340bde54ed08839cd4c67647dfd9b82399fa70817290e4f1a20849044da8",
+      "src/exam_generator/ai/problem_spec.py": "8e317db9b3e0f66e0f44a6d485b2d194acda0ad981c00072bbc9f404cd8b64e6",
+      "src/exam_generator/ai/prompts.py": "66580aef522915c70ffdbda73b677473fa4fcc6f22f927ee7249b0e869ece7a3",
+      "src/exam_generator/ai/qwen_client.py": "757e2eca6cab0ee543222b71d964fdce256f839c27f46726d0b77d9f4e68785a",
+      "src/exam_generator/ai/template_instantiator.py": "7ba7bb2654037f236db018fb749f6ad41517850588481cb69601811461ff8dd3",
+      "src/exam_generator/ai/template_presentations.py": "ae1c6fa470b065b5ed2ea3e7168acadd28bcdbd91c1d2831f6ed36006e3d84ef",
+      "src/exam_generator/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/exam_generator/api/data_adapter.py": "946ed87b7ebd763231789c8462330e7b3377b23225b9fcf9526ac4d8aa8fb463",
+      "src/exam_generator/api/m3_adapter.py": "8aeb0658888970fd8a913189249a1c6f02888e56b8e3fa4c7f3baf530c18b97a",
+      "src/exam_generator/api/question_repository.py": "a180fa5c0bccb64154e1fd095a060ad33533225f247a05ed31d4a37783a91b0c",
+      "src/exam_generator/api/real_generator.py": "469affb315e1f5f953e4396531076d9096273e8b1f74918f19d26a7e636bd043",
+      "src/exam_generator/api/schemas.py": "b11779a76d5827d2e4b354b59b3b6ebeac43b78fa60bfb92c26b965315095851",
+      "src/exam_generator/api/services.py": "1428622a7c28effdefeee1cd88009d90b3e512c5842df35e18c8a530ca1f5aff",
+      "src/exam_generator/api/template_repository.py": "7fad588958e5ef7cc6352c5ce2c03487bafe7dcb81db7c070078fd0c99f87920",
+      "src/exam_generator/orchestration/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/exam_generator/orchestration/exam_assembler.py": "5df29dea633a844273f3835f78ae34af2f00fc6de6f58e5e020547114dca32fd",
+      "src/exam_generator/orchestration/exam_service.py": "f2869a7e13521def21e055e8077329a776a3d9ca814a354ab3d6de855005121d",
+      "src/exam_generator/orchestration/question_generation.py": "e7c1e4c9fa28fb65ae5812344d7f1e36d1c011246f789b06552bfd483dcd40a1",
+      "src/exam_generator/orchestration/question_replacement.py": "1b49034ba0873baceb77be240f026620e17e1b384719a9c7365f62f0d3547386",
+      "src/exam_generator/orchestration/review_service.py": "5f678eb3916bb9d8fe72c9fce3bbd90441bdff7bbc9cb54cab78a118cd89f91c",
+      "src/exam_generator/orchestration/source_snapshot.py": "22b7643ee7c942c2d3b3e1062dd63ac51f8f12b683b479919856e9c01ed93fa0",
+      "src/exam_generator/validation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/exam_generator/validation/exam_quality.py": "85198e912fc5310ef4d4795815019a75aa7e3d903925e36dc007062b9494a3d9",
+      "src/exam_generator/validation/math_validator.py": "beb8b8e1f5bc54cea7098f54aa2c34a6cb1aef7fc1b6fe73577127645f4e4146",
+      "src/exam_generator/validation/quality_contracts.py": "c62bd7633e7bd19d5c114a0eb855b1ea31c182f2507f2679ff00cf379ef8d04e",
+      "src/exam_generator/validation/question_validator.py": "c0fadbf97878d45e71f6fa9612b73fd59820cc901cbf5c11043e337aeade1c50",
+      "src/exercise/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/grading/__init__.py": "da4346fefcf209b0cd9f55f3ab30d8a87d895801504def68614b6d510c98a23e",
+      "src/grading/adapter.py": "9437cd6da3e1ccd07c20722aa3c736798aceaabc81b82e9089f3e9500f593a13",
+      "src/grading/cleanup.py": "febce8656df7bc6bb2420b34b68c44ab9a4adfe231df94aafcb8ca30e9b19f9f",
+      "src/grading/config.py": "dc20b2f587b9016ed8aaef48d0d3159516277603af0cb5c7dd3fa1903e9ae3c2",
+      "src/grading/engine.py": "de14c1a43c4cecf855cdf89c935ac5da92a66c58641443ba2e896025d1837175",
+      "src/grading/pcm.py": "64e78f36c0997dfe15489ae8237748b1c908766d6ccb4c19ff6bbc1162ed4749",
+      "src/grading/qwen_client.py": "ef4f4d1f14261c277effe3dc5cefa3517832b8bbc4bce13d3fea3bc25393c793",
+      "src/grading/routes.py": "a9b5c3cb4ce870a66370dd8ececdb6ab5104328f0bf46d0675a4b5ba57811235",
+      "src/grading/schemas.py": "141d8639a674043f3ea401c74eb48e0b8aa9ae411c6804ff890b8fc5a90c9964",
+      "src/grading/service.py": "c2ca3f07d5e4de2bbc112487fa5f20b6dc1028055c4b9a3a62115ef800f51752",
+      "src/grading/store.py": "53759651586846653dd43d68debc788e7e41d7361e36cb79902eba9cc28e4c55",
+      "src/knowledge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/knowledge/loader.py": "6006c05dceebfd8fa43f6c0aa1be15db46d593332c994ee1ac280a5cda307700",
+      "src/knowledge/validator.py": "e764195383c9f2cb737826bb5443f903b3b220f4b2663d3c1056de316b8d472b",
+      "src/orchestration/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/orchestration/exam_assembler.py": "d7910086d9a5d481a3657d0b49344cf162f6ac74feb195b85efcf15cdb593612",
+      "src/orchestration/exam_service.py": "d10a0195c3c35f4194628030d6c4337c2ee76d2ec11968b89abfcbcb9596cae2",
+      "src/orchestration/question_generation.py": "0c67f2d180eb883797b39a05e198b3c57ed082d87c999e4747fba21772597e76",
+      "src/orchestration/review_service.py": "253d874733816d0f50d997e73cab7ddc241efb93b8c60b74950a92bd89c567dd",
+      "src/orchestration/source_snapshot.py": "19333a311e6ef0609511a5f55c89819c1aa42ffcfbb74956196c4ed8ab748487",
+      "src/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/ui/__main__.py": "461f72426950891f36b30ef111a0d810526a2ec752cab673304a1697103df8ad",
+      "src/ui/grading_routes.py": "9f93b6edf9f6dd99742faf1f82ab4b595ad3e00514240c2ea21b34b32c64a5fe",
+      "src/ui/routes.py": "b7aeaeafbf013483d3528e79f892897c1b584ce852c8eb19280ef96f6cc1374e",
+      "src/validation/__init__.py": "697f72962b1d4c92d71210baba33c10dab40073b9805e0567b293a8f039e08a0",
+      "src/validation/math_validator.py": "4f7937b735d4eca54aade657985284cc4e422f7b8e7a15b5b9cf8134505a3eb3",
+      "src/validation/question_validator.py": "1da684c7a251ffed068a95daaa2d9431e3918c16844e5d9d775151f0bc6389c6",
+      "config/skill_relationships_a001_a009.json": "c88eeb8077da7b4c2e6d5b52bf969f6d00cc64ae3980a5190e50f3dda575e5dc",
+      "config/template_presentations.json": "123e5a4d1c3d533abeae4c4c3fc981337a5c504ed99e4922fbd1fd735c7c565b",
+      "tools/run_w06_experiment.py": "2c085e3281ff9a990b18a602aa0e2571877cdff010155fb4a56af9dd907eae07"
+    },
+    "rubric_sha256": "153af2f4e75cd04ef2ec2b889780d7d7a383a97b401e71eed7c4fb580d14d023",
+    "client_config": {
+      "base_url": "http://127.0.0.1:11434",
+      "model": "qwen3:1.7b",
+      "timeout": 45,
+      "exam_timeout": 180,
+      "attempts": 2
+    },
+    "source_sha256": {},
+    "python": "3.13.15",
+    "platform": "Windows-10-10.0.19042-SP0",
+    "gpu_inventory": [],
+    "presentation_registry": {
+      "version": "template-presentations-v1",
+      "presentations": [
+        {
+          "template_id": "EA0001",
+          "presentation_id": "ea0001_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Một quầy phục vụ chia các mặt hàng thành các nhóm phân biệt, không giao nhau, có số lượng lần lượt là {counts}. Khách nhận đúng một mặt hàng từ một trong các nhóm. Quầy cần liệt kê bao nhiêu lựa chọn cho khách?",
+          "required_placeholders": [
+            "counts"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "77573f6c087e6f737c730df856dd351d761f903829b7e30697bbcea1a8fc6ba1",
+          "cognitive_level": "recognition",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0002",
+          "presentation_id": "ea0002_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Một trung tâm có {n} phương thức phục vụ với số phương án tương ứng là {counts}. Mỗi lượt khách chỉ chọn một phương thức và thực hiện một phương án thuộc phương thức đó. Danh sách lựa chọn cho một lượt khách có bao nhiêu mục?",
+          "required_placeholders": [
+            "counts",
+            "n"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "591edb1063ebcf01107ad58cc2622ced69f2f9050b6a5fa3018e8bbb77c185b0",
+          "cognitive_level": "recognition",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0004",
+          "presentation_id": "ea0004_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Ban tổ chức ghi nhận {n} cặp đôi, mỗi cặp gồm một người nhóm A và một người nhóm B. Một lượt giao lưu ghép một người từ mỗi nhóm, nhưng không ghép lại cặp đôi đã ghi nhận. Ban tổ chức có thể ghi bao nhiêu lượt ghép khác nhau?",
+          "required_placeholders": [
+            "n"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "e0f3e1c2179173b61e4ddc9ad0e867708170fbfba1b9f27599d32724eebd3e6f",
+          "cognitive_level": "understanding",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0012",
+          "presentation_id": "ea0012_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Một câu lạc bộ có {n} thành viên phân biệt. Ban tổ chức lập danh sách mọi đôi bạn gồm hai thành viên khác nhau; đổi vị trí hai tên không tạo đôi bạn mới. Danh sách cần bao nhiêu mục?",
+          "required_placeholders": [
+            "n"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "15b67962599ed4aff4ff322a914fd351ae5308ee2eab3009639a8a9ef176032e",
+          "cognitive_level": "recognition",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0013",
+          "presentation_id": "ea0013_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Ban tổ chức lên lịch cho {team_count} đội bóng. Mỗi cặp đội gặp nhau đúng {matches_per_pair} trận. Lịch thi đấu cần bao nhiêu ô dành cho các trận?",
+          "required_placeholders": [
+            "matches_per_pair",
+            "team_count"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "884ff0f4be99d41e1b09d589b5923f43220eb16876492b8b63955d350d52216c",
+          "cognitive_level": "recognition",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0015",
+          "presentation_id": "ea0015_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Một bảng vẽ đa giác có {vertex_count} đỉnh. Mỗi thao tác chọn một đỉnh làm điểm đầu rồi một đỉnh khác làm điểm cuối để tạo vectơ. Đổi điểm đầu và điểm cuối là thao tác khác; không gộp các cặp đỉnh tạo vectơ bằng nhau. Danh sách mọi thao tác cần bao nhiêu mục?",
+          "required_placeholders": [
+            "vertex_count"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "5a58ea1d1bc17038d1ffda6c1287c802f1b30b556b900016847562335a03473c",
+          "cognitive_level": "recognition",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0017",
+          "presentation_id": "ea0017_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Một tủ trưng bày có {n} món đồ phân biệt. Người phụ trách lập danh sách mọi phương án đặt tất cả món đồ thành một hàng; các vị trí trong hàng được phân biệt. Danh sách cần bao nhiêu phương án?",
+          "required_placeholders": [
+            "n"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "a8771c0c44d1fae0121c3d41468f0bc6056c8b9dad41595fe0c8acd24679411e",
+          "cognitive_level": "recognition",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        },
+        {
+          "template_id": "EA0018",
+          "presentation_id": "ea0018_context_proposed",
+          "generate_type": "indirect",
+          "pattern": "Người phụ trách lập sơ đồ xếp {n} người phân biệt thành một hàng. Hai người được chỉ định là A và B không được đứng cạnh nhau. Danh sách mọi sơ đồ hợp lệ có bao nhiêu mục?",
+          "required_placeholders": [
+            "n"
+          ],
+          "permitted_context": "Chỉ dùng tình huống trong pattern; không thêm điều kiện. ĐỀ XUẤT CHƯA ĐƯỢC TÁC GIẢ DUYỆT.",
+          "mathematical_invariants": [
+            "Giữ đúng tham số, điều kiện và đối tượng đếm của SQL được ràng buộc bằng source_digest.",
+            "Giữ nguyên answer_rule và solution_rule; cần chuyên gia xác minh tương đương và mức nhận thức."
+          ],
+          "required_result": "Đếm đúng đối tượng của Template SQL; không thay kỹ thuật đếm.",
+          "source_digest": "c600dee265c508ad5830911a7cc06fef2af589389a8a222470227ec304c622ef",
+          "cognitive_level": "understanding",
+          "verification_status": "proposed",
+          "verification_reference": null,
+          "cognitive_level_preserved": false,
+          "cognitive_review_reference": null
+        }
+      ],
+      "experimental_indirect": false
+    },
+    "sampling": {
+      "strict_temperature": 0,
+      "experimental_temperature": 0.7,
+      "num_predict": 1800,
+      "transport_seed": "42 + instance variation + attempt index, per existing QwenClient"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "C01_S_s42_strict",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "strict"
+    },
+    {
+      "case_id": "C02_S_s42_experimental",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "experimental"
+    }
+  ],
+  "generation_timing_scope": "Core generation, source validation and W06 evaluation; excludes warmup and API/auth network overhead",
+  "human_grading_status": "PENDING",
+  "source_databases_read_only": true,
+  "blocked_at": "2026-12-16T00:19:41.391506+07:00",
+  "blocked_reason": "RuntimeError: model unavailable"
+}

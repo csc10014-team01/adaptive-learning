@@ -1,0 +1,700 @@
+{
+  "exam_id": "EX_0a6d481688994d669bb39993e8777840",
+  "student_id": "S",
+  "grade_level": 10,
+  "topic_id": "combinatorics",
+  "title": "Đề ôn tập Đại số tổ hợp — Khung chuẩn",
+  "generation_mode": "adaptive",
+  "total_questions": 4,
+  "duration_minutes": 45,
+  "total_score": 10.0,
+  "status": "pending_teacher_review",
+  "revision": 1,
+  "teacher_review": null,
+  "provenance": {
+    "generator": "question_bank",
+    "model": null
+  },
+  "questions": [
+    {
+      "question_id": "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5",
+      "order_index": 1,
+      "topic_tag": "combinatorics",
+      "skill_ids": [
+        "A001"
+      ],
+      "cognitive_level": "understanding",
+      "generate_type": "direct",
+      "content_latex": "Synthetic question",
+      "max_score": 2.5,
+      "source_ref": {
+        "kind": "question",
+        "id": "Q_A001_understanding_00"
+      },
+      "template_instance": null,
+      "template_presentation": null,
+      "source_digest": "1a3817990bb4045041301f5febd689b35d3134228ef900594aba77dd3becf5a8",
+      "target_skill_id": "A001",
+      "expression_context_id": null,
+      "answer": {
+        "correct_answer": "Answer",
+        "explanation": "Explanation"
+      },
+      "step_solutions": [
+        {
+          "step_number": 1,
+          "explanation": "Solution",
+          "score": 2.5
+        }
+      ],
+      "rubric": [
+        {
+          "criteria": "Criterion",
+          "sub_score": 2.5
+        }
+      ],
+      "grading_context": null,
+      "validation": {
+        "auto_status": "needs_review",
+        "teacher_approved": false,
+        "review_notes": [
+          "Source answers and cognitive labels require teacher review.",
+          "Generic scoring rubric requires teacher review.",
+          "Immutable Question Bank source: original content, answer and solution; Qwen was not invoked.",
+          "Planner mvp-personalization-v4-coordinated-difficulty; personalized=False; priority_count=0/0.",
+          "diagnostic: A001 is NO_DATA; strategy=diagnostic_review.",
+          "Available wrong-question history is partial; completed-question history is not inferred."
+        ],
+        "blocking_errors": []
+      }
+    },
+    {
+      "question_id": "QW_3820ea8fab354864800127a8561f888b",
+      "order_index": 2,
+      "topic_tag": "combinatorics",
+      "skill_ids": [
+        "A002"
+      ],
+      "cognitive_level": "application",
+      "generate_type": "direct",
+      "content_latex": "Synthetic question",
+      "max_score": 2.5,
+      "source_ref": {
+        "kind": "question",
+        "id": "Q_A002_application_00"
+      },
+      "template_instance": null,
+      "template_presentation": null,
+      "source_digest": "0cc0a0e246c703f5d9ed5af7331fdc9ada5e7aad806f5c8fe2af511e09481bc7",
+      "target_skill_id": "A002",
+      "expression_context_id": null,
+      "answer": {
+        "correct_answer": "Answer",
+        "explanation": "Explanation"
+      },
+      "step_solutions": [
+        {
+          "step_number": 1,
+          "explanation": "Solution",
+          "score": 2.5
+        }
+      ],
+      "rubric": [
+        {
+          "criteria": "Criterion",
+          "sub_score": 2.5
+        }
+      ],
+      "grading_context": null,
+      "validation": {
+        "auto_status": "needs_review",
+        "teacher_approved": false,
+        "review_notes": [
+          "Source answers and cognitive labels require teacher review.",
+          "Generic scoring rubric requires teacher review.",
+          "Immutable Question Bank source: original content, answer and solution; Qwen was not invoked.",
+          "Wording resembles question 1; teacher must check for duplicate problems.",
+          "Planner mvp-personalization-v4-coordinated-difficulty; personalized=False; priority_count=0/0.",
+          "diagnostic: A002 is NO_DATA; strategy=diagnostic_review.",
+          "Available wrong-question history is partial; completed-question history is not inferred."
+        ],
+        "blocking_errors": []
+      }
+    },
+    {
+      "question_id": "QW_e99886798f5e4bd8aca61cd33470af01",
+      "order_index": 3,
+      "topic_tag": "combinatorics",
+      "skill_ids": [
+        "A003"
+      ],
+      "cognitive_level": "recognition",
+      "generate_type": "direct",
+      "content_latex": "Synthetic question",
+      "max_score": 2.5,
+      "source_ref": {
+        "kind": "question",
+        "id": "Q_A003_recognition_00"
+      },
+      "template_instance": null,
+      "template_presentation": null,
+      "source_digest": "4c7eba9e2734bc07ef8b7813a49b16579060395fcdd2b79258c872a8e4ba2d38",
+      "target_skill_id": "A003",
+      "expression_context_id": null,
+      "answer": {
+        "correct_answer": "Answer",
+        "explanation": "Explanation"
+      },
+      "step_solutions": [
+        {
+          "step_number": 1,
+          "explanation": "Solution",
+          "score": 2.5
+        }
+      ],
+      "rubric": [
+        {
+          "criteria": "Criterion",
+          "sub_score": 2.5
+        }
+      ],
+      "grading_context": null,
+      "validation": {
+        "auto_status": "needs_review",
+        "teacher_approved": false,
+        "review_notes": [
+          "Source answers and cognitive labels require teacher review.",
+          "Generic scoring rubric requires teacher review.",
+          "Immutable Question Bank source: original content, answer and solution; Qwen was not invoked.",
+          "Wording resembles question 1; teacher must check for duplicate problems.",
+          "Wording resembles question 2; teacher must check for duplicate problems.",
+          "Planner mvp-personalization-v4-coordinated-difficulty; personalized=False; priority_count=0/0.",
+          "diagnostic: A003 is NO_DATA; strategy=diagnostic_review.",
+          "Available wrong-question history is partial; completed-question history is not inferred."
+        ],
+        "blocking_errors": []
+      }
+    },
+    {
+      "question_id": "QW_33c0b8b80f8b41ab869de8285e4fe06e",
+      "order_index": 4,
+      "topic_tag": "combinatorics",
+      "skill_ids": [
+        "A004"
+      ],
+      "cognitive_level": "understanding",
+      "generate_type": "direct",
+      "content_latex": "Synthetic question",
+      "max_score": 2.5,
+      "source_ref": {
+        "kind": "question",
+        "id": "Q_A004_understanding_00"
+      },
+      "template_instance": null,
+      "template_presentation": null,
+      "source_digest": "4b208ce803f51ddc92aa44fa242044c0bbd3e046e65520d4d6ad89f569590731",
+      "target_skill_id": "A004",
+      "expression_context_id": null,
+      "answer": {
+        "correct_answer": "Answer",
+        "explanation": "Explanation"
+      },
+      "step_solutions": [
+        {
+          "step_number": 1,
+          "explanation": "Solution",
+          "score": 2.5
+        }
+      ],
+      "rubric": [
+        {
+          "criteria": "Criterion",
+          "sub_score": 2.5
+        }
+      ],
+      "grading_context": null,
+      "validation": {
+        "auto_status": "needs_review",
+        "teacher_approved": false,
+        "review_notes": [
+          "Source answers and cognitive labels require teacher review.",
+          "Generic scoring rubric requires teacher review.",
+          "Immutable Question Bank source: original content, answer and solution; Qwen was not invoked.",
+          "Wording resembles question 1; teacher must check for duplicate problems.",
+          "Wording resembles question 2; teacher must check for duplicate problems.",
+          "Wording resembles question 3; teacher must check for duplicate problems.",
+          "Planner mvp-personalization-v4-coordinated-difficulty; personalized=False; priority_count=0/0.",
+          "diagnostic: A004 is NO_DATA; strategy=diagnostic_review.",
+          "Available wrong-question history is partial; completed-question history is not inferred."
+        ],
+        "blocking_errors": []
+      }
+    }
+  ],
+  "planner_summary": {
+    "policy_version": "mvp-personalization-v4-coordinated-difficulty",
+    "strategy": "diagnostic_review",
+    "difficulty_locked": false,
+    "skill_classifications": {
+      "A001": "NO_DATA",
+      "A002": "NO_DATA",
+      "A003": "NO_DATA",
+      "A004": "NO_DATA"
+    },
+    "quota_summary": {
+      "requested_groups": {
+        "diagnostic": 4,
+        "maintenance": 0
+      },
+      "achieved_groups": {
+        "diagnostic": 4,
+        "maintenance": 0
+      },
+      "requested_skills": {
+        "A001": 1,
+        "A002": 1,
+        "A003": 1,
+        "A004": 1
+      },
+      "achieved_skills": {
+        "A001": 1,
+        "A002": 1,
+        "A003": 1,
+        "A004": 1
+      },
+      "requested_levels": {
+        "recognition": 1,
+        "understanding": 2,
+        "application": 1,
+        "advanced_application": 0
+      },
+      "achieved_levels": {
+        "recognition": 1,
+        "understanding": 2,
+        "application": 1,
+        "advanced_application": 0
+      },
+      "requested_skill_levels": {
+        "A001": {
+          "recognition": 0,
+          "understanding": 1,
+          "application": 0,
+          "advanced_application": 0
+        },
+        "A002": {
+          "recognition": 0,
+          "understanding": 0,
+          "application": 1,
+          "advanced_application": 0
+        },
+        "A003": {
+          "recognition": 1,
+          "understanding": 0,
+          "application": 0,
+          "advanced_application": 0
+        },
+        "A004": {
+          "recognition": 0,
+          "understanding": 1,
+          "application": 0,
+          "advanced_application": 0
+        }
+      },
+      "achieved_skill_levels": {
+        "A001": {
+          "recognition": 0,
+          "understanding": 1,
+          "application": 0,
+          "advanced_application": 0
+        },
+        "A002": {
+          "recognition": 0,
+          "understanding": 0,
+          "application": 1,
+          "advanced_application": 0
+        },
+        "A003": {
+          "recognition": 1,
+          "understanding": 0,
+          "application": 0,
+          "advanced_application": 0
+        },
+        "A004": {
+          "recognition": 0,
+          "understanding": 1,
+          "application": 0,
+          "advanced_application": 0
+        }
+      }
+    },
+    "warnings": [],
+    "selection_diagnostics": {
+      "exact_skill_level_matrix_feasible": true,
+      "exact_exam_levels_feasible": true,
+      "eligible_question_levels": {
+        "recognition": 40,
+        "understanding": 40,
+        "application": 40,
+        "advanced_application": 40
+      },
+      "eligible_template_instance_levels": {
+        "recognition": 0,
+        "understanding": 0,
+        "application": 0,
+        "advanced_application": 0
+      },
+      "cell_shortages": [],
+      "level_shortages": [],
+      "substitutions": [],
+      "fallback_policy": "Preserve difficulty before skill; exact linked-skill L1/L2 Templates first. Only if exact difficulty is infeasible: minimize changed difficulty slots, then distance; Question upward <=1, downward allowed; forbidden L4 and actual related-review cap remain hard constraints."
+    }
+  },
+  "quality_report": {
+    "rubric_version": "w06-draft-evidence-v1",
+    "policy_version": "w06-approved-integration-v1",
+    "exam_id": "EX_0a6d481688994d669bb39993e8777840",
+    "revision": 1,
+    "content_fingerprint": "1ce12e52d45fce8451643360df28c269454e763be731d934cdb94bdd5516ec09",
+    "status": "NEEDS_REVIEW",
+    "approval_blocked": false,
+    "total_score": null,
+    "criteria": [
+      {
+        "criterion_id": "C1",
+        "status": "NEEDS_REVIEW",
+        "score": null,
+        "max_score": 35.0,
+        "method": "RULE",
+        "evidence": [
+          "Existing count, solution-step and marking-score validators passed; logical completeness is not certified.",
+          "Existing source/proof/presentation validator passed.",
+          "Content, answer and solution match the source; this does not establish mathematical correctness.",
+          "Content, answer and solution match the source; this does not establish mathematical correctness.",
+          "Content, answer and solution match the source; this does not establish mathematical correctness.",
+          "Content, answer and solution match the source; this does not establish mathematical correctness."
+        ],
+        "warnings": [
+          "Human assessment required for statement validity, mathematical modelling, solution logic and detailed marking scheme.",
+          "Legacy bank prose has no supported mathematical specification.",
+          "Legacy bank prose has no supported mathematical specification.",
+          "Legacy bank prose has no supported mathematical specification.",
+          "Legacy bank prose has no supported mathematical specification."
+        ],
+        "checks": [
+          {
+            "code": "SOLUTION_STRUCTURE",
+            "status": "PASS",
+            "evidence": "Existing count, solution-step and marking-score validators passed; logical completeness is not certified.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "SOURCE_PROVENANCE",
+            "status": "PASS",
+            "evidence": "Existing source/proof/presentation validator passed.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "SOURCE_CONSISTENCY",
+            "status": "PASS",
+            "evidence": "Content, answer and solution match the source; this does not establish mathematical correctness.",
+            "question_ids": [
+              "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "BANK_MATHEMATICS",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Legacy bank prose has no supported mathematical specification.",
+            "question_ids": [
+              "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "SOURCE_CONSISTENCY",
+            "status": "PASS",
+            "evidence": "Content, answer and solution match the source; this does not establish mathematical correctness.",
+            "question_ids": [
+              "QW_3820ea8fab354864800127a8561f888b"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "BANK_MATHEMATICS",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Legacy bank prose has no supported mathematical specification.",
+            "question_ids": [
+              "QW_3820ea8fab354864800127a8561f888b"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "SOURCE_CONSISTENCY",
+            "status": "PASS",
+            "evidence": "Content, answer and solution match the source; this does not establish mathematical correctness.",
+            "question_ids": [
+              "QW_e99886798f5e4bd8aca61cd33470af01"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "BANK_MATHEMATICS",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Legacy bank prose has no supported mathematical specification.",
+            "question_ids": [
+              "QW_e99886798f5e4bd8aca61cd33470af01"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "SOURCE_CONSISTENCY",
+            "status": "PASS",
+            "evidence": "Content, answer and solution match the source; this does not establish mathematical correctness.",
+            "question_ids": [
+              "QW_33c0b8b80f8b41ab869de8285e4fe06e"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "BANK_MATHEMATICS",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Legacy bank prose has no supported mathematical specification.",
+            "question_ids": [
+              "QW_33c0b8b80f8b41ab869de8285e4fe06e"
+            ],
+            "method": "RULE"
+          }
+        ]
+      },
+      {
+        "criterion_id": "C2",
+        "status": "NEEDS_REVIEW",
+        "score": null,
+        "max_score": 25.0,
+        "method": "RULE",
+        "evidence": [
+          "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+          "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+          "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+          "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review."
+        ],
+        "warnings": [
+          "Human assessment required for semantic target-skill alignment and actual cognitive difficulty."
+        ],
+        "checks": [
+          {
+            "code": "CURRICULUM_METADATA",
+            "status": "PASS",
+            "evidence": "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+            "question_ids": [
+              "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "CURRICULUM_METADATA",
+            "status": "PASS",
+            "evidence": "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+            "question_ids": [
+              "QW_3820ea8fab354864800127a8561f888b"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "CURRICULUM_METADATA",
+            "status": "PASS",
+            "evidence": "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+            "question_ids": [
+              "QW_e99886798f5e4bd8aca61cd33470af01"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "CURRICULUM_METADATA",
+            "status": "PASS",
+            "evidence": "Grade/topic and linked skill identifiers are in the supported catalogue; content alignment still requires human review.",
+            "question_ids": [
+              "QW_33c0b8b80f8b41ab869de8285e4fe06e"
+            ],
+            "method": "RULE"
+          }
+        ]
+      },
+      {
+        "criterion_id": "C3",
+        "status": "NEEDS_REVIEW",
+        "score": null,
+        "max_score": 20.0,
+        "method": "RULE",
+        "evidence": [],
+        "warnings": [
+          "Human assessment required for Vietnamese language, question independence and rendered mathematical formatting.",
+          "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+          "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+          "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+          "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+          "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+          "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved."
+        ],
+        "checks": [
+          {
+            "code": "DUPLICATE_CONTENT",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+            "question_ids": [
+              "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5",
+              "QW_3820ea8fab354864800127a8561f888b"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "DUPLICATE_CONTENT",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+            "question_ids": [
+              "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5",
+              "QW_e99886798f5e4bd8aca61cd33470af01"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "DUPLICATE_CONTENT",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+            "question_ids": [
+              "QW_3820ea8fab354864800127a8561f888b",
+              "QW_e99886798f5e4bd8aca61cd33470af01"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "DUPLICATE_CONTENT",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+            "question_ids": [
+              "QW_f1fe07abadd34ebc8cd2e71a8dd34cd5",
+              "QW_33c0b8b80f8b41ab869de8285e4fe06e"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "DUPLICATE_CONTENT",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+            "question_ids": [
+              "QW_3820ea8fab354864800127a8561f888b",
+              "QW_33c0b8b80f8b41ab869de8285e4fe06e"
+            ],
+            "method": "RULE"
+          },
+          {
+            "code": "DUPLICATE_CONTENT",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Duplicate or number-substituted wording detected; severe-duplication threshold is not approved.",
+            "question_ids": [
+              "QW_e99886798f5e4bd8aca61cd33470af01",
+              "QW_33c0b8b80f8b41ab869de8285e4fe06e"
+            ],
+            "method": "RULE"
+          }
+        ]
+      },
+      {
+        "criterion_id": "C4",
+        "status": "NEEDS_REVIEW",
+        "score": null,
+        "max_score": 20.0,
+        "method": "RULE",
+        "evidence": [
+          "Reported={'recognition': 1, 'understanding': 2, 'application': 1, 'advanced_application': 0}; counted={'understanding': 2, 'application': 1, 'recognition': 1}.",
+          "Reported={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}; counted={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}.",
+          "Requested skills/groups={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}/{'diagnostic': 4, 'maintenance': 0}; achieved={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}/{'diagnostic': 4, 'maintenance': 0}; soft deviations require pedagogical judgment.",
+          "Selected source IDs occurring in available wrong-question history: []. This is not a complete seen/mastered-question check.",
+          "Classification from generation-time evidence: {'A001': 'NO_DATA', 'A002': 'NO_DATA', 'A003': 'NO_DATA', 'A004': 'NO_DATA'}."
+        ],
+        "warnings": [
+          "Human assessment required for pedagogical alignment and limitations of the available learning history.",
+          "Skills without sufficient evidence: ['A001', 'A002', 'A003', 'A004']. Missing evidence is not evidence of weakness.",
+          "Available history: 0 tests, containing wrong-question IDs only; completed/mastered-question history and thinking-error labels are not certified."
+        ],
+        "checks": [
+          {
+            "code": "REPORTED_LEVELS",
+            "status": "PASS",
+            "evidence": "Reported={'recognition': 1, 'understanding': 2, 'application': 1, 'advanced_application': 0}; counted={'understanding': 2, 'application': 1, 'recognition': 1}.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "REPORTED_SKILLS",
+            "status": "PASS",
+            "evidence": "Reported={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}; counted={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "PERSONALIZATION_QUOTAS",
+            "status": "PASS",
+            "evidence": "Requested skills/groups={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}/{'diagnostic': 4, 'maintenance': 0}; achieved={'A001': 1, 'A002': 1, 'A003': 1, 'A004': 1}/{'diagnostic': 4, 'maintenance': 0}; soft deviations require pedagogical judgment.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "PROFILE_EVIDENCE",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Skills without sufficient evidence: ['A001', 'A002', 'A003', 'A004']. Missing evidence is not evidence of weakness.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "LEARNING_HISTORY",
+            "status": "NEEDS_REVIEW",
+            "evidence": "Available history: 0 tests, containing wrong-question IDs only; completed/mastered-question history and thinking-error labels are not certified.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "HISTORY_EXPOSURE",
+            "status": "PASS",
+            "evidence": "Selected source IDs occurring in available wrong-question history: []. This is not a complete seen/mastered-question check.",
+            "question_ids": [],
+            "method": "RULE"
+          },
+          {
+            "code": "PROFILE_CLASSIFICATION",
+            "status": "PASS",
+            "evidence": "Classification from generation-time evidence: {'A001': 'NO_DATA', 'A002': 'NO_DATA', 'A003': 'NO_DATA', 'A004': 'NO_DATA'}.",
+            "question_ids": [],
+            "method": "RULE"
+          }
+        ]
+      }
+    ],
+    "warnings": [],
+    "profile_snapshot": {
+      "student_id": "S",
+      "name": "S",
+      "grade_level": 10,
+      "skill_mastery": [],
+      "learning_history": []
+    },
+    "request_snapshot": {
+      "student_id": "S",
+      "generation_mode": "adaptive",
+      "selected_topic_ids": [
+        "combinatorics"
+      ],
+      "total_questions": 4,
+      "duration_minutes": 45,
+      "difficulty_distribution": null,
+      "advanced_options": {
+        "include_real_world_context": true,
+        "step_scoring_granularity": 0.25
+      }
+    },
+    "human_review": null
+  }
+}

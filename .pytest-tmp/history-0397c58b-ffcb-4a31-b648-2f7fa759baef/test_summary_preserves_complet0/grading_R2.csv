@@ -1,0 +1,5 @@
+﻿case_id,student_id,seed,mode,exam_id,content_fingerprint,reviewer,criterion_id,max_score,score,evidence,hard_fail_confirmed,hard_fail_reason
+C01_S,S,42,strict,EX_bcf742fe79674d33ad7546c6e4392715,8bd5c6b04e9c17decae4203d9a1441668667adc6b84d372ddbe162ab65ff4557,R2,C1,35,20,Reviewed all subcriteria and findings.,no,
+C01_S,S,42,strict,EX_bcf742fe79674d33ad7546c6e4392715,8bd5c6b04e9c17decae4203d9a1441668667adc6b84d372ddbe162ab65ff4557,R2,C2,25,20,Reviewed all subcriteria and findings.,no,
+C01_S,S,42,strict,EX_bcf742fe79674d33ad7546c6e4392715,8bd5c6b04e9c17decae4203d9a1441668667adc6b84d372ddbe162ab65ff4557,R2,C3,20,15,Reviewed all subcriteria and findings.,no,
+C01_S,S,42,strict,EX_bcf742fe79674d33ad7546c6e4392715,8bd5c6b04e9c17decae4203d9a1441668667adc6b84d372ddbe162ab65ff4557,R2,C4,20,15,Reviewed all subcriteria and findings.,no,

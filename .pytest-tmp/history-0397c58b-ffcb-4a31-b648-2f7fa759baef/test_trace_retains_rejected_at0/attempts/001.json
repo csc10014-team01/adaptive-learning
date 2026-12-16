@@ -1,0 +1,31 @@
+{
+  "sequence": 1,
+  "started_at": "2026-12-16T00:19:41.150531+07:00",
+  "transport_status": "SUCCESS",
+  "attempt_index": 0,
+  "feedback": "",
+  "source_id": null,
+  "generate_type": "direct",
+  "validation": {
+    "status": "fail",
+    "question": null,
+    "reasons": [
+      "Changed numeric facts"
+    ]
+  },
+  "http_status": 200,
+  "raw_model_response": "{\"question\": \"There are 3 red pens and 5 blue pens. Select one pen. Add 99 pens.\"}",
+  "elapsed_seconds": 0.001829,
+  "finished_at": "2026-12-16T00:19:41.153087+07:00",
+  "ollama_metrics": {
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": null,
+    "load_duration": null,
+    "prompt_eval_count": null,
+    "prompt_eval_cached_count": null,
+    "prompt_eval_duration": null,
+    "eval_count": 12,
+    "eval_duration": null
+  }
+}

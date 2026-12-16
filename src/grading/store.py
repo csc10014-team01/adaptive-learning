@@ -3,7 +3,7 @@
 import hashlib
 import json
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -115,6 +115,27 @@ class GradingStore:
                 skill.mastery_score = score["mastery_score"]
                 skill.evidence_count = score["evidence_count"]
         return profile
+
+    def latest_snapshot_jobs(self, student_id: str) -> dict:
+        if not self.path.exists():
+            return {}
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='grading_jobs'").fetchone():
+                return {}
+            rows = db.execute("""
+                SELECT json_extract(metadata_json, '$.test_id'),
+                       json_extract(metadata_json, '$.exam_revision'),
+                       state, request_json, result_json
+                FROM grading_jobs WHERE rowid IN (
+                    SELECT MAX(rowid) FROM grading_jobs
+                    WHERE json_extract(metadata_json, '$.mode') = 'approved_snapshot'
+                      AND json_extract(metadata_json, '$.student_id') = ?
+                    GROUP BY json_extract(metadata_json, '$.test_id'),
+                             json_extract(metadata_json, '$.exam_revision')
+                )
+            """, (student_id,))
+            return {(eid, rev): (state, json.loads(request), json.loads(result))
+                    for eid, rev, state, request, result in rows}
 
     def list_jobs(self, exam_id=None, limit=20):
         where = " WHERE json_extract(metadata_json, '$.mode')='approved_snapshot' AND json_extract(metadata_json, '$.test_id')=?" if exam_id else ""

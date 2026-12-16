@@ -1,0 +1,5 @@
+﻿case_id,student_id,seed,mode,exam_id,content_fingerprint,reviewer,criterion_id,max_score,score,evidence,hard_fail_confirmed,hard_fail_reason
+C01_S,S,42,strict,EX_0a6d481688994d669bb39993e8777840,1ce12e52d45fce8451643360df28c269454e763be731d934cdb94bdd5516ec09,R2,C1,35,,,,
+C01_S,S,42,strict,EX_0a6d481688994d669bb39993e8777840,1ce12e52d45fce8451643360df28c269454e763be731d934cdb94bdd5516ec09,R2,C2,25,,,,
+C01_S,S,42,strict,EX_0a6d481688994d669bb39993e8777840,1ce12e52d45fce8451643360df28c269454e763be731d934cdb94bdd5516ec09,R2,C3,20,,,,
+C01_S,S,42,strict,EX_0a6d481688994d669bb39993e8777840,1ce12e52d45fce8451643360df28c269454e763be731d934cdb94bdd5516ec09,R2,C4,20,,,,
