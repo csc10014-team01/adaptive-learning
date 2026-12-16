@@ -142,6 +142,10 @@ def test_accumulates_distinct_attempts_reuses_regrade_and_survives_restart(tmp_p
     calls = []
     with TestClient(application(tmp_path, calls), headers=HEADERS) as client:
         exam = approved_exam(client)
+        dashboard_before = client.get("/api/v1/dashboard").json()
+        assert dashboard_before["assigned_students"] == 1
+        assert dashboard_before["completed_students"] == 0
+        assert dashboard_before["automatic_assessment"] is True
         body = submission(exam, "first")
         first_id = post(client, body)
         first = wait(client, first_id)
@@ -177,11 +181,38 @@ def test_accumulates_distinct_attempts_reuses_regrade_and_survives_restart(tmp_p
         generated = client.post("/api/v1/exams/generate", json=REQUEST)
         assert generated.status_code == 200, generated.text
         assert generated.json()["planner_summary"]["skill_classifications"] == plan.json()["skill_classifications"]
+        dashboard_after = client.get("/api/v1/dashboard").json()
+        assert dashboard_after["completed_students"] == 1
+        assert sum(day["students"] for day in dashboard_after["daily_completions"]) == 1
+        # Repeated attempts and generated drafts do not create more assignments.
+        assert dashboard_after["assigned_students"] == 1
     with TestClient(application(tmp_path, calls), headers=HEADERS) as client:
         assert post(client, dict(body, idempotency_key="regrade-key")) == first_id
         assert client.get("/api/v1/students/ST001/profile").json() == profile
         assert client.post(f"/api/v1/grading/jobs/{second_id}/assessment/retry").json()["state"] == "applied"
         assert len(calls) == 8
+        restarted = client.get("/api/v1/dashboard").json()
+        assert {k: v for k, v in restarted.items() if k != "updated_at"} == {
+            k: v for k, v in dashboard_after.items() if k != "updated_at"}
+
+
+def test_dashboard_support_refreshes_from_automatic_assessment(tmp_path, monkeypatch, prototype_parameters):
+    configure(tmp_path, monkeypatch, prototype_parameters)
+    with TestClient(application(tmp_path, []), headers=HEADERS) as client:
+        exam = approved_exam(client)
+        for index in range(3):
+            wait(client, post(client, submission(exam, f"blank-{index}", ["", ""])))
+        profile = client.get("/api/v1/students/ST001/profile").json()
+        counts = Counter(q["target_skill_id"] for q in exam["questions"])
+        for skill, count in counts.items():
+            record = next(row for row in profile["skill_mastery"] if row["skill_id"] == skill)
+            assert record["evidence_count"] == count * 3
+            assert record["mastery_score"] < 2
+        result = client.get("/api/v1/dashboard").json()
+        student = next(row for row in result["attention_students"] if row["student_id"] == "ST001")
+        assert set(counts).issubset({skill["skill_id"] for skill in student["weak_skills"]})
+        assert result["completed_students"] == 1
+        assert sum(day["students"] for day in result["daily_completions"]) == 1
 
 
 def test_blank_is_evidence_zero_timeout_is_excluded(tmp_path, monkeypatch, prototype_parameters):

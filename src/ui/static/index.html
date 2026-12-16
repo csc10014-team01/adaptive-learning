@@ -36,7 +36,7 @@
         <span>MIRA</span>
       </a>
       <nav class="sidebar-nav" aria-label="Điều hướng chính">
-        <a id="nav-dashboard" role="link" aria-disabled="true"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg></span>Dashboard <small class="gr-soon">Sắp có</small></a>
+        <a id="nav-dashboard" href="#/dashboard"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg></span>Dashboard</a>
         <a id="nav-track" href="#/students"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-users"/></svg></span>Theo dõi học sinh</a>
         <a id="nav-create" href="#/generator"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard"/></svg></span>Tạo đề ôn tập</a>
         <a id="nav-grading" href="/grading"><span class="nav-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard-check"/></svg></span>Chấm bài</a>
@@ -92,31 +92,32 @@
           <h1 id="dashboard-title">Dashboard</h1>
           <div class="inline-fields">
             <select id="dashboard-grade" aria-label="Lọc Dashboard theo lớp"><option value="">Tất cả lớp</option></select>
-            <select aria-label="Khoảng thời gian"><option>Tuần này</option></select>
+            <select id="dashboard-period" aria-label="Khoảng thời gian"><option value="this_week">Tuần này</option><option value="last_week">Tuần trước</option></select>
+            <button id="dashboard-refresh" type="button">Làm mới</button>
           </div>
         </header>
         <div class="kpi-grid">
           <article class="card kpi"><h2>Tổng học sinh</h2><strong id="dashboard-total">--</strong></article>
-          <article class="card kpi"><h2>Hoàn thành ôn tập</h2><strong>-- / --</strong></article>
-          <article class="card kpi"><h2>Cần hỗ trợ</h2><strong>--</strong></article>
+          <article class="card kpi"><h2>Hoàn thành ôn tập</h2><strong id="dashboard-completed">-- / --</strong><p class="muted">Học sinh đã chấm xong tất cả đề được giao trong tuần đã chọn</p></article>
+          <article class="card kpi"><h2>Cần hỗ trợ</h2><strong id="dashboard-support">--</strong><p class="muted">Theo hồ sơ kỹ năng hiện tại</p></article>
         </div>
+        <p id="dashboard-status" class="muted" role="status" hidden></p>
+        <p id="dashboard-assessment-note" class="muted" hidden>Kết quả chấm vẫn được lưu. Cập nhật kỹ năng tự động chưa được bật.</p>
         <div class="charts-grid">
           <article class="card chart">
             <h2>Tiến độ ôn tập trong tuần</h2>
-            <p class="muted">Số học sinh hoàn thành bài ôn tập</p>
+            <p class="muted" id="dashboard-week">Số học sinh có bài được chấm xong mỗi ngày</p>
             <div class="chart-legend">Hoàn thành</div>
-            <div class="chart-axis" aria-hidden="true">
-              <span>30</span><i></i><span>20</span><i></i><span>10</span><i></i><span>0</span><i></i>
-              <div class="chart-days"><span>Thứ 2</span><span>Thứ 3</span><span>Thứ 4</span><span>Thứ 5</span><span>Thứ 6</span></div>
-            </div>
+            <div id="dashboard-progress" class="dashboard-progress" role="list" aria-label="Số học sinh hoàn thành theo ngày"></div>
           </article>
           <article class="card chart">
             <h2>Kỹ năng cần củng cố</h2>
-            <div class="skill-tracks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="muted">Theo hồ sơ hiện tại; chỉ tính kỹ năng đủ bằng chứng đánh giá</p>
+            <div id="dashboard-skills" class="skill-tracks"></div>
           </article>
         </div>
         <section class="card data-card" aria-labelledby="attention-title">
-          <header class="screen-header"><h2 id="attention-title">Học sinh cần quan tâm</h2><a class="inline-link" href="#/students">Xem tất cả →</a></header>
+          <header class="screen-header"><h2 id="attention-title">Học sinh cần quan tâm</h2><a id="dashboard-all-support" class="inline-link" href="#/students">Xem tất cả →</a></header>
           <div class="table-wrap"><table aria-labelledby="attention-title"><thead><tr><th scope="col">Học sinh</th><th scope="col">Lớp</th><th scope="col">Nội dung cần củng cố</th><th scope="col">Thao tác</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
         </section>
         <footer id="dashboard-updated" class="muted" hidden></footer>
