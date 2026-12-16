@@ -79,6 +79,26 @@ def test_last_week_and_vietnam_midnight_boundary():
     assert current["completed_students"] == previous["completed_students"] == 1
 
 
+def test_current_support_ranking_is_independent_of_assignment_week():
+    profiles = [profile("Z", 1, 3), profile("C", 0, 3), profile("B", 1, 3),
+                profile("A", 0, 3), profile("D", 1, 3)]
+    assignments = {"Z": [assignment("E", "2026-12-13T23:00:00+07:00")]}
+    pending = summary(profiles, assignments, period="last_week")
+    assert (pending["assigned_students"], pending["completed_students"]) == (1, 0)
+    completions = {("Z", "E", 2): datetime.fromisoformat("2026-12-14T00:05:00+07:00")}
+    previous = summary(profiles, assignments, completions, period="last_week")
+    current = summary(profiles, assignments, completions)
+    assert previous["completed_students"] == 1
+    assert current["assigned_students"] == current["completed_students"] == 0
+    assert current["daily_completions"][0]["students"] == 1
+    assert previous["attention_students"] == current["attention_students"]
+    assert [s["student_id"] for s in current["attention_students"]] == ["A", "C", "B", "D", "Z"]
+    profiles[0] = profile("Z", 2, 4)
+    updated = summary(profiles, assignments, completions, period="last_week")
+    assert updated["support_students"] == updated["weak_skills"][0]["students"] == 4
+    assert updated["completed_students"] == 1
+
+
 def test_completion_store_is_read_only_and_uses_first_success(tmp_path):
     store = GradingStore(tmp_path / "grading.db")
     assert store.assignment_completions() == {}
