@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1340" viewBox="0 0 1200 1340" role="img" aria-labelledby="title desc">
-<title id="title">Database responsibilities and data flow</title><desc id="desc">Read-only source databases are separated from writable exam and grading stores. Exam revisions freeze grading context, while the grading store holds raw submissions, attempt identity, observations and derived skill estimates. Profile lookup composes initial data with runtime results.</desc>
+<title id="title">Database responsibilities and data flow</title><desc id="desc">Separation of source and runtime data. Exam revisions freeze grading context, while the grading store records submissions, attempt identity, cumulative observations and derived skill estimates used in the composed student profile.</desc>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#203F5A" stroke-width="1.3"/></marker></defs>
 <rect width="1200" height="100%" fill="white"/>
 <rect x="40" y="90" width="1120" height="170" rx="12" fill="#EDF5FC" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
@@ -8,8 +8,8 @@
 <rect x="480" y="650" width="650" height="460" rx="12" fill="#FFFFFF" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
 <path d="M230,225 L230,315 L215,315 L215,415" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M390,185 L405,185 L405,502 L480,502" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M600,225 L600,315 L430,315 L430,985 L480,985" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M430,837.5 L365,837.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M600,225 L600,315 L430,315 L430,625 L790,625 L790,650" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M430,625 L430,837.5 L365,837.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M970,225 L970,290 L1175,290 L1175,510 L1130,510" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M1175,510 L1175,800 L1130,800" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M215,955 L215,1205" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
@@ -17,7 +17,7 @@
 <rect data-card="generator" x="70" y="145" width="320" height="80" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
 <g transform="translate(88 174.0) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
 <rect data-card="assessor" x="440" y="145" width="320" height="80" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
-<g transform="translate(458 174.0) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
+<g transform="translate(458 162.0) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
 <rect data-card="grader" x="810" y="145" width="320" height="80" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
 <g transform="translate(828 174.0) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
 <rect data-card="bank" x="65" y="415" width="300" height="235" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
@@ -39,49 +39,51 @@
 <text x="40" y="42" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" fill="#183449">07  Database responsibilities and data flow</text>
 <text x="58" y="119" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">Application access responsibilities</text>
 <text x="127" y="185.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="generator">Generator + approval</text>
-<text x="497" y="185.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="assessor">Assessment + profile lookup</text>
-<text x="867" y="185.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="grader">Grading worker + adapter</text>
-<text x="58" y="379" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">SOURCE FILES · READ-ONLY</text>
-<text x="122" y="441" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="bank">question_bank.db</text>
-<text x="83" y="469" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="bank">questions · answers</text>
-<text x="83" y="493" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="bank">question_skills · skills</text>
-<text x="83" y="517" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="bank">question_templates</text>
-<text x="83" y="541" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="bank">question_template_skills</text>
-<text x="83" y="565" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="bank">Source text, solutions, rules</text>
-<text x="122" y="746" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="initial">Initial profile database</text>
-<text x="83" y="774" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="initial">student_profiles_sample.db</text>
-<text x="83" y="798" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="initial">Students · Tests</text>
-<text x="83" y="822" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="initial">test_questions</text>
-<text x="83" y="846" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="initial">student_skill_mastery</text>
-<text x="83" y="870" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="initial">Initial mastery and history</text>
+<text x="497" y="173.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="assessor">Assessment + profile</text>
+<text x="497" y="198.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="assessor">lookup</text>
+<text x="867" y="185.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="grader">Grading worker + adapter</text>
+<text x="58" y="379" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">SOURCE FILES</text>
+<text x="122" y="441" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="bank">question_bank.db</text>
+<text x="83" y="469" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">questions · answers</text>
+<text x="83" y="493" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">question_skills · skills</text>
+<text x="83" y="517" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">question_templates</text>
+<text x="83" y="541" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">question_template_skills</text>
+<text x="83" y="565" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">Source text, solutions, rules</text>
+<text x="122" y="746" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="initial">Initial profile database</text>
+<text x="83" y="774" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="initial">student_profiles_sample.db</text>
+<text x="83" y="798" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="initial">Students · Tests</text>
+<text x="83" y="822" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="initial">test_questions</text>
+<text x="83" y="846" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="initial">student_skill_mastery</text>
+<text x="83" y="870" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="initial">Initial mastery and history</text>
+<text x="65" y="985" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A">Read-only</text>
 <text x="468" y="379" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">RUNTIME FILES · READ / WRITE</text>
 <text x="537" y="441" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="exam_db">exams.db · SQLiteExamStore</text>
-<text x="498" y="469" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="exam_db">exam_drafts: current draft JSON</text>
-<text x="498" y="493" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="exam_db">exam_revisions: immutable revision JSON</text>
-<text x="498" y="517" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="exam_db">Frozen question text, reference answer and grading_context</text>
+<text x="498" y="469" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="exam_db">exam_drafts: current draft JSON</text>
+<text x="498" y="493" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="exam_db">exam_revisions: immutable revision JSON</text>
+<text x="498" y="517" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="exam_db">Frozen question text, reference answer and grading_context</text>
 <text x="498" y="679" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">grading.db · GradingStore / AssessmentStore</text>
-<text x="557" y="736" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="job_tables">Grading + identity</text>
-<text x="518" y="764" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="job_tables">grading_jobs</text>
-<text x="518" y="788" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="job_tables">grading_questions</text>
-<text x="518" y="812" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="job_tables">grading_attempts</text>
-<text x="518" y="836" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="job_tables">grading_request_keys</text>
-<text x="862" y="736" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="skill_tables">Cumulative assessment</text>
-<text x="823" y="764" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="skill_tables">assessment_parameters</text>
-<text x="823" y="788" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="skill_tables">assessment_observations</text>
-<text x="823" y="812" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="skill_tables">skill_assessments</text>
-<text x="557" y="956" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="old_reviews">Legacy manual review</text>
-<text x="518" y="984" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="old_reviews">pcm_reviews</text>
-<text x="518" y="1008" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="old_reviews">Optional explicit-level API</text>
-<text x="862" y="956" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="binding">Observation binding</text>
-<text x="823" y="984" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="binding">student + attempt + question</text>
-<text x="823" y="1008" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="binding">Frozen source + primary skill</text>
-<text x="823" y="1032" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="binding">Level + rubric / PCM versions</text>
+<text x="557" y="736" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="job_tables">Grading + identity</text>
+<text x="518" y="764" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="job_tables">grading_jobs</text>
+<text x="518" y="788" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="job_tables">grading_questions</text>
+<text x="518" y="812" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="job_tables">grading_attempts</text>
+<text x="518" y="836" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="job_tables">grading_request_keys</text>
+<text x="862" y="736" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="skill_tables">Cumulative assessment</text>
+<text x="823" y="764" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="skill_tables">assessment_parameters</text>
+<text x="823" y="788" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="skill_tables">assessment_observations</text>
+<text x="823" y="812" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="skill_tables">skill_assessments</text>
+<text x="557" y="956" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="old_reviews">Legacy manual review</text>
+<text x="518" y="984" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="old_reviews">pcm_reviews</text>
+<text x="518" y="1008" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="old_reviews">Explicit-level API</text>
+<text x="862" y="956" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="binding">Observation binding</text>
+<text x="823" y="984" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="binding">Student / attempt / item</text>
+<text x="823" y="1008" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="binding">Frozen primary skill</text>
+<text x="823" y="1032" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="binding">Source + level + versions</text>
 <rect x="176.3625" y="277.625" width="107.275" height="24.5" rx="3" fill="white"/>
 <text x="230" y="289" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R · sources</text>
 <rect x="379.7125" y="467.625" width="120.575" height="24.5" rx="3" fill="white"/>
 <text x="440" y="479" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">W · revisions</text>
-<rect x="669.25" y="303.625" width="241.5" height="24.5" rx="3" fill="white"/>
-<text x="790" y="315" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R / W · evidence + estimates</text>
+<rect x="629.25" y="613.625" width="241.5" height="24.5" rx="3" fill="white"/>
+<text x="750" y="625" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R / W · evidence + estimates</text>
 <rect x="385.4875" y="805.625" width="25.025" height="24.5" rx="3" fill="white"/>
 <text x="398" y="817" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">R</text>
 <rect x="907.3125" y="257.625" width="235.375" height="24.5" rx="3" fill="white"/>
@@ -89,6 +91,6 @@
 <rect x="1137.5625" y="767.625" width="28.875" height="24.5" rx="3" fill="white"/>
 <text x="1152" y="779" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">W</text>
 <text x="122" y="1231" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="view">Composed profile = initial source data + stored cumulative estimates</text>
-<text x="83" y="1259" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="view">Read by the profile API, plan preview and subsequent exam generation. Source files remain unchanged.</text>
+<text x="83" y="1259" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="view">Read by the profile API, plan preview and subsequent exam generation. Source files remain unchanged.</text>
 <text x="40" y="1305" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A">R / W labels describe module access. Registry JSON is configuration; its frozen parameter snapshot is stored at runtime.</text>
 </svg>

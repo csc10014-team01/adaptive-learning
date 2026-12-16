@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
-<title id="title">Physical system deployment</title><desc id="desc">MIRA runs as a browser, a local FastAPI application and a separate Ollama process on one workstation. Source SQLite files are read-only; exam and grading runtime files are writable.</desc>
+<title id="title">Physical system deployment</title><desc id="desc">Local deployment of MIRA. The browser communicates with FastAPI over authenticated HTTP; the backend calls Ollama for Qwen inference and accesses read-only source databases and writable runtime SQLite files.</desc>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#203F5A" stroke-width="1.3"/></marker></defs>
 <rect width="1200" height="100%" fill="white"/>
 <rect x="28" y="85" width="1144" height="705" rx="12" fill="#F5F7F9" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2" stroke-dasharray="7 5"/>
@@ -38,30 +38,31 @@
 <text x="402" y="222.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="browser">Browser · HTML / CSS / JavaScript</text>
 <text x="78" y="374" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">Application processes</text>
 <text x="142" y="416" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="backend">FastAPI + Uvicorn</text>
-<text x="103" y="444" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="backend">One process + one grading worker</text>
-<text x="103" y="468" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="backend">HTTP · 127.0.0.1:8000</text>
+<text x="103" y="444" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="backend">One process + one grading worker</text>
+<text x="103" y="468" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="backend">HTTP · 127.0.0.1:8000</text>
 <text x="837" y="416" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="ollama">Local Ollama</text>
-<text x="798" y="444" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="ollama">Qwen3 · configurable tag</text>
-<text x="798" y="468" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="ollama">HTTP · 127.0.0.1:11434</text>
+<text x="798" y="444" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="ollama">Qwen3 · configurable tag</text>
+<text x="798" y="468" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="ollama">HTTP · 127.0.0.1:11434</text>
 <rect x="385.05" y="303.625" width="249.9" height="24.5" rx="3" fill="white"/>
 <text x="510" y="315" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">HTTP · teacher bearer token</text>
 <rect x="614.625" y="404.625" width="120.75" height="24.5" rx="3" fill="white"/>
 <text x="675" y="416" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">HTTP / JSON</text>
 <text x="675" y="469" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#52687A">POST /api/generate</text>
 <text x="78" y="564" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">SQLite files · local filesystem</text>
-<text x="142" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="bank">Question bank</text>
-<text x="103" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="bank">question_bank.db</text>
-<text x="103" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="bank">Read-only</text>
-<text x="407" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="profiles">Initial profiles</text>
-<text x="368" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="profiles">student_profiles_</text>
-<text x="368" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="profiles">sample.db · read-only</text>
-<text x="672" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="exams">Exam revisions</text>
-<text x="633" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="exams">exams.db</text>
-<text x="633" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="exams">Read / write</text>
-<text x="937" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="grading">Grading + skills</text>
-<text x="898" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="grading">grading.db</text>
-<text x="898" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="grading">Read / write</text>
+<text x="142" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="bank">Question bank</text>
+<text x="103" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">question_bank.db</text>
+<text x="103" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="bank">Read-only</text>
+<text x="407" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="profiles">Initial profiles</text>
+<text x="368" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="profiles">student_profiles_</text>
+<text x="368" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="profiles">sample.db · read-only</text>
+<text x="672" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="exams">Exam revisions</text>
+<text x="633" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="exams">exams.db</text>
+<text x="633" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="exams">Read / write</text>
+<text x="937" y="646" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="grading">Grading + skills</text>
+<text x="898" y="674" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="grading">grading.db</text>
+<text x="898" y="698" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#52687A" data-owner="grading">Read / write</text>
 <rect x="717.04" y="578.3" width="165.92" height="25" rx="3" fill="white"/>
 <text x="800" y="590" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A">SQLite file access</text>
-<text x="117" y="836.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="registry_note">Optional assessment: PCM_REGISTRY_FILE + M3 profiles; registry is a JSON configuration.</text>
+<text x="60" y="774" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A">CPU inference supported · GPU optional · memory needs depend on the selected model tag</text>
+<text x="117" y="836.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="registry_note">Optional assessment: PCM_REGISTRY_FILE + M3 profiles; registry is a JSON configuration.</text>
 </svg>

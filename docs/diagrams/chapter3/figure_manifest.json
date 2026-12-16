@@ -2,7 +2,7 @@
   {
     "id": "01_physical_deployment",
     "title": "Physical system deployment",
-    "caption": "MIRA runs as a browser, a local FastAPI application and a separate Ollama process on one workstation. Source SQLite files are read-only; exam and grading runtime files are writable.",
+    "caption": "Local deployment of MIRA. The browser communicates with FastAPI over authenticated HTTP; the backend calls Ollama for Qwen inference and accesses read-only source databases and writable runtime SQLite files.",
     "sources": [
       "src/ui/__main__.py",
       "src/ui/routes.py",
@@ -25,7 +25,7 @@
   {
     "id": "02_backend_modules",
     "title": "Backend modules and shared interfaces",
-    "caption": "Protected API routes coordinate the modular generator, asynchronous grading worker and configured automatic assessment finalizer. Matching L and D tags identify shared inference and storage interfaces without implying extra services.",
+    "caption": "Backend modules within a single FastAPI process. API routes coordinate exam generation, grading and configured skill assessment; shared inference clients and SQLite adapters are identified by dependency tags.",
     "sources": [
       "src/api/main.py",
       "src/api/adaptive_generator.py",
@@ -50,7 +50,7 @@
   {
     "id": "03_exam_generation",
     "title": "Adaptive exam generation and approval",
-    "caption": "The request mode selects adaptive planning or the implemented non-adaptive bank assembler. Adaptive evidence checks are per skill; template mathematics is deterministic and Qwen supplies wording only. Validation, bounded fallback and explicit revision approval precede delivery.",
+    "caption": "Exam generation from current mastery evidence to an approved revision. Adaptive planning assigns skills and difficulty quotas; deterministic question construction, bounded wording recovery and validation precede explicit teacher approval.",
     "sources": [
       "src/api/main.py",
       "src/api/services.py",
@@ -77,7 +77,7 @@
   {
     "id": "04_ai_grading",
     "title": "AI-assisted grading and rubric assessment",
-    "caption": "The worker grades each answer against its exact approved snapshot, verifies supported evidence and arithmetic, and separately assesses whole-answer achievement. Question results are durable before overall feedback and configured automatic skill assessment.",
+    "caption": "Grading against a frozen approved revision. Verified model proposals produce question verdicts, followed by a separate whole-answer rubric assessment. Durable results support deterministic feedback and configured automatic skill updates.",
     "sources": [
       "src/grading/adapter.py",
       "src/grading/service.py",
@@ -102,7 +102,7 @@
   {
     "id": "05_prompt_construction",
     "title": "Prompt construction and model output contracts",
-    "caption": "Verdict and whole-answer achievement use different prompt contracts. The verdict model returns actions and a quoted final answer; Python derives the question verdict. A separate rubric prompt returns an ordinal level or null, with reasons and source quotations.",
+    "caption": "Separate prompt contracts for first-error verdicts and whole-answer levels. Each combines instructions, contextual data and a structured output schema; Python validates the proposals before storing results.",
     "sources": [
       "src/grading/engine.py:question_data,make_payload,case_schema",
       "src/grading/rubric_assessment.py:INSTRUCTIONS,Proposal,assess_level",
@@ -123,7 +123,7 @@
   {
     "id": "06_skill_assessment",
     "title": "Automatic skill assessment from accumulated evidence",
-    "caption": "Compatible configuration enables automatic finalization after grading. Valid question-level observations are accumulated by primary skill, evaluated jointly with PCM/EAP, mapped through mastery cutoffs and committed atomically for subsequent profile and planning requests.",
+    "caption": "Automatic skill assessment from eligible, deduplicated answer observations. Frozen item parameters support joint PCM/EAP estimation and mastery mapping; an atomic update supplies the next profile lookup and adaptive plan.",
     "sources": [
       "src/grading/service.py:submit,finalize,start",
       "src/grading/assessment_store.py:finalize_assessment",
@@ -147,7 +147,7 @@
   {
     "id": "07_database_dataflow",
     "title": "Database responsibilities and data flow",
-    "caption": "Read-only source databases are separated from writable exam and grading stores. Exam revisions freeze grading context, while the grading store holds raw submissions, attempt identity, observations and derived skill estimates. Profile lookup composes initial data with runtime results.",
+    "caption": "Separation of source and runtime data. Exam revisions freeze grading context, while the grading store records submissions, attempt identity, cumulative observations and derived skill estimates used in the composed student profile.",
     "sources": [
       "src/api/data_adapter.py",
       "src/exam_generator/api/m3_adapter.py",
