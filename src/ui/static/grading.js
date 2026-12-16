@@ -2,8 +2,28 @@
 
 const $ = id => document.getElementById(id);
 const state = {token: "", connected: false, busy: false, loadingExam: false, exams: [], editors: [],
-  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null, attemptId: null};
+  envelope: null, poll: null, epoch: 0, lastBody: "", lastKey: "", approved: null, attemptId: null,
+  studentNames: new Map()};
 let connecting = false;
+let studentNamesPromise = null;
+const ENGLISH_RATIONALE_WORDS = new Set([
+  "student", "answer", "correctly", "identifies", "problem", "applies", "factorial",
+  "formula", "solution", "concise", "directly", "addresses", "mathematical", "requirement",
+  "matches", "reference", "reasoning", "valid", "complete", "without", "significant",
+  "errors", "recognized", "each", "match", "between", "teams", "calculated", "number",
+  "possible", "pairs", "approach", "counts", "twice", "once", "half", "correct", "method",
+  "incorrect", "because", "account", "duplication", "leading", "overcount", "partially",
+  "lacks", "key", "adjustment",
+]);
+const ENGLISH_RATIONALE_FALLBACK = "Chưa có nhận xét tiếng Việt cho câu này.";
+
+function clearlyEnglishRationale(text) {
+  if (typeof text !== "string") return false;
+  const words = new Set((text.toLowerCase().match(/[a-z]+/g) || []));
+  let matches = 0;
+  for (const word of ENGLISH_RATIONALE_WORDS) if (words.has(word)) matches++;
+  return matches >= 2;
+}
 
 function node(tag, text, className) {
   const result = document.createElement(tag);
@@ -79,13 +99,34 @@ function answerEditors(data) {
 
 const levelLabels = {recognition: "Nhận biết", understanding: "Thông hiểu", application: "Vận dụng", advanced_application: "Vận dụng cao"};
 
+function loadStudentNames() {
+  if (!studentNamesPromise) {
+    studentNamesPromise = (async () => {
+      try {
+        const {items} = await api("/api/v1/students");
+        state.studentNames = new Map(items.map(student => [student.student_id, student.student_name]));
+      } catch {
+        state.studentNames = new Map();
+      }
+      return state.studentNames;
+    })();
+  }
+  return studentNamesPromise;
+}
+
+function studentLabel(studentId) {
+  const name = state.studentNames.get(studentId);
+  return name ? `${studentId}_${name}` : studentId;
+}
+
 async function loadExamList() {
+  await loadStudentNames();
   const {items} = await api("/ui/grading/exams");
   state.exams = items;
   const placeholder = node("option", items.length ? "Chọn đề và học sinh…" : "Chưa có đề sẵn sàng chấm");
   placeholder.value = "";
   $("approved-picker").replaceChildren(placeholder, ...items.map((exam, index) => {
-    const option = node("option", `${exam.title} · ${exam.student_id} · rev ${exam.exam_revision}`);
+    const option = node("option", `${exam.title} · ${studentLabel(exam.student_id)} · rev ${exam.exam_revision}`);
     option.value = String(index);
     return option;
   }));
@@ -103,6 +144,7 @@ async function loadApproved() {
   controls();
   try {
     const data = await api(`/api/v1/exams/${encodeURIComponent(id)}/grading-context?revision=${revision}`);
+    await loadStudentNames();
     const sameRevision = state.approved?.exam_id === data.exam_id && state.approved.exam_revision === data.exam_revision;
     if (sameRevision) {
       const existing = new Map(state.editors.map(e => [e.question_id, e.editor.value]));
@@ -126,7 +168,7 @@ async function loadApproved() {
     }
     $("exam-title").textContent = data.title || "Đề đã duyệt";
     const summary = [
-      ["Mã đề", data.exam_id], ["Revision", data.exam_revision], ["Học sinh", data.student_id],
+      ["Mã đề", data.exam_id], ["Revision", data.exam_revision], ["Học sinh", studentLabel(data.student_id)],
       ["Môn học", data.grade_level ? `Toán · Lớp ${data.grade_level}` : "Toán"], ["Số câu", data.questions.length],
     ];
     $("exam-details").replaceChildren(...summary.map(([label, value]) => {
@@ -218,7 +260,8 @@ function render(envelope) {
     if (level) {
       section.append(node("p", level.status === "ASSESSED" ?
         `Mức đạt: ${level.observed_level}/4` : "Chưa xác định được mức đạt."));
-      if (level.rationale) section.append(node("p", level.rationale));
+      if (level.rationale) section.append(node("p", clearlyEnglishRationale(level.rationale) ?
+        ENGLISH_RATIONALE_FALLBACK : level.rationale));
     }
     const progress = m.questions.find(q => q.question_id === submission.question_id);
     if (progress) {

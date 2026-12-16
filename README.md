@@ -2,7 +2,7 @@
 
 **Trợ lý tạo đề luyện tập và đánh giá bài làm cho giáo viên Toán lớp 10.**
 
-MIRA sử dụng hồ sơ kỹ năng để lập kế hoạch ôn tập Đại số tổ hợp, kết hợp ngân hàng câu hỏi, template và Qwen chạy cục bộ để tạo đề. Giáo viên kiểm tra đề và tiêu chí chấm trước khi sử dụng AI đánh giá bài làm.
+MIRA sử dụng hồ sơ kỹ năng để lập kế hoạch ôn tập Đại số tổ hợp, kết hợp ngân hàng câu hỏi, template và Qwen chạy cục bộ để tạo đề. 
 
 [Khởi động nhanh](#khởi-động-nhanh) · [Luồng sử dụng](#luồng-sử-dụng) · [Kiến trúc](#kiến-trúc) · [API](#api) · [Kiểm thử](#kiểm-thử)
 
@@ -13,9 +13,9 @@ MIRA sử dụng hồ sơ kỹ năng để lập kế hoạch ôn tập Đại s
 | Hồ sơ học sinh | Xem danh sách, tìm kiếm, lọc và theo dõi mastery, số bằng chứng đánh giá và lịch sử sẵn có. |
 | Luyện tập cá nhân hóa | Lập kế hoạch theo từng kỹ năng; phân biệt thiếu dữ liệu với kỹ năng yếu và chọn câu theo mức độ thành thạo. |
 | Đề theo cấu trúc | Tạo đề theo số câu và phân phối độ khó do giáo viên đặt, không sử dụng mastery cá nhân để phân bổ. |
-| Duyệt và thay câu | Xem đáp án, lời giải, xác nhận rubric chấm và lưu phiên bản đề đã duyệt; hỗ trợ thay câu hoặc tạo lại toàn đề. |
+| Duyệt và thay câu | Xem đáp án và các bước giải, thay câu khi cần, sau đó lưu phiên bản đề bằng nút Duyệt & Giao đề. |
 | Chấm bài bằng AI | Nhập bài làm, theo dõi tiến độ, xem kết luận và phản hồi từng câu, tải JSON và mở lại kết quả đã lưu. |
-| Ước lượng kỹ năng | PCM/EAP sử dụng mức rubric do giáo viên xác nhận qua API khi đã cấu hình tham số. |
+| Ước lượng kỹ năng | Sau khi chấm, hệ thống tự xác định mức rubric cho các câu đủ căn cứ và dùng PCM/EAP để cập nhật số minh chứng tích lũy và mastery theo kỹ năng. |
 
 Đây là ứng dụng giáo viên chạy local với hồ sơ học sinh mẫu. Phiên bản hiện tại chưa có tài khoản học sinh, nộp bài trực tiếp hoặc điểm số do AI chấm. Kết quả AI vẫn cần được giáo viên rà soát.
 
@@ -42,40 +42,44 @@ python -m venv .venv
 
 **`--fake` chỉ tắt suy luận AI khi sinh đề.** Chấm bài có nội dung vẫn cần Ollama; chế độ này không kiểm chứng chất lượng diễn đạt hoặc chấm bài của model thật.
 
-### 3. Chạy với Qwen cục bộ
+### 3. Chạy demo với Qwen và PCM
 
-Cài Ollama và tải đúng model:
+Sau khi cài môi trường Python ở mục 1, cài Ollama và tải model nếu máy chưa có:
 
 ```powershell
 ollama pull qwen3:4b-q4_K_M
 ```
 
-Đảm bảo Ollama đang chạy. Nếu dịch vụ chưa chạy, mở một terminal riêng và dùng `ollama serve`. Sau đó, từ thư mục repository:
+Nếu Ollama chưa chạy, mở một cửa sổ PowerShell riêng, chạy `ollama serve` và giữ cửa sổ đó mở.
+
+Trong PowerShell tại thư mục gốc của repository (`MIRA/adaptive-learning`), chạy cả khối sau:
 
 ```powershell
+if (-not (Test-Path 'data/runtime/pcm_registry.synthetic.json')) {
+    .\.venv\Scripts\python.exe -m tools.prepare_pcm_registry --synthetic
+}
+
 $env:QWEN_MODEL = 'qwen3:4b-q4_K_M'
 $env:GRADING_MODEL = 'qwen3:4b-q4_K_M'
+$env:GRADING_RUBRIC_ENABLED = '1'
+$env:PCM_REGISTRY_FILE = (Resolve-Path 'data/runtime/pcm_registry.synthetic.json').Path
+
 .\.venv\Scripts\python.exe -m src.ui
 ```
 
-Giữ terminal mở trong khi sử dụng; nhấn **Ctrl+C** để dừng ứng dụng.
+Launcher tự mở MIRA tại **http://127.0.0.1:8000/**. Giữ PowerShell mở trong khi sử dụng và nhấn **Ctrl+C** để dừng ứng dụng.
 
-| Tùy chọn launcher | Tác dụng |
-|---|---|
-| `--fake` | Sinh đề không gọi Qwen. |
-| `--grading` | Mở trực tiếp trang chấm bài tại `/grading`. |
-| `--port 8001` | Dùng cổng khác khi cổng 8000 đang bận. |
-| `--no-browser` | Không tự mở trình duyệt; cần đặt `API_TEACHER_TOKEN` trước khi chạy. |
+Sau khi chấm, hệ thống tự dùng các mức rubric hợp lệ để ghi nhận minh chứng và tính lại mastery theo kỹ năng bằng PCM. Khi trạng thái cập nhật là `applied`, mở lại **Hồ sơ học sinh** để xem kết quả.
 
-Trên Linux/macOS, dùng `python3 -m venv .venv`, thay `.\.venv\Scripts\python.exe` bằng `.venv/bin/python` và đặt biến môi trường bằng `export NAME=value`.
+Registry tạo bằng `--synthetic` chứa tham số giả lập dành cho demo và chưa được hiệu chuẩn bằng dữ liệu học sinh thật.
 
 ## Luồng sử dụng
 
 1. **Chọn học sinh:** mở hồ sơ để xem mastery từng kỹ năng và mức độ đầy đủ của dữ liệu.
 2. **Tạo đề:** chọn luyện tập cá nhân hóa hoặc đề theo cấu trúc, đặt số câu từ 1–10 và thời lượng. Với chế độ cá nhân hóa, planner quyết định phân phối độ khó.
-3. **Kiểm tra và duyệt:** xem câu hỏi, đáp án, lời giải; thay câu nếu cần. Rà soát mô tả rubric và kỹ năng trước khi bấm **Duyệt đề và rubric chấm**.
-4. **Nhập và chấm bài:** bấm **Nhập bài làm và chấm**, nhập bài nguyên văn rồi theo dõi kết quả từng câu.
-5. **Xem lại:** tải kết quả JSON hoặc mở lịch sử chấm. Đề và kết quả hoàn tất được giữ lại sau khi khởi động lại ứng dụng.
+3. **Xem lại và giao đề.** Xem đáp án và các bước giải, thay câu nếu cần, rồi bấm **Duyệt & Giao đề**.
+4. **Nhập và chấm bài.** Bấm **Mở trang chấm bài**, nhập bài làm của học sinh rồi bấm **Bắt đầu chấm**.
+5. **Xem kết quả và cập nhật hồ sơ.** Xem kết luận từng câu và nhận xét chung. Khi PCM cập nhật xong, mở lại **Hồ sơ học sinh** để xem số minh chứng và mastery theo kỹ năng.
 
 ### Hiểu đúng trạng thái
 
@@ -106,7 +110,7 @@ Backend gồm planner, generator, dịch vụ grading và bộ ước lượng P
 - **Lập kế hoạch:** evidence bằng 0 → `NO_DATA`; 1–2 → `PARTIAL`. Từ 3 evidence, mastery dưới **2/4** → `WEAK`, từ **2/4** → `ACHIEVED`. Thiếu evidence không được coi là kỹ năng yếu.
 - **Sinh đề thích ứng:** ưu tiên template phù hợp cho mức Nhận biết/Thông hiểu trong các ràng buộc kế hoạch, dùng Question Bank cho các vị trí còn lại hoặc làm nguồn thay thế. Backend tạo tham số, tính đáp án và giữ nguyên câu ngân hàng; Qwen hỗ trợ diễn đạt câu template.
 - **Chấm bài:** model đề xuất kết luận; backend đối chiếu bằng chứng với bài gốc và kiểm tra các phép tính được hỗ trợ. Cho phép tối đa một lượt repair khi phù hợp và báo lỗi đầu tiên đã xác nhận.
-- **Cập nhật mastery:** verdict AI không tự trở thành mức năng lực. PCM/EAP nhận mức rubric do giáo viên xác nhận qua API, rồi dùng kết quả đánh giá mới nhất cho từng kỹ năng. Evidence là số câu đã xác nhận của kỹ năng trong lượt đánh giá đó, không phải tổng tích lũy mọi bài.
+- **Cập nhật mastery:** Sau khi chấm, hệ thống lưu mức rubric của từng câu. PCM/EAP dùng các minh chứng hợp lệ đã tích lũy theo từng kỹ năng để tính lại mastery. Câu UNCERTAIN không tạo minh chứng PCM.
 
 ### Dữ liệu và lưu trữ
 
@@ -115,7 +119,7 @@ Backend gồm planner, generator, dịch vụ grading và bộ ước lượng P
 | `data/sample/dataset/question_bank.db` | Câu hỏi, đáp án, kỹ năng và template | Ứng dụng đọc dữ liệu nguồn. |
 | `data/sample/memory/student_profiles_sample.db` | Hồ sơ học sinh mẫu và lịch sử ban đầu | Ứng dụng đọc dữ liệu nguồn. |
 | `data/runtime/exams.db` | Đề, rubric và các revision | Ghi trong quá trình sử dụng. |
-| `data/runtime/grading.db` | Bài làm gốc, grading job, kết quả và xác nhận PCM | Ghi trong quá trình sử dụng. |
+| `data/runtime/grading.db` | Bài làm gốc, lượt chấm, kết quả chấm, minh chứng tích lũy và kết quả PCM. | Ghi trong quá trình sử dụng. |
 
 Launcher dùng SQLite cả khi chạy `--fake`. Dữ liệu runtime được tách khỏi database nguồn và đã được Git bỏ qua. Sau khi khởi động lại, kết quả hoàn tất vẫn đọc được; lượt chấm đang chờ hoặc đang chạy được đánh dấu `INTERRUPTED`, không tự tiếp tục.
 
@@ -158,10 +162,9 @@ Luồng sinh đề tích hợp nằm trong `src/exam_generator/`. Các module si
 | `GRADING_RUBRIC_ENABLED` | `1`: thêm mức đạt 0–4; dùng `0` cho replay/debug verdict-only. |
 | `GRADING_RUBRIC_NUM_PREDICT` | `600`: ngân sách token cho bước đánh giá mức trên toàn bộ bài làm. |
 
-Luồng mới tự cập nhật PCM tích lũy khi có registry `student-answer-v1` và hồ sơ M3.
-Tạo cấu hình prototype bằng `python -m tools.prepare_pcm_registry --synthetic`,
-đặt `PCM_REGISTRY_FILE=data/runtime/pcm_registry.synthetic.json` rồi khởi động lại.
-Đây là tham số giả lập, chưa hiệu chuẩn. Xem [cách chạy, API và giới hạn](docs/report/Automatic_Assessment_Implementation.md).
+Khi có registry tương thích và sử dụng hồ sơ M3, hệ thống tự ghi nhận minh chứng hợp lệ và tính lại mastery bằng PCM sau khi chấm. Xem [Chạy demo với Qwen và PCM](#3-chạy-demo-với-qwen-và-pcm) để tạo registry và khởi động ứng dụng.
+
+Xem thêm [chi tiết luồng rubric tự động và PCM tích lũy](docs/report/Automatic_Assessment_Implementation.md).
 
 Indirect có thể làm thay đổi nghĩa toán học dù đầu ra vượt qua kiểm tra tự động. Khi muốn tắt chế độ thử nghiệm:
 
@@ -204,7 +207,8 @@ Chạy **một application worker** cho dịch vụ grading. Khác với launche
 | `GET /api/v1/grading/jobs` | Xem lịch sử; hỗ trợ lọc bằng `exam_id`. |
 | `GET /api/v1/grading/jobs/{job_id}` | Xem tiến độ và kết quả từng câu đã lưu. |
 | `GET /api/v1/grading/jobs/{job_id}/result` | Lấy kết quả khi job đã `COMPLETED`. |
-| `PUT /api/v1/grading/jobs/{job_id}/pcm` | Xác nhận mức rubric; route chỉ được đăng ký khi có PCM registry. |
+| `PUT /api/v1/grading/jobs/{job_id}/pcm` | Gửi mức rubric thủ công cho luồng cũ. Route được đăng ký khi có registry PCM. |
+| `POST /api/v1/grading/jobs/{job_id}/assessment/retry` | Thử lại cập nhật năng lực từ kết quả chấm đã lưu. |
 
 Dashboard đọc hồ sơ kỹ năng hiện tại (gồm kết quả PCM đã lưu), đề đã duyệt/giao và các lượt chấm hoàn tất.
 “Hoàn thành ôn tập” là số học sinh đã chấm xong tất cả đề được giao trong tuần đã chọn / số học sinh được giao đề trong tuần đó.

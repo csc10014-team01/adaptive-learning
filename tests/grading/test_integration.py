@@ -70,6 +70,116 @@ def correct_transport(path, payload, timeout):
     )
 
 
+def test_english_step_description_is_rewritten_before_result_is_saved(tmp_path, payload):
+    calls = []
+
+    def transport(path, request, timeout):
+        calls.append(request)
+        if "Viết lại riêng các mô tả" in request["prompt"]:
+            descriptions = json.loads(request["prompt"].split("\n", 1)[1])["steps"]
+            rewritten = [
+                {"step": item["step"], "description": "Học sinh thực hiện phép tính đã nêu."}
+                for item in descriptions
+            ]
+            return envelope({"steps": rewritten}, model=request["model"])
+        data = json.loads(request["prompt"].split("\nDATA:\n")[-1])
+        return envelope(
+            {
+                "steps": [
+                    {
+                        "evidence": data["student_answer"],
+                        "description": "Student claims 8 choices for male and 8 for female, then multiplies them to get 64.",
+                        "rubric_ids": [data["rubric"][0]["id"]],
+                        "decision": "CORRECT",
+                        "skill_errors": [],
+                    }
+                ],
+                "final_answer_quote": data["reference_answer"],
+            },
+            model=request["model"],
+        )
+
+    single_question = copy.deepcopy(payload)
+    single_question["questions"] = single_question["questions"][:1]
+    single_question["answers"] = single_question["answers"][:1]
+    single_question["idempotency_key"] = "description-rewrite-integration"
+    app = setup_app(tmp_path, transport)
+
+    with TestClient(app, headers=HEADERS) as client:
+        job_id = post(client, single_question)
+        completed = wait_job(client, job_id)
+
+    submission = completed["result"]["submissions"][0]
+    assert len(calls) == 2
+    assert submission["answer"][0]["description"] == "Học sinh thực hiện phép tính đã nêu."
+    assert submission["grading_result"]["overall_result"] == "CORRECT"
+    assert submission["grading_result"]["errors"] == []
+
+
+def test_english_rationale_and_step_rewrite_once_and_persist_on_reopen(tmp_path, payload):
+    calls = []
+
+    def transport(path, request, timeout):
+        calls.append(request)
+        properties = request.get("format", {}).get("properties", {})
+        if "observed_level" in properties:
+            data = json.loads(request["prompt"].split("\nDATA:\n")[-1])
+            return envelope({
+                "observed_level": 4,
+                "rationale": "Student answer correctly identifies the problem and applies the formula.",
+                "evidence": [data["student_answer"]],
+            }, model=request["model"])
+        if "steps" in properties and "rationale" in properties:
+            request_data = json.loads(request["prompt"].split("\n", 1)[1])
+            rewritten = {
+                "steps": [
+                    {"step": item["step"], "description": "Học sinh thực hiện phép tính đã nêu."}
+                    for item in request_data["steps"]
+                ],
+                "rationale": "Bài làm xác định đúng yêu cầu và áp dụng công thức phù hợp.",
+            }
+            return envelope(rewritten, model=request["model"])
+        data = json.loads(request["prompt"].split("\nDATA:\n")[-1])
+        return envelope({
+            "steps": [{
+                "evidence": data["student_answer"],
+                "description": "Student multiplies the choices to get the result.",
+                "rubric_ids": [data["rubric"][0]["id"]],
+                "decision": "CORRECT",
+                "skill_errors": [],
+            }],
+            "final_answer_quote": data["reference_answer"],
+        }, model=request["model"])
+
+    single_question = copy.deepcopy(payload)
+    single_question["questions"] = single_question["questions"][:1]
+    single_question["answers"] = single_question["answers"][:1]
+    single_question["idempotency_key"] = "rationale-rewrite-integration"
+    app = setup_app(tmp_path, transport, settings={"rubric_enabled": True})
+
+    with TestClient(app, headers=HEADERS) as client:
+        job_id = post(client, single_question)
+        completed = wait_job(client, job_id)
+        reopened = client.get(f"/api/v1/grading/jobs/{job_id}", headers=HEADERS).json()
+
+    submission = completed["result"]["submissions"][0]
+    reopened_submission = reopened["result"]["submissions"][0]
+    rewrite_calls = [
+        call for call in calls
+        if {"steps", "rationale"} <= set(call.get("format", {}).get("properties", {}))
+    ]
+    assert len(rewrite_calls) == 1
+    assert len(calls) == 3
+    assert submission["answer"][0]["description"] == "Học sinh thực hiện phép tính đã nêu."
+    assert submission["rubric_assessment"]["rationale"] == (
+        "Bài làm xác định đúng yêu cầu và áp dụng công thức phù hợp."
+    )
+    assert submission["rubric_assessment"]["observed_level"] == 4
+    assert submission["grading_result"]["overall_result"] == "CORRECT"
+    assert reopened_submission["answer"] == submission["answer"]
+    assert reopened_submission["rubric_assessment"] == submission["rubric_assessment"]
+
+
 def wait_job(client, job_id, state="COMPLETED"):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
@@ -119,6 +229,65 @@ def test_unconfigured_auth_fails_closed(tmp_path, payload):
             ).status_code
             == 503
         )
+
+
+@pytest.mark.parametrize("conclusion", ["10 số tự nhiên", "10 số", "10"])
+def test_qa0010_approved_snapshot_grades_count_conclusion_variants(tmp_path, conclusion):
+    question_id = "QW_QA0010_DEMO"
+    question_text = (
+        "Có bao nhiêu số tự nhiên có chín chữ số mà các chữ số được viết theo thứ tự giảm dần?"
+    )
+    solution = (
+        "Với một cách chọn 9 chữ số từ tập {0,1,2,3,4,5,6,7,8,9} ta có duy nhất "
+        "một cách xếp chúng theo thứ tự giảm dần. Ta có 10 cách chọn 9 chữ số "
+        "từ tập {0,1,2,3,4,5,6,7,8,9}. Vậy có " + conclusion + "."
+    )
+    quote = "Vậy có " + conclusion + "."
+    rubric = [{"id": "R1", "description": "Đếm cách chọn 9 chữ số và kết luận đúng số lượng.",
+               "skill_ids": ["A003"]}]
+    question = {
+        "question_id": question_id,
+        "content_latex": question_text,
+        "source_ref": {"kind": "question", "id": "QA0010"},
+        "answer": {"correct_answer": "10 số tự nhiên", "explanation": "Theo đáp án nguồn QA0010."},
+        "rubric": rubric,
+        "skill_ids": ["A003"],
+        "target_skill_id": "A003",
+        "grading_context": {
+            "question_id": question_id,
+            "question_text": question_text,
+            "reference_answer": "10",
+            "reference_solution": None,
+            "rubric": rubric,
+            "skill_ids": ["A003"],
+            "target_skill_id": "A003",
+        },
+    }
+    snapshot = {"exam_id": "EX_QA0010", "revision": 2, "status": "approved",
+               "teacher_review": {"approved": True}, "student_id": "ST_QA0010",
+               "questions": [question]}
+
+    def transport(path, data, timeout):
+        prompt_data = json.loads(data["prompt"].split("\nDATA:\n")[-1])
+        return envelope({
+            "steps": [{"evidence": prompt_data["student_answer"],
+                       "description": "Chọn 9 chữ số trong 10 chữ số rồi xếp giảm dần.",
+                       "rubric_ids": ["R1"], "decision": "CORRECT", "skill_errors": []}],
+            "final_answer_quote": quote,
+        }, model=data["model"])
+
+    app = setup_app(tmp_path, transport, grading_snapshots=Snapshots(snapshot))
+    with TestClient(app, headers=HEADERS) as client:
+        job_id = post(client, {
+            "mode": "approved_snapshot", "idempotency_key": "QA0010-" + str(len(conclusion)),
+            "exam_id": "EX_QA0010", "exam_revision": 2, "student_id": "ST_QA0010",
+            "answers": [{"question_id": question_id, "student_answer": solution}],
+        })
+        completed = wait_job(client, job_id)
+        submission = completed["result"]["submissions"][0]
+        assert submission["question_id"] == question_id
+        assert submission["grading_result"]["overall_result"] == "CORRECT"
+        assert submission["grading_result"]["final_answer_correct"] is True
 
 
 @pytest.mark.parametrize(

@@ -11,6 +11,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from src.api.data_adapter import ApiFailure
+from src.grading.counting import strip_counting_unit
 from src.grading.schemas import (
     ApprovedRequest,
     AnswerRecord,
@@ -43,12 +44,13 @@ def normalize_grading_reference(text):
             value(parse(part))
             return part
         except (ValueError, SyntaxError, ZeroDivisionError, OverflowError, RecursionError):
-            match = re.fullmatch(
-                r"([+-]?\d+(?:\s*/\s*\d+)?)\s+(?:cách(?:\s+(?:chọn|sắp xếp|đi|lập))?|số|bộ|phương án|lựa chọn)\.?",
-                part, flags=re.IGNORECASE,
-            )
-            if match:
-                return atomic(match[1])
+            expression, _ = strip_counting_unit(part)
+            if expression:
+                try:
+                    value(parse(expression))
+                    return expression
+                except (ValueError, SyntaxError, ZeroDivisionError, OverflowError, RecursionError):
+                    pass
             return None
 
     direct = atomic(text)

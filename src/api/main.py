@@ -175,9 +175,9 @@ def create_app(
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
-        # Grading initializes lazily on first grading access. Generation-only
-        # sessions need neither a grading DB nor an inference worker.
+        # The grading worker also polls the demo submission inbox in SQLite.
         try:
+            app.state.grading.start_poller()
             yield
         finally:
             app.state.grading.stop()
@@ -247,8 +247,8 @@ def create_app(
     )
     grading_settings = grading_config or GradingConfig.from_env()
     protected_paths = {api.state.bank_path.resolve(), api.state.student_path.resolve(), store_path.resolve()}
-    if grading_settings.db_path in protected_paths or grading_settings.debug_dir in protected_paths:
-        raise ValueError("Grading runtime paths must be separate from canonical and exam databases")
+    if grading_settings.db_path in {api.state.bank_path.resolve(), api.state.student_path.resolve()} or grading_settings.debug_dir in protected_paths:
+        raise ValueError("Grading runtime paths must be separate from canonical databases")
     api.state.grading = GradingService(
         grading_settings, grading_client or GradingQwenClient(grading_settings),
         grading_snapshots or ExamStoreSnapshots(api.state.exams),

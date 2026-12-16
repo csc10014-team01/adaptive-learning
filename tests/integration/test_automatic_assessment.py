@@ -140,7 +140,8 @@ def test_each_mastery_boundary(index):
 def test_accumulates_distinct_attempts_reuses_regrade_and_survives_restart(tmp_path, monkeypatch, prototype_parameters):
     configure(tmp_path, monkeypatch, prototype_parameters)
     calls = []
-    with TestClient(application(tmp_path, calls), headers=HEADERS) as client:
+    app = application(tmp_path, calls)
+    with TestClient(app, headers=HEADERS) as client:
         exam = approved_exam(client)
         dashboard_before = client.get("/api/v1/dashboard").json()
         assert dashboard_before["assigned_students"] == 1
@@ -172,10 +173,17 @@ def test_accumulates_distinct_attempts_reuses_regrade_and_survives_restart(tmp_p
             assert record["theta_eap"] == pytest.approx(reference_eap(observations)[0], abs=0.001)
         profile = client.get("/api/v1/students/ST001/profile").json()
         assert any(h["test_id"] == second_id for h in profile["learning_history"])
+        with app.state.grading.store.connection() as db:
+            saved = {row["skill_id"]: row["observation_count"] for row in db.execute(
+                "SELECT skill_id, COUNT(*) AS observation_count FROM assessment_observations "
+                "WHERE student_id=? GROUP BY skill_id", ("ST001",))}
         for skill, count in counts.items():
             actual = next(s for s in profile["skill_mastery"] if s["skill_id"] == skill)
+            assert actual["evidence_count"] == saved[skill]
             assert actual["evidence_count"] == count * 2
             assert profile["assessment_details"][skill]["source"] == "pcm_accumulated"
+        for skill in {record["skill_id"] for record in profile["skill_mastery"]} - counts.keys():
+            assert profile["assessment_details"][skill]["source"] == "initial_profile"
         plan = client.post("/api/v1/exams/plan", json=REQUEST)
         assert plan.status_code == 200, plan.text
         generated = client.post("/api/v1/exams/generate", json=REQUEST)

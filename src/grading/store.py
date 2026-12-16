@@ -82,7 +82,44 @@ class GradingStore(AssessmentStore):
                 progress_json TEXT NOT NULL, PRIMARY KEY(job_id, question_id),
                 UNIQUE(job_id, position))""")
             initialize_assessment(db)
+            db.execute("""CREATE TABLE IF NOT EXISTS demo_submissions (
+                submission_id TEXT PRIMARY KEY,
+                exam_id TEXT NOT NULL, exam_revision INTEGER NOT NULL,
+                student_id TEXT NOT NULL, answers_json TEXT NOT NULL,
+                state TEXT NOT NULL DEFAULT 'PENDING',
+                job_id TEXT, error TEXT, created_at TEXT NOT NULL,
+                processed_at TEXT)""")
 
+    def next_demo_submission(self):
+        """Atomically claim the oldest complete pending inbox row."""
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT * FROM demo_submissions WHERE state='PENDING' "
+                "ORDER BY created_at, submission_id LIMIT 1"
+            ).fetchone()
+            if row is None:
+                return None
+            db.execute(
+                "UPDATE demo_submissions SET state='PROCESSING',error=NULL "
+                "WHERE submission_id=? AND state='PENDING'", (row['submission_id'],)
+            )
+            return dict(row)
+
+    def has_pending_demo_submission(self):
+        with self.connection() as db:
+            return db.execute(
+                "SELECT 1 FROM demo_submissions WHERE state='PENDING' LIMIT 1"
+            ).fetchone() is not None
+
+    def finish_demo_submission(self, submission_id, *, job_id=None, error=None):
+        state = 'FAILED' if error else 'ADMITTED'
+        with self.connection() as db:
+            db.execute(
+                "UPDATE demo_submissions SET state=?,job_id=?,error=?,processed_at=? "
+                "WHERE submission_id=? AND state='PROCESSING'",
+                (state, job_id, error, now(), submission_id),
+            )
     def confirm_pcm(self, job_id, review, registry):
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
