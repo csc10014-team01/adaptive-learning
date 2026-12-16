@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800" role="img" aria-labelledby="title desc">
+<title id="title">Adaptive exam generation and approval</title><desc id="desc">The request mode selects adaptive planning or the implemented non-adaptive bank assembler. Adaptive evidence checks are per skill; template mathematics is deterministic and Qwen supplies wording only. Validation, bounded fallback and explicit revision approval precede delivery.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#203F5A" stroke-width="1.3"/></marker></defs>
+<rect width="1200" height="100%" fill="white"/>
+<path d="M605,160 L605,205" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,290 L605,335" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M425,387.5 L305,387.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,440 L605,485" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,635 L605,680" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,775 L605,820" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,915 L605,960" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,1055 L605,1100" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,1205 L605,1250" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,1345 L605,1390" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,1500 L605,1540" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M605,1645 L605,1690" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M177.5,475 L35,475 L35,1297 L370,1297" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M840,1152.5 L885,1152.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1155,1170 L1175,1170 L1175,1007.5 L840,1007.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1020,1255 L1020,1300" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M840,1297.5 L862,1297.5 L862,1355 L885,1355" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M785,1592.5 L885,1592.5" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1020,1540 L1020,1445 L840,1445" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect data-card="request" x="370" y="95" width="470" height="65" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 116.5) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></g>
+<rect data-card="profile" x="370" y="205" width="470" height="85" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 220) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="10" ry="4"/><path d="M2 5v14c0 5 20 5 20 0V5M2 12c0 5 20 5 20 0"/></g>
+<path data-card="mode" d="M605.0,335 L785,387.5 L605.0,440 L425,387.5 Z" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
+<rect data-card="standard" x="50" y="335" width="255" height="140" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(68 350) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
+<rect data-card="classify" x="370" y="485" width="470" height="150" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 500) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
+<rect data-card="strategy" x="370" y="680" width="470" height="95" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 695) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
+<rect data-card="quotas" x="370" y="820" width="470" height="95" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 835) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
+<rect data-card="select" x="370" y="960" width="470" height="95" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 975) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="10" ry="4"/><path d="M2 5v14c0 5 20 5 20 0V5M2 12c0 5 20 5 20 0"/></g>
+<rect data-card="construct" x="370" y="1100" width="470" height="105" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 1115) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM8 1v4M16 1v4M8 19v4M16 19v4M1 8h4M1 16h4M19 8h4M19 16h4"/></g>
+<rect data-card="validate" x="370" y="1250" width="470" height="95" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 1265) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/></g>
+<rect data-card="draft" x="370" y="1390" width="470" height="110" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 1405) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
+<path data-card="gate" d="M605.0,1540 L785,1592.5 L605.0,1645 L425,1592.5 Z" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
+<rect data-card="approved" x="370" y="1690" width="470" height="65" rx="9" fill="#EEF6F0" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(388 1711.5) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/></g>
+<rect data-card="policy" x="55" y="705" width="245" height="160" rx="9" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(73 720) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="19" r="2" fill="white"/></g>
+<rect data-card="retry" x="885" y="1085" width="270" height="170" rx="9" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(903 1100) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h12M6 12h8M6 16h10"/></g>
+<rect data-card="error" x="885" y="1300" width="270" height="110" rx="9" fill="#F5F7F9" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(903 1315) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
+<rect data-card="blocked" x="885" y="1540" width="270" height="105" rx="9" fill="#F5F7F9" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(903 1555) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
+<text x="40" y="42" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" fill="#183449">03  Adaptive exam generation and approval</text>
+<text x="427" y="127.5" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="request">Student + exam settings</text>
+<text x="427" y="231" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="profile">Load current student profile</text>
+<text x="388" y="259" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="profile">Initial M3 data + runtime skill assessments</text>
+<text x="605.0" y="387.5" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="mode">Adaptive mode requested?</text>
+<text x="107" y="361" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="standard">Standard / default</text>
+<text x="68" y="389" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="standard">FakeExamGenerator</text>
+<text x="68" y="413" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="standard">Stored question assembly</text>
+<text x="68" y="437" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="standard">No Qwen inference</text>
+<rect x="344.9375" y="357.625" width="34.125" height="24.5" rx="3" fill="white"/>
+<text x="362" y="369" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">No</text>
+<text x="427" y="511" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="classify">Classify each skill</text>
+<text x="388" y="539" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="classify">NO_DATA: n = 0</text>
+<text x="388" y="563" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="classify">PARTIAL: 0 &lt; n &lt; 3</text>
+<text x="388" y="587" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="classify">WEAK: n ≥ 3 and mastery &lt; 2.0</text>
+<text x="388" y="611" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="classify">ACHIEVED: n ≥ 3 and mastery ≥ 2.0</text>
+<rect x="618.3875" y="451.625" width="43.224999999999994" height="24.5" rx="3" fill="white"/>
+<text x="640" y="463" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">Yes</text>
+<text x="427" y="706" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="strategy">Choose strategy + target skills</text>
+<text x="388" y="734" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="strategy">Up to two weakest skills → focused practice</text>
+<text x="388" y="758" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="strategy">Otherwise: diagnostic or advanced review</text>
+<text x="427" y="846" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="quotas">Allocate skill × difficulty quotas</text>
+<text x="388" y="874" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="quotas">Teacher totals, or mastery-band weights</text>
+<text x="388" y="898" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="quotas">Largest remainder + coordinated min-cost flow</text>
+<text x="427" y="986" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="select">Select unique question sources</text>
+<text x="388" y="1014" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="select">Question bank + template instances</text>
+<text x="388" y="1038" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="select">Min-cost assignment with finite fallback</text>
+<text x="427" y="1126" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="construct">Construct the selected questions</text>
+<text x="388" y="1154" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="construct">Stored item: unchanged; no model</text>
+<text x="388" y="1178" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="construct">Template: deterministic math + Qwen wording</text>
+<text x="427" y="1276" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="validate">Validate and assemble full exam</text>
+<text x="388" y="1304" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="validate">Question / source / quota checks</text>
+<text x="388" y="1328" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="validate">Quality report; no partial exam is saved</text>
+<text x="427" y="1416" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="draft">Save draft → teacher clicks Approve</text>
+<text x="388" y="1444" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="draft">Review / rubric edits are optional</text>
+<text x="388" y="1468" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="draft">Backend validates the current revision</text>
+<text x="605.0" y="1592.5" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="gate">Approval checks pass?</text>
+<text x="427" y="1722.5" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="approved">Save approved immutable revision</text>
+<text x="112" y="731" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#183449" data-owner="policy">Policy defaults</text>
+<text x="73" y="759" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="policy">One focus skill: 40%</text>
+<text x="73" y="783" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="policy">Two focus skills: 60%</text>
+<text x="73" y="807" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="policy">Mixed diagnostic: 60%</text>
+<text x="73" y="831" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="policy">Per-skill evidence</text>
+<text x="942" y="1111" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="retry">Wording rejected</text>
+<text x="903" y="1139" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="retry">Bounded wording attempts</text>
+<text x="903" y="1163" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="retry">Indirect → Direct fallback</text>
+<text x="903" y="1187" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="retry">Exclude template; replan</text>
+<text x="903" y="1211" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="retry">Shared exam deadline</text>
+<rect x="965.8625" y="975.625" width="128.275" height="24.5" rx="3" fill="white"/>
+<text x="1030" y="987" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">retry / replan</text>
+<text x="942" y="1326" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="error">Generation failed</text>
+<text x="903" y="1354" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="error">Budget / capacity exhausted</text>
+<text x="903" y="1378" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="error">Typed error; no draft saved</text>
+<rect x="1022.05" y="1266.625" width="95.89999999999999" height="24.5" rx="3" fill="white"/>
+<text x="1070" y="1278" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">exhausted</text>
+<text x="942" y="1566" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="600" fill="#183449" data-owner="blocked">Approval blocked</text>
+<text x="903" y="1594" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="blocked">Stale or blocked revision</text>
+<text x="903" y="1618" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A" data-owner="blocked">Reload / correct the draft</text>
+<rect x="817.9375" y="1560.625" width="34.125" height="24.5" rx="3" fill="white"/>
+<text x="835" y="1572" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">No</text>
+<text x="640" y="1667" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">Yes</text>
+</svg>

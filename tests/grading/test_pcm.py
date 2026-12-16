@@ -3,7 +3,6 @@ from src.grading.pcm import Registry, Review, assess
 import math
 from pathlib import Path
 from collections import Counter, defaultdict
-from types import SimpleNamespace
 from math import isclose
 import pytest
 
@@ -227,21 +226,20 @@ def test_eap_mastery_boundaries(theta, expected_mastery, monkeypatch):
         ]
     }
 
-    review = SimpleNamespace(
+    review = Review(
         parameter_version="v1",
         levels={question_id: 1}
     )
 
-    item = SimpleNamespace(
-        skill_id="A001",
-        thresholds=[0.5]
-    )
-
-    registry = SimpleNamespace(
+    registry = Registry(
         version="v1",
         mastery_cuts=[-2, -1, 0, 1],
         items={
-            f"{source_kind}:{source_id}": item
+            f"{source_kind}:{source_id}": {
+                "skill_id": "A001",
+                "thresholds": [0.5],
+                "categories": ["Incorrect", "Correct"],
+            }
         }
     )
 

@@ -25,6 +25,11 @@ Thiết kế gồm hai tầng:
 
 ### 2.1. Rubric
 
+> **Cập nhật 16/12/2026:** Thiết kế tính mastery từng câu rồi lấy trung bình trong
+> tài liệu W06 này được giữ làm lịch sử. Luồng hiện hành dùng
+> [rubric mức đạt chung](Student_Answer_Rubric.md) và joint EAP trên observations
+> tích lũy theo [ADR-005](../decisions/ADR-005-automatic-rubric-cumulative-assessment.md).
+
 Rubric gồm các mức có thứ tự từ `0` đến `m`. Ví dụ rubric 0–4:
 
 | Mức | Mô tả |

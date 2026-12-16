@@ -250,6 +250,7 @@ def create_app(
     api.state.grading = GradingService(
         grading_settings, grading_client or GradingQwenClient(grading_settings),
         grading_snapshots or ExamStoreSnapshots(api.state.exams),
+        registry=api.state.pcm_registry if profile_source == "m3" else None,
     )
 
     @api.exception_handler(CoreApiFailure)
@@ -313,7 +314,7 @@ def create_app(
 
     def current_profile(data, student_id):
         student = data.get_profile(student_id)
-        if api.state.pcm_registry and api.state.profile_source == "m3":
+        if api.state.profile_source == "m3":
             return api.state.grading.store.apply_pcm(student)
         return student
 
@@ -477,7 +478,6 @@ def create_app(
         current = store.get(exam_id)
         check_revision(current, payload.expected_revision)
         previous_report = current.quality_report
-        prepare_grading_review(current, payload.grading_contexts)
         try:
             current.quality_report = request.app.state.quality_evaluator.evaluate(
                 core_exam(current), data=core_data(data), human_review=payload.quality_review,
@@ -500,6 +500,7 @@ def create_app(
             raise ApiFailure(
                 409, "EXAM_NOT_READY", "Stored source proof is no longer valid"
             ) from exc
+        prepare_grading_review(reviewed, payload.grading_contexts)
         store.replace(reviewed, expected_revision=payload.expected_revision)
         return reviewed
 

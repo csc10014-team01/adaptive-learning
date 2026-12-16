@@ -226,6 +226,9 @@ function renderProfile(profile, topics, plan) {
 
   const list = $("pf-skills");
   list.replaceChildren();
+  if (Object.values(profile.assessment_details || {}).some(skill => skill.parameter_status === "synthetic")) {
+    list.append(el("p", "Ước lượng năng lực mới dùng tham số thử nghiệm; chưa được hiệu chuẩn trên học sinh thực tế.", "fg-empty"));
+  }
   const noneHasData = skills.every((s) => (cls[s.skill_id] || "NO_DATA") === "NO_DATA");
   if (noneHasData) list.append(el("p", "Chưa có dữ liệu năng lực. Học sinh cần làm thêm bài kiểm tra để hệ thống đánh giá.", "fg-empty"));
   for (const skill of skills) {

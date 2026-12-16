@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1190" viewBox="0 0 1200 1190" role="img" aria-labelledby="title desc">
+<title id="title">Prompt construction and model output contracts</title><desc id="desc">Verdict and whole-answer achievement use different prompt contracts. The verdict model returns actions and a quoted final answer; Python derives the question verdict. A separate rubric prompt returns an ordinal level or null, with reasons and source quotations.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#203F5A" stroke-width="1.3"/></marker></defs>
+<rect width="1200" height="100%" fill="white"/>
+<rect x="40" y="95" width="1120" height="140" rx="12" fill="#F5F7F9" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
+<rect x="40" y="290" width="530" height="745" rx="12" fill="#F2EEFA" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
+<rect x="630" y="290" width="530" height="745" rx="12" fill="#EEF6F0" stroke="#203F5A" stroke-opacity="0.42" stroke-width="1.2"/>
+<path d="M305,550 L305,610" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M895,550 L895,610" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M305,700 L305,790" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M895,700 L895,790" fill="none" stroke="#203F5A" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect data-card="guard_card" x="65" y="142" width="1070" height="75" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(83 157) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="19" r="2" fill="white"/></g>
+<rect data-card="verdict_data" x="70" y="345" width="470" height="205" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(88 360) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
+<rect data-card="level_data" x="660" y="345" width="470" height="205" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(678 360) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h10l5 5v17H5zM15 1v6h5M8 11h8M8 15h8M8 19h5"/></g>
+<rect data-card="verdict_prompt" x="70" y="610" width="470" height="90" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(88 625) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5-6 7 6 7M17 5l6 7-6 7M14 2l-4 20"/></g>
+<rect data-card="level_prompt" x="660" y="610" width="470" height="90" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(678 625) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5-6 7 6 7M17 5l6 7-6 7M14 2l-4 20"/></g>
+<rect data-card="verdict_out" x="70" y="790" width="470" height="195" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(88 805) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM8 1v4M16 1v4M8 19v4M16 19v4M1 8h4M1 16h4M19 8h4M19 16h4"/></g>
+<rect data-card="level_out" x="660" y="790" width="470" height="195" rx="9" fill="#FFFFFF" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(678 805) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM8 1v4M16 1v4M8 19v4M16 19v4M1 8h4M1 16h4M19 8h4M19 16h4"/></g>
+<rect data-card="distinction" x="40" y="1080" width="1120" height="70" rx="9" fill="#FFF8E5" stroke="#203F5A" stroke-width="1.3"/>
+<g transform="translate(58 1104.0) scale(.92)" fill="none" stroke="#203F5A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/></g>
+<text x="40" y="42" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" fill="#183449">05  Prompt construction and model output contracts</text>
+<text x="58" y="124" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">Shared guardrails and model options</text>
+<text x="122" y="168" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="guard_card">Student text is data · valid alternative methods are allowed</text>
+<text x="83" y="196" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#52687A" data-owner="guard_card">Structured JSON · think=false · temperature=0 · seed=42 · configurable model and context</text>
+<text x="58" y="319" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">VERDICT / FIRST-ERROR STAGE</text>
+<text x="648" y="319" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449">WHOLE-ANSWER RUBRIC STAGE</text>
+<text x="127" y="371" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="verdict_data">Verdict DATA fields</text>
+<text x="88" y="399" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="verdict_data">question_text</text>
+<text x="88" y="423" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="verdict_data">reference_answer</text>
+<text x="88" y="447" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="verdict_data">rubric</text>
+<text x="88" y="471" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="verdict_data">student_answer</text>
+<text x="88" y="495" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#52687A" data-owner="verdict_data">skill_ids</text>
+<text x="717" y="371" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="level_data">Rubric DATA fields</text>
+<text x="678" y="399" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_data">question_text · reference_answer</text>
+<text x="678" y="423" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_data">reference_solution · rubric</text>
+<text x="678" y="447" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_data">student_answer · target_skill_id</text>
+<text x="678" y="471" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_data">rubric_version</text>
+<text x="678" y="495" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_data">achievement_levels: definitions 0–4</text>
+<text x="127" y="636" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="verdict_prompt">Instructions + guidance + DATA</text>
+<text x="88" y="664" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="verdict_prompt">engine.make_payload + case_schema</text>
+<text x="717" y="636" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="level_prompt">Rubric instructions + DATA</text>
+<text x="678" y="664" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_prompt">assess_level + Proposal schema</text>
+<text x="127" y="816" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="verdict_out">Expected model proposal</text>
+<text x="88" y="844" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="verdict_out">steps[]:</text>
+<text x="88" y="868" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="verdict_out">evidence · description · rubric_ids</text>
+<text x="88" y="892" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="verdict_out">decision · skill_errors</text>
+<text x="88" y="916" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="verdict_out">final_answer_quote: exact student text</text>
+<text x="717" y="816" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" fill="#183449" data-owner="level_out">Expected model proposal</text>
+<text x="678" y="844" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_out">observed_level: integer 0–4 or null</text>
+<text x="678" y="868" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_out">rationale: short Vietnamese reason</text>
+<text x="678" y="892" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="400" fill="#52687A" data-owner="level_out">evidence: exact student quotations</text>
+<rect x="342.7875" y="736.625" width="124.42500000000001" height="24.5" rx="3" fill="white"/>
+<text x="405" y="748" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">Ollama / JSON</text>
+<rect x="932.7875" y="736.625" width="124.42500000000001" height="24.5" rx="3" fill="white"/>
+<text x="995" y="748" dominant-baseline="central" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#52687A">Ollama / JSON</text>
+<text x="97" y="1115.0" dominant-baseline="central" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#183449" data-owner="distinction">Python validates both outputs. Exam-quality rubric C1–C4 is separate from answer grading.</text>
+</svg>

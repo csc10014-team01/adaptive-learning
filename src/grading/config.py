@@ -19,6 +19,8 @@ class GradingConfig(BaseModel):
     num_predict: int = Field(default=1200, ge=160, le=8192)
     num_ctx: int = Field(default=8192, ge=1024, le=32768)
     max_repairs: int = Field(default=1, ge=0, le=1)
+    rubric_enabled: bool = True
+    rubric_num_predict: int = Field(default=600, ge=160, le=2048)
     capacity: int = Field(default=4, ge=1, le=32)
     db_path: Path = ROOT / "data/runtime/grading.db"
     debug_enabled: bool = False
@@ -74,6 +76,8 @@ class GradingConfig(BaseModel):
             "num_predict": "GRADING_NUM_PREDICT",
             "num_ctx": "GRADING_NUM_CTX",
             "max_repairs": "GRADING_MAX_REPAIRS",
+            "rubric_enabled": "GRADING_RUBRIC_ENABLED",
+            "rubric_num_predict": "GRADING_RUBRIC_NUM_PREDICT",
             "capacity": "GRADING_QUEUE_CAPACITY",
             "db_path": "GRADING_DB",
             "debug_enabled": "GRADING_DEBUG",

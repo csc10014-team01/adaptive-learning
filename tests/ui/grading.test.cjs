@@ -106,6 +106,27 @@ async function run() {
     h.state.editors[0].editor.value += 'changed'; assert.notEqual(h.body().idempotency_key, a.idempotency_key); passed++;
   }
   {
+    const h = harness(); await h.load(); const previous = h.body();
+    await h.nodes['new-attempt'].fire('click');
+    const next = h.body();
+    assert.ok(next.attempt_id);
+    assert.notEqual(next.idempotency_key, previous.idempotency_key);
+    assert.equal(h.body().attempt_id, next.attempt_id);
+    assert.deepEqual(next.answers, previous.answers);
+    passed++;
+  }
+  {
+    const h = harness(); const result = job();
+    result.metadata.assessment = {state: 'pending'};
+    h.render(result); assert.equal(h.state.busy, true);
+    result.metadata.assessment = {state: 'applied', used_questions: 1, total_questions: 2};
+    result.result.submissions[0].rubric_assessment = {status: 'ASSESSED', observed_level: 3, rationale: 'Lỗi tính cục bộ.'};
+    h.render(result); assert.equal(h.state.busy, false);
+    assert.match(h.nodes.status.textContent, /Đã cập nhật từ 1\/2 câu/);
+    assert.match(h.nodes.results.textContent, /Mức đạt: 3\/4/);
+    passed++;
+  }
+  {
     const h = harness(); await h.load(); h.responses.push({status: 202, body: job('QUEUED')});
     await h.nodes.start.fire('click'); assert.equal(h.requests[0].url, '/api/v1/grading/jobs');
     assert.equal(h.requests[0].headers.Authorization, 'Bearer synthetic-token');

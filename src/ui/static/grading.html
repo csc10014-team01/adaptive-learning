@@ -74,6 +74,8 @@
           <div id="answer-editors"><p class="empty">Chọn đề đã duyệt để nhập bài làm.</p></div>
         <p class="hint">Mỗi câu cần một bản ghi. Ô bài làm trống được hiểu là học sinh để trống câu đó.</p>
         <button id="start" class="primary" type="button" disabled>Bắt đầu chấm bài ✨</button>
+        <button id="new-attempt" class="secondary" type="button" disabled>Bắt đầu lượt làm mới</button>
+        <p class="hint">Gửi lại cùng bài sẽ mở kết quả đã lưu. Chọn lượt làm mới khi học sinh thực sự làm lại.</p>
         <p id="retry-hint" class="hint"></p>
       </section>
       <section class="panel card output" aria-busy="false" id="output">
@@ -89,7 +91,7 @@
         <p id="feedback" hidden></p>
       </section>
     </div>
-    <footer>MIRA · Chỉ đánh giá đến lỗi đầu tiên được chấp nhận trong mỗi câu. Các bước phía sau chưa được đánh giá.</footer>
+    <footer>MIRA · Phản hồi chỉ ra lỗi đầu tiên. Mức đạt 0–4 được đánh giá riêng trên toàn bộ bài làm; đây không phải điểm thành phần.</footer>
     </main>
   </div>
   <svg class="ic-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
