@@ -44,7 +44,7 @@ def test_ui_assets_are_public_but_do_not_embed_credentials_or_profiles():
         for element_id in ("cf-student", "view-profile", "view-config", "view-draft", "view-grading"):
             assert f'id="{element_id}"' in page.text
         assert 'id="nav-grading" href="/grading"' in page.text
-        assert 'id="nav-dashboard" role="link" aria-disabled="true"' in page.text
+        assert 'id="nav-dashboard" href="#/dashboard"' in page.text
         assert 'aria-describedby="gr-actions-unavailable" disabled' in page.text
         assets = TeacherAssets()
         assets.feed(page.text)
@@ -107,7 +107,33 @@ def test_ui_config_requires_teacher_access_and_exposes_no_secrets():
                                    "generation_timeout_seconds": 180}
         assert TOKEN not in response.text
         # UI routes do not alter the published business API inventory.
-        assert len(client.get("/openapi.json").json()["paths"]) == 14
+        assert len(client.get("/openapi.json").json()["paths"]) == 15
+
+
+def test_dashboard_auth_filters_and_read_without_starting_grading(tmp_path):
+    from src.grading.config import GradingConfig
+
+    grading_db = tmp_path / "grading.db"
+    app = create_app(backend="fake", teacher_token=TOKEN,
+                     grading_config=GradingConfig(db_path=grading_db))
+    with TestClient(app) as client:
+        assert client.get("/api/v1/dashboard").status_code == 401
+        assert client.get("/api/v1/dashboard", headers={"Authorization": "Bearer wrong"}).status_code == 403
+        assert client.get("/api/v1/dashboard?period=month", headers=HEADERS).status_code == 422
+        assert client.get("/api/v1/dashboard?grade_level=oops", headers=HEADERS).status_code == 422
+        result = client.get("/api/v1/dashboard", headers=HEADERS)
+        assert result.status_code == 200, result.text
+        body = result.json()
+        assert body["total_students"] == len(client.get("/api/v1/students", headers=HEADERS).json()["items"])
+        assert body["assigned_students"] == body["completed_students"] == 0
+        assert body["automatic_assessment"] is False
+        assert len(body["daily_completions"]) == 7
+        assert result.headers["cache-control"] == "no-store"
+        assert not grading_db.exists()
+        assert app.state.grading.thread is None
+        empty = client.get("/api/v1/dashboard?grade_level=12&period=last_week", headers=HEADERS).json()
+        assert empty["total_students"] == empty["support_students"] == 0
+        assert empty["weak_skills"] == empty["attention_students"] == []
 
 
 def test_local_demo_can_select_real_sample_profiles_plan_and_generate():

@@ -199,6 +199,28 @@ class GradingStore(AssessmentStore):
             return {(eid, rev): (state, json.loads(request), json.loads(result))
                     for eid, rev, state, request, result in rows}
 
+    def assignment_completions(self) -> dict:
+        """First successful grading per assigned revision; retries count once.
+
+        Dashboard reads must not create a database or start the grading worker.
+        """
+        if not self.path.exists():
+            return {}
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='grading_jobs'").fetchone():
+                return {}
+            rows = db.execute("""SELECT metadata_json FROM grading_jobs
+                WHERE state='COMPLETED'
+                  AND json_extract(metadata_json, '$.mode')='approved_snapshot'""")
+            completions = {}
+            for (body,) in rows:
+                metadata = json.loads(body)
+                key = (metadata["student_id"], metadata["test_id"], metadata["exam_revision"])
+                completed = datetime.fromisoformat(metadata["finished_at"])
+                if key not in completions or completed < completions[key]:
+                    completions[key] = completed
+            return completions
+
     def list_jobs(self, exam_id=None, limit=20):
         where = " WHERE json_extract(metadata_json, '$.mode')='approved_snapshot' AND json_extract(metadata_json, '$.test_id')=?" if exam_id else ""
         parameters = (exam_id, limit) if exam_id else (limit,)

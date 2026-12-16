@@ -34,6 +34,7 @@ from src.api.data_adapter import (
     StaticDataAdapter,
 )
 from src.api.exam_history import exam_history
+from src.api.dashboard import Period, dashboard
 from src.api.exam_store import SQLiteExamStore
 from src.api.schemas import (
     ApiError,
@@ -76,6 +77,7 @@ from src.grading.config import GradingConfig
 from src.grading.qwen_client import QwenClient as GradingQwenClient
 from src.grading.routes import mount_grading
 from src.grading.service import GradingService
+from src.grading.rubric import RUBRIC_VERSION
 
 logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
@@ -317,6 +319,21 @@ def create_app(
         if api.state.profile_source == "m3":
             return api.state.grading.store.apply_pcm(student)
         return student
+
+    @router.get("/dashboard")
+    def teacher_dashboard(
+        data: Annotated[StaticDataAdapter, Depends(get_data)],
+        grade_level: Annotated[int | None, Query(ge=1, le=12)] = None,
+        period: Period = "this_week",
+    ):
+        result = dashboard(data, api.state.exams, api.state.grading.store, current_profile,
+                           grade_level=grade_level, period=period)
+        result["automatic_assessment"] = (
+            api.state.profile_source == "m3" and api.state.pcm_registry is not None
+            and api.state.pcm_registry.rubric_version == RUBRIC_VERSION
+            and api.state.grading.config.rubric_enabled
+        )
+        return result
 
     @router.get("/students/{student_id}/exam-history")
     def student_exam_history(

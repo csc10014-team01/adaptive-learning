@@ -806,6 +806,9 @@ function handleRoute() {
     if (!(error instanceof URIError)) throw error;
     route = {name: "dashboard"};
   }
+  const openSupport = roster.openSupport && route.name === "students" && view.current === "dashboard";
+  roster.openSupport = false;
+  if (view.current !== route.name && !openSupport) resetDashboard();
   showView(route.name, route.studentId);
   if (route.name === "config") {
     const selected = state.students.find((student) => student.student_id === (route.studentId || cf.studentId));
@@ -814,8 +817,8 @@ function handleRoute() {
   }
   if (route.name === "review") return;
   if (!route.studentId) {
-    if (route.name === "students") loadRosterDetails(state.students);
-    if (route.name === "dashboard") loadRosterDetails(dashboardStudents().slice(0, 4));
+    if (route.name === "students") openRoster(openSupport);
+    if (route.name === "dashboard") loadDashboard();
     return;
   }
   if (!state.connected) { showFull("forbidden", "Hãy kết nối bằng teacher token để tiếp tục."); return; }
@@ -826,21 +829,54 @@ function handleRoute() {
 window.addEventListener("hashchange", handleRoute);
 setTimeout(handleRoute, 0);
 
-const roster = {tab: "all", page: 1, pageSize: 10, details: new Map(), pending: 0};
+const roster = {openSupport: false, tab: "all", page: 1, pageSize: 10, details: new Map(), pending: 0};
+const dashboardState = {seq: 0, data: null, loading: false, error: "", key: null};
 const tabLabels = {all: "Tất cả học sinh", support: "Cần hỗ trợ", incomplete: "Chưa đủ dữ liệu"};
 const abilityLabels = {support: "Cần hỗ trợ", achieved: "Đạt yêu cầu", unknown: "Chưa đánh giá"};
 const foldSearch = (value) => value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").trim();
 
-function dashboardStudents() {
-  const grade = $("dashboard-grade").value;
-  return state.students.filter((student) => !grade || String(student.grade_level) === grade);
+function resetDashboard() {
+  ++dashboardState.seq;
+  Object.assign(dashboardState, {data: null, loading: false, error: "", key: null});
 }
 
-function studentMetrics(student) {
+function renderSummary() {
+  if (view.current === "students") renderRoster();
+  else renderDashboard();
+}
+
+async function loadDashboard() {
+  if (!state.connected) return;
+  const query = new URLSearchParams({period: $("dashboard-period").value || "this_week"});
+  const grade = $(view.current === "students" ? "student-grade" : "dashboard-grade").value;
+  if (grade) query.set("grade_level", grade);
+  const key = query.toString();
+  if (dashboardState.loading && dashboardState.key === key) return;
+  const seq = ++dashboardState.seq;
+  if (dashboardState.key !== key) dashboardState.data = null;
+  Object.assign(dashboardState, {loading: true, error: "", key});
+  renderSummary();
+  try {
+    const data = await api(`/api/v1/dashboard?${query}`);
+    if (seq !== dashboardState.seq) return;
+    dashboardState.data = data;
+  } catch (err) {
+    if (seq !== dashboardState.seq) return;
+    if (isAuthError(err)) { handleLoadError(err); return; }
+    dashboardState.error = `Không tải được dashboard. ${err.message} Bấm Làm mới để thử lại.`;
+  } finally {
+    if (seq === dashboardState.seq) {
+      dashboardState.loading = false;
+      renderSummary();
+    }
+  }
+}
+
+function studentMetrics(student, support) {
   const profile = roster.details.get(student.student_id);
   if (!profile) {
     const full = student.data_status == null ? null : student.data_status === "sufficient";
-    return {full, weak: [], ability: "unknown", completed: null};
+    return {full, ability: support ? "support" : "unknown", completed: null};
   }
   const skills = state.topics.filter((topic) => topic.grade_level === student.grade_level).flatMap((topic) => topic.skills);
   const records = new Map(profile.skill_mastery.map((skill) => [skill.skill_id, skill]));
@@ -848,11 +884,9 @@ function studentMetrics(student) {
     const record = records.get(skill.skill_id);
     return record?.evidence_count >= MIN_EVIDENCE && Number.isFinite(record.mastery_score);
   });
-  // Use the default planner's mastery target for the roster summary.
-  const weak = assessed.filter((skill) => records.get(skill.skill_id).mastery_score < 2);
   const full = skills.length ? assessed.length === skills.length : student.data_status === "sufficient";
-  const ability = weak.length ? "support" : full && assessed.length ? "achieved" : "unknown";
-  return {full, weak, ability, completed: profile.learning_history.length};
+  const ability = support ? "support" : dashboardState.data && full && assessed.length ? "achieved" : "unknown";
+  return {full, ability, completed: profile.learning_history.length};
 }
 
 async function loadRosterDetails(students) {
@@ -899,15 +933,63 @@ function rosterRow(student, metrics, dashboard) {
 }
 
 function renderDashboard() {
-  const students = dashboardStudents();
-  $("dashboard-total").textContent = state.connected ? students.length : "--";
-  $("dashboard-rows").replaceChildren(...students.slice(0, 4).map((student) => rosterRow(student, studentMetrics(student), true)));
+  const data = dashboardState.data;
+  $("dashboard-total").textContent = data?.total_students ?? "--";
+  $("dashboard-completed").textContent = data ? `${data.completed_students} / ${data.assigned_students}` : "-- / --";
+  $("dashboard-support").textContent = data?.support_students ?? "--";
+  $("dashboard-refresh").disabled = !state.connected || dashboardState.loading;
+  $("view-dashboard").setAttribute("aria-busy", String(dashboardState.loading));
+  const status = $("dashboard-status");
+  status.textContent = dashboardState.error || (dashboardState.loading ? "Đang cập nhật dashboard…" : "");
+  status.hidden = !status.textContent;
+  status.setAttribute("role", dashboardState.error ? "alert" : "status");
+  $("dashboard-assessment-note").hidden = !data || data.automatic_assessment;
+
+  const rows = $("dashboard-rows");
+  rows.replaceChildren(...(data?.attention_students || []).slice(0, 4).map((student) =>
+    rosterRow(student, {weak: student.weak_skills}, true)));
+  if (!rows.children.length) {
+    const row = el("tr");
+    const cell = el("td", data ? "Chưa có học sinh cần hỗ trợ theo dữ liệu đánh giá hiện tại." :
+      dashboardState.loading ? "Đang tải dữ liệu đánh giá…" : state.connected ? "Chưa tải được dữ liệu đánh giá." : "Kết nối để tải dashboard.", "muted");
+    cell.colSpan = 4; row.append(cell); rows.append(row);
+  }
+  const progress = $("dashboard-progress");
+  progress.replaceChildren();
+  const counts = data?.daily_completions || [];
+  const maximum = Math.max(1, ...counts.map((day) => day.students));
+  const labels = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
+  counts.forEach((day, index) => {
+    const column = el("div", null, "dashboard-day");
+    column.setAttribute("role", "listitem");
+    column.setAttribute("aria-label", `${labels[index]}, ${day.date}: ${day.students} học sinh`);
+    const track = el("div", null, "dashboard-column");
+    track.setAttribute("aria-hidden", "true");
+    const fill = el("i"); fill.style.height = `${day.students / maximum * 100}%`; track.append(fill);
+    column.append(el("strong", day.students), track, el("span", labels[index]), el("small", day.date.slice(5).split("-").reverse().join("/")));
+    progress.append(column);
+  });
+  $("dashboard-week").textContent = data
+    ? `Số học sinh có bài được chấm xong mỗi ngày · ${data.start_date} – ${data.end_date}`
+    : "Số học sinh có bài được chấm xong mỗi ngày";
+  const skills = $("dashboard-skills");
+  skills.replaceChildren();
+  for (const skill of data?.weak_skills || []) {
+    const row = el("div", null, "dashboard-skill");
+    const bar = el("div", null, "fg-mbar");
+    bar.setAttribute("aria-hidden", "true");
+    const percent = data.total_students ? skill.students / data.total_students * 100 : 0;
+    const fill = el("i"); fill.style.width = `${percent}%`; bar.append(fill);
+    row.append(el("span", `${skill.name} · ${skill.students} học sinh (${percent.toLocaleString("vi-VN", {maximumFractionDigits: 1})}%)`), bar); skills.append(row);
+  }
+  if (data && !data.weak_skills.length) skills.append(el("p", "Chưa ghi nhận kỹ năng cần củng cố có đủ bằng chứng.", "muted"));
   const updated = $("dashboard-updated");
-  const date = state.studentsUpdatedAt;
+  const date = data ? new Date(data.updated_at) : null;
   updated.hidden = !date;
   if (!date) return;
-  const time = date.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
-  const day = date.toLocaleDateString("vi-VN", {day: "2-digit", month: "2-digit", year: "numeric"});
+  const timeZone = "Asia/Ho_Chi_Minh";
+  const time = date.toLocaleTimeString("vi-VN", {timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
+  const day = date.toLocaleDateString("vi-VN", {timeZone, day: "2-digit", month: "2-digit", year: "numeric"});
   updated.textContent = `Cập nhật gần nhất: ${time} · ${day}`;
 }
 
@@ -943,13 +1025,16 @@ function renderPagination(total) {
 }
 
 function renderRoster() {
-  renderDashboard();
-  const items = state.students.map((student) => ({student, metrics: studentMetrics(student)}));
+  const grade = $("student-grade").value;
+  const attention = dashboardState.data?.attention_students || [];
+  const supportIds = new Set(attention.map(student => student.student_id));
+  const items = state.students.filter(student => !grade || grade === String(student.grade_level))
+    .map(student => ({student, metrics: studentMetrics(student, supportIds.has(student.student_id))}));
   const counts = {
     all: items.length,
     full: items.filter(({metrics}) => metrics.full === true).length,
     incomplete: items.filter(({metrics}) => metrics.full === false).length,
-    support: items.filter(({metrics}) => metrics.ability === "support").length,
+    support: dashboardState.data?.support_students ?? "--",
   };
   const completenessReady = state.connected && counts.full + counts.incomplete === counts.all;
   $("students-total").textContent = state.connected ? counts.all : "--";
@@ -957,8 +1042,16 @@ function renderRoster() {
   $("students-incomplete").textContent = completenessReady ? counts.incomplete : "--";
   const status = $("roster-status");
   const failed = [...roster.details.values()].includes(null);
-  status.hidden = !roster.pending && !failed;
-  status.textContent = roster.pending ? "Đang tải dữ liệu hồ sơ…" : "Một số hồ sơ chưa tải được.";
+  status.hidden = !roster.pending && !failed && !dashboardState.loading && !dashboardState.error;
+  status.textContent = dashboardState.error ? "Không tải được danh sách cần hỗ trợ. " :
+    dashboardState.loading ? "Đang tải dữ liệu đánh giá…" :
+    roster.pending ? "Đang tải dữ liệu hồ sơ…" : "Một số hồ sơ chưa tải được.";
+  if (dashboardState.error) {
+    const retry = el("button", "Thử lại");
+    retry.type = "button";
+    retry.addEventListener("click", loadDashboard);
+    status.append(retry);
+  }
 
   for (const tab of $("student-tabs").querySelectorAll("button")) {
     const key = tab.dataset.filter;
@@ -966,13 +1059,12 @@ function renderRoster() {
     tab.setAttribute("aria-pressed", String(roster.tab === key));
   }
   const query = foldSearch($("student-search").value);
-  const grade = $("student-grade").value;
   const ability = $("student-ability").value;
   const completeness = $("student-completeness").value;
-  const matches = items.filter(({student, metrics}) =>
-    (roster.tab !== "support" || metrics.ability === "support") &&
+  const source = roster.tab === "support"
+    ? attention.map(student => ({student, metrics: studentMetrics(student, true)})) : items;
+  const matches = source.filter(({student, metrics}) =>
     (roster.tab !== "incomplete" || metrics.full === false) &&
-    (!grade || grade === String(student.grade_level)) &&
     (!ability || ability === metrics.ability) &&
     (!completeness || metrics.full === (completeness === "full")) &&
     (!query || [student.student_name, student.student_id].some((text) => foldSearch(text).includes(query))));
@@ -981,7 +1073,9 @@ function renderRoster() {
   const tbody = $("student-rows");
   tbody.replaceChildren(...matches.slice(start, start + roster.pageSize).map(({student, metrics}) => rosterRow(student, metrics, false)));
   if (!matches.length) {
-    const cell = el("td", state.connected ? "Không có học sinh phù hợp." : "Kết nối để tải danh sách học sinh.", "muted");
+    const waiting = roster.tab === "support" && !dashboardState.data && state.connected;
+    const cell = el("td", waiting ? (dashboardState.loading ? "Đang tải…" : "Chưa tải được dữ liệu.") :
+      state.connected ? "Không có học sinh phù hợp." : "Kết nối để tải danh sách học sinh.", "muted");
     cell.colSpan = 6;
     const row = el("tr");
     row.append(cell);
@@ -989,7 +1083,21 @@ function renderRoster() {
   }
 }
 
+function openRoster(openSupport = false) {
+  roster.tab = openSupport ? "support" : "all";
+  $("student-grade").value = openSupport ? $("dashboard-grade").value : "";
+  for (const id of ["student-search", "student-ability", "student-completeness"]) $(id).value = "";
+  roster.details = new Map();
+  roster.pending = 0;
+  roster.page = 1;
+  if (!openSupport || (!dashboardState.data && !dashboardState.loading)) loadDashboard();
+  renderRoster();
+  loadRosterDetails(state.students);
+}
+
 function resetRoster() {
+  resetDashboard();
+  roster.openSupport = false;
   roster.details = new Map();
   roster.pending = 0;
   roster.page = 1;
@@ -1001,9 +1109,9 @@ function resetRoster() {
     for (const grade of grades) control.add(new Option(`Lớp ${grade}`, String(grade)));
     control.value = grades.includes(Number(previous)) ? previous : "";
   }
-  renderRoster();
-  if (view.current === "students") loadRosterDetails(state.students);
-  else loadRosterDetails(dashboardStudents().slice(0, 4));
+  renderDashboard();
+  if (view.current === "students") openRoster();
+  else if (view.current === "dashboard") loadDashboard();
 }
 
 function applyFilters() {
@@ -1017,11 +1125,22 @@ $("student-tabs").addEventListener("click", (event) => {
   applyFilters();
 });
 $("student-search").addEventListener("input", applyFilters);
-for (const id of ["student-grade", "student-ability", "student-completeness"]) $(id).addEventListener("change", applyFilters);
-$("dashboard-grade").addEventListener("change", () => {
-  renderDashboard();
-  loadRosterDetails(dashboardStudents().slice(0, 4));
+$("student-grade").addEventListener("change", () => {
+  roster.page = 1;
+  return loadDashboard();
 });
+for (const id of ["student-ability", "student-completeness"]) $(id).addEventListener("change", applyFilters);
+for (const id of ["dashboard-grade", "dashboard-period"]) $(id).addEventListener("change", loadDashboard);
+$("dashboard-refresh").addEventListener("click", loadDashboard);
+$("dashboard-all-support").addEventListener("click", () => {
+  roster.openSupport = true;
+});
+function refreshVisibleDashboard() {
+  if (view.current === "dashboard" && !document.hidden && state.connected) loadDashboard();
+}
+window.addEventListener("focus", refreshVisibleDashboard);
+document.addEventListener("visibilitychange", refreshVisibleDashboard);
+setInterval(refreshVisibleDashboard, 30000);
 window.addEventListener("teacher-session-change", () => {
   resetRoster();
   if (view.studentId || view.current === "config") handleRoute();
