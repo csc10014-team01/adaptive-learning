@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from src.grading.config import GradingConfig
+from src.grading.config import ROOT, GradingConfig
 from src.grading.descriptions import (
     FALLBACK_DESCRIPTION,
     FALLBACK_RATIONALE,
@@ -22,7 +22,7 @@ class MockQwen:
 
 
 def config():
-    return GradingConfig(db_path="D:/pytest_tmp_mira/grading.db")
+    return GradingConfig(db_path=ROOT / ".pytest_tmp_mira" / "grading.db")
 
 
 def test_vietnamese_description_does_not_call_qwen():
