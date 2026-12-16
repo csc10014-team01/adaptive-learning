@@ -6,6 +6,24 @@ const state = {token: "", connected: false, busy: false, loadingExam: false, exa
   studentNames: new Map()};
 let connecting = false;
 let studentNamesPromise = null;
+const ENGLISH_RATIONALE_WORDS = new Set([
+  "student", "answer", "correctly", "identifies", "problem", "applies", "factorial",
+  "formula", "solution", "concise", "directly", "addresses", "mathematical", "requirement",
+  "matches", "reference", "reasoning", "valid", "complete", "without", "significant",
+  "errors", "recognized", "each", "match", "between", "teams", "calculated", "number",
+  "possible", "pairs", "approach", "counts", "twice", "once", "half", "correct", "method",
+  "incorrect", "because", "account", "duplication", "leading", "overcount", "partially",
+  "lacks", "key", "adjustment",
+]);
+const ENGLISH_RATIONALE_FALLBACK = "Chưa có nhận xét tiếng Việt cho câu này.";
+
+function clearlyEnglishRationale(text) {
+  if (typeof text !== "string") return false;
+  const words = new Set((text.toLowerCase().match(/[a-z]+/g) || []));
+  let matches = 0;
+  for (const word of ENGLISH_RATIONALE_WORDS) if (words.has(word)) matches++;
+  return matches >= 2;
+}
 
 function node(tag, text, className) {
   const result = document.createElement(tag);
@@ -242,7 +260,8 @@ function render(envelope) {
     if (level) {
       section.append(node("p", level.status === "ASSESSED" ?
         `Mức đạt: ${level.observed_level}/4` : "Chưa xác định được mức đạt."));
-      if (level.rationale) section.append(node("p", level.rationale));
+      if (level.rationale) section.append(node("p", clearlyEnglishRationale(level.rationale) ?
+        ENGLISH_RATIONALE_FALLBACK : level.rationale));
     }
     const progress = m.questions.find(q => q.question_id === submission.question_id);
     if (progress) {

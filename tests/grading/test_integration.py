@@ -70,6 +70,70 @@ def correct_transport(path, payload, timeout):
     )
 
 
+def test_english_rationale_and_step_rewrite_once_and_persist_on_reopen(tmp_path, payload):
+    calls = []
+
+    def transport(path, request, timeout):
+        calls.append(request)
+        properties = request.get("format", {}).get("properties", {})
+        if "observed_level" in properties:
+            data = json.loads(request["prompt"].split("\nDATA:\n")[-1])
+            return envelope({
+                "observed_level": 4,
+                "rationale": "Student answer correctly identifies the problem and applies the formula.",
+                "evidence": [data["student_answer"]],
+            }, model=request["model"])
+        if "steps" in properties and "rationale" in properties:
+            request_data = json.loads(request["prompt"].split("\n", 1)[1])
+            rewritten = {
+                "steps": [
+                    {"step": item["step"], "description": "Học sinh thực hiện phép tính đã nêu."}
+                    for item in request_data["steps"]
+                ],
+                "rationale": "Bài làm xác định đúng yêu cầu và áp dụng công thức phù hợp.",
+            }
+            return envelope(rewritten, model=request["model"])
+        data = json.loads(request["prompt"].split("\nDATA:\n")[-1])
+        return envelope({
+            "steps": [{
+                "evidence": data["student_answer"],
+                "description": "Student multiplies the choices to get the result.",
+                "rubric_ids": [data["rubric"][0]["id"]],
+                "decision": "CORRECT",
+                "skill_errors": [],
+            }],
+            "final_answer_quote": data["reference_answer"],
+        }, model=request["model"])
+
+    single_question = copy.deepcopy(payload)
+    single_question["questions"] = single_question["questions"][:1]
+    single_question["answers"] = single_question["answers"][:1]
+    single_question["idempotency_key"] = "rationale-rewrite-integration"
+    app = setup_app(tmp_path, transport, settings={"rubric_enabled": True})
+
+    with TestClient(app, headers=HEADERS) as client:
+        job_id = post(client, single_question)
+        completed = wait_job(client, job_id)
+        reopened = client.get(f"/api/v1/grading/jobs/{job_id}", headers=HEADERS).json()
+
+    submission = completed["result"]["submissions"][0]
+    reopened_submission = reopened["result"]["submissions"][0]
+    rewrite_calls = [
+        call for call in calls
+        if {"steps", "rationale"} <= set(call.get("format", {}).get("properties", {}))
+    ]
+    assert len(rewrite_calls) == 1
+    assert len(calls) == 3
+    assert submission["answer"][0]["description"] == "Học sinh thực hiện phép tính đã nêu."
+    assert submission["rubric_assessment"]["rationale"] == (
+        "Bài làm xác định đúng yêu cầu và áp dụng công thức phù hợp."
+    )
+    assert submission["rubric_assessment"]["observed_level"] == 4
+    assert submission["grading_result"]["overall_result"] == "CORRECT"
+    assert reopened_submission["answer"] == submission["answer"]
+    assert reopened_submission["rubric_assessment"] == submission["rubric_assessment"]
+
+
 def wait_job(client, job_id, state="COMPLETED"):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:

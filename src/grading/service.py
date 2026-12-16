@@ -5,6 +5,7 @@ from threading import Event, RLock, Thread
 
 from src.api.data_adapter import ApiFailure
 from src.grading.adapter import normalize_request
+from src.grading.descriptions import rewrite_display_descriptions
 from src.grading.engine import (
     INCOMPLETE_REASON,
     exam_payload,
@@ -231,6 +232,12 @@ class GradingService:
             )
             if self.config.rubric_enabled:
                 row["rubric_assessment"] = assessment
+            rewrite_display_descriptions(
+                row["validation"].get("assessed_steps", []),
+                self.client,
+                self.config,
+                row.get("rubric_assessment"),
+            )
             rows.append(row)
             output = compact(context, rows)
             if self.stopping.is_set():
