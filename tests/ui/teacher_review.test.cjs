@@ -65,6 +65,7 @@ function harness(generator = 'qwen', withConfig = false, withDraft = false) {
     return result;
   }
   const document = {
+    addEventListener() {},
     getElementById: id => all().find(n => n.id === id) || null,
     createElement: tag => new Node(tag), createElementNS: (_, tag) => new Node(tag), createDocumentFragment: () => new Node('fragment'),
     querySelectorAll: selector => all().filter(n => n.classList.contains(selector.slice(1))),
@@ -73,7 +74,7 @@ function harness(generator = 'qwen', withConfig = false, withDraft = false) {
   const location = {hash: ''};
   const context = vm.createContext({document, window: {location, addEventListener() {}, scrollTo() {}}, location,
     history: {}, URLSearchParams, URL, Blob, AbortController, setTimeout, clearTimeout,
-    setInterval, clearInterval, console,
+    setInterval: (...args) => { const timer = setInterval(...args); timer.unref(); return timer; }, clearInterval, console,
     fetch: async (url, options) => {
       requests.push({url, ...options, body: options.body ? JSON.parse(options.body) : undefined});
       assert.ok(responses.length, `Unexpected HTTP call: ${url}`);
@@ -115,12 +116,14 @@ function harness(generator = 'qwen', withConfig = false, withDraft = false) {
     });
   }
   if (withConfig) {
+    state.connected = false;
     get('cf-questions').value = '4';
     get('cf-duration').value = '45';
     get('view-config').querySelectorAll = () => ['adaptive', 'default_blueprint'].map(value => Object.assign(new Node('input'), {value}));
     context.Option = function (name, value) { return Object.assign(new Node('option'), {textContent: name, value}); };
     context.setTimeout = (callback, delay) => delay === 0 ? null : setTimeout(callback, delay);
     vm.runInContext(fs.readFileSync(path.join(root, 'src/ui/static/views.js'), 'utf8'), context);
+    state.connected = true;
     viewsLoaded = true;
     state.students = [{student_id: 'S', student_name: 'Học sinh S', grade_level: 10}];
     state.topics = [{topic_id: 'combinatorics', grade_level: 10, skills: [{skill_id: 'A001', name: 'Quy tắc cộng'}]}];

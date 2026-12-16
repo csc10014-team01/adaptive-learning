@@ -192,6 +192,7 @@ Chạy **một application worker** cho dịch vụ grading. Khác với launche
 | Endpoint | Mục đích |
 |---|---|
 | `GET /api/v1/students` | Danh sách học sinh. |
+| `GET /api/v1/dashboard?period=this_week&grade_level=10` | Tổng hợp dashboard; `period` nhận `this_week`/`last_week`, bỏ `grade_level` để lấy tất cả lớp. |
 | `GET /api/v1/students/{id}/profile` | Hồ sơ kỹ năng và lịch sử sẵn có. |
 | `POST /api/v1/exams/plan` | Xem kế hoạch; không gọi Qwen và không lưu đề. |
 | `POST /api/v1/exams/generate` | Tạo và lưu đề nháp. |
@@ -204,6 +205,16 @@ Chạy **một application worker** cho dịch vụ grading. Khác với launche
 | `GET /api/v1/grading/jobs/{job_id}` | Xem tiến độ và kết quả từng câu đã lưu. |
 | `GET /api/v1/grading/jobs/{job_id}/result` | Lấy kết quả khi job đã `COMPLETED`. |
 | `PUT /api/v1/grading/jobs/{job_id}/pcm` | Xác nhận mức rubric; route chỉ được đăng ký khi có PCM registry. |
+
+Dashboard đọc hồ sơ kỹ năng hiện tại (gồm kết quả PCM đã lưu), đề đã duyệt/giao và các lượt chấm hoàn tất.
+“Hoàn thành ôn tập” là số học sinh đã chấm xong tất cả đề được giao trong tuần đã chọn / số học sinh được giao đề trong tuần đó.
+Biểu đồ đếm học sinh có bài được chấm xong mỗi ngày, kể cả bài giao từ tuần trước; mỗi học sinh chỉ tính một lần/ngày.
+Chấm lại cùng revision không tạo thêm lượt hoàn thành. Tuần tính từ thứ Hai đến Chủ nhật theo giờ Việt Nam.
+“Cần hỗ trợ”, kỹ năng cần củng cố và danh sách cần quan tâm dùng hồ sơ hiện tại, không lọc theo tuần:
+cùng tiêu chí planner (tối thiểu 3 bằng chứng/kỹ năng, mastery dưới 2/4).
+Các bài trong dữ liệu hồ sơ mẫu không có ngày giao/chấm chuẩn hóa nên không được tính vào tiến độ tuần.
+UI cập nhật khi mở dashboard, quay lại tab, bấm Làm mới hoặc mỗi 30 giây khi dashboard đang hiển thị.
+Cập nhật kỹ năng sau chấm cần cấu hình PCM như hướng dẫn ở trên; nếu chưa bật, dashboard hiển thị thông báo.
 
 Ví dụ body cho `/exams/plan` hoặc `/exams/generate` với hồ sơ mẫu `ST001`:
 
