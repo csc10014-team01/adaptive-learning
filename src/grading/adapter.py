@@ -27,6 +27,18 @@ def normalize_grading_reference(text):
 
     def atomic(part):
         part = part.strip()
+        # Same bounded, lossless base-1,000,000 representation as the preview
+        # UI. Never pick arbitrary numbers out of reference prose.
+        if re.fullmatch(r"[+-]?[0-9]{7,18}", part) and abs(int(part)) > 10**6:
+            number = abs(int(part))
+            chunks = []
+            while number:
+                number, remainder = divmod(number, 10**6)
+                chunks.append(remainder)
+            expression = str(chunks.pop())
+            for chunk in reversed(chunks):
+                expression = f"({expression}*1000000+{chunk})"
+            part = "-" + expression if part.startswith("-") else expression
         try:
             value(parse(part))
             return part
@@ -36,12 +48,7 @@ def normalize_grading_reference(text):
                 part, flags=re.IGNORECASE,
             )
             if match:
-                expression = match[1]
-                try:
-                    value(parse(expression))
-                    return expression
-                except (ValueError, SyntaxError, ZeroDivisionError, OverflowError, RecursionError):
-                    pass
+                return atomic(match[1])
             return None
 
     direct = atomic(text)
@@ -73,15 +80,47 @@ def context_with_primary(context, target_skill_id=None):
     if primary is None and len(context.skill_ids) == 1:
         (primary,) = context.skill_ids
     if primary is None:
+        if context.context_source == "default" and context.context_issue == "missing_primary_skill":
+            return context
         raise ValueError("Multi-skill grading context requires explicit target_skill_id")
     return QuestionContext.model_validate({**context.model_dump(), "target_skill_id": primary})
 
 
 def prepare_grading_review(exam, reviews):
-    """Bind explicitly reviewed grading data to the server-owned question text."""
+    """Prepare server defaults, optionally overridden by a teacher before approval."""
     from src.grading.engine import parse, value
 
     if reviews is None:
+        contexts = {}
+        try:
+            for question in exam.questions:
+                if question.grading_context is not None:
+                    contexts[question.question_id] = context_with_primary(
+                        question.grading_context, question.target_skill_id)
+                    continue
+                primary = question.target_skill_id
+                if primary is None and len(question.skill_ids) == 1:
+                    (primary,) = question.skill_ids
+                reference = normalize_grading_reference(question.answer.correct_answer)
+                descriptions = [step.explanation for step in question.step_solutions]
+                if not descriptions:
+                    descriptions = [question.answer.explanation]
+                contexts[question.question_id] = QuestionContext(
+                    question_id=question.question_id, question_text=question.content_latex,
+                    reference_answer=reference or question.answer.correct_answer,
+                    reference_status="supported" if reference is not None else "unsupported",
+                    reference_solution=question.answer.explanation,
+                    skill_ids=question.skill_ids, target_skill_id=primary, context_source="default",
+                    context_issue="missing_primary_skill" if primary is None else None,
+                    rubric=[{"id": f"R{i}", "description": description,
+                             "skill_ids": [primary] if primary is not None else question.skill_ids}
+                            for i, description in enumerate(descriptions, 1)],
+                )
+        except (ValueError, ValidationError) as exc:
+            raise ApiFailure(422, "INVALID_GRADING_REVIEW",
+                             "Không thể chuẩn bị tiêu chí chấm mặc định: " + str(exc)) from exc
+        for question in exam.questions:
+            question.grading_context = contexts[question.question_id]
         return
     ids = [review.question_id for review in reviews]
     if len(ids) != len(set(ids)) or set(ids) != {q.question_id for q in exam.questions}:
@@ -102,6 +141,7 @@ def prepare_grading_review(exam, reviews):
                     reference_solution=question.answer.explanation,
                     rubric=review.rubric,
                     skill_ids=question.skill_ids,
+                    context_source="teacher",
                 ),
                 question.target_skill_id,
             )

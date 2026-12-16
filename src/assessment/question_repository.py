@@ -581,3 +581,24 @@ def get_question_template_by_id(DB_PATH, template_id) -> dict | None:
     finally:
         if conn is not None:
             conn.close()
+
+def print_question(DB_PATH: str, question_name: str):
+    question = get_question(DB_PATH, question_name)
+    answer_name = "A" + question_name[1:]  # Assuming answer_id is derived from question_id
+    answer = get_answer(DB_PATH, answer_name)
+    if not question:
+        print(f"Question not found: {question_name}")
+        return
+
+    print(f"Question ID: {question['question_id']}")
+    print(f"Difficulty: {question['difficulty']}")
+    print(f"Content: {question['content']}")
+    print(f"Answer: {answer['correct_answer']}")
+    print(f"Explanation: {answer['explaination']}")
+    print("Parts:")
+    for part in question.get("part", []):
+        print(f"  Part ID: {part['part_id']}, Label: {part['label']}, Content: {part['content']}")
+    print("Skills:")
+    for skill in question.get("skills", []):
+        print(f"  Skill ID: {skill}")
+    print(f"Main Skill: {question.get('main_skill')}")

@@ -292,7 +292,7 @@ function renderExam(exam) {
     const steps = element("ol");
     for (const step of question.step_solutions) steps.append(element("li", `${step.explanation} (${step.score} điểm)`));
     answer.append(steps, element("h4", "Rubric"));
-    const rubric = element("ul"); for (const item of question.rubric) rubric.append(element("li", `${item.criteria} (${item.sub_score} điểm)`));
+    const rubric = element("ul"); for (const item of question.rubric) rubric.append(element("li", `${item.criteria} (${item.sub_score} điểm dự kiến)`));
     answer.append(rubric, warnings(question.validation.review_notes)); details.append(answer); article.append(details);
     const actions = element("div", null, "review-actions");
     if (exam.status === "pending_teacher_review") {

@@ -39,6 +39,15 @@ def mount_grading(app, require_teacher):
             )
         return envelope
 
+    @router.post("/jobs/{job_id}/assessment/retry")
+    def retry_assessment(job_id: str, request: Request):
+        service = request.app.state.grading
+        service.start()
+        saved = service.store.get(job_id)
+        if saved["metadata"]["state"] != "COMPLETED":
+            raise ApiFailure(409, "PCM_JOB_NOT_READY", "Grading must complete before updating the assessment")
+        return service.finalize(job_id)
+
     def confirm_pcm(job_id: str, payload: Review, request: Request):
         state = request.app.state
         if state.pcm_registry is None or state.profile_source != "m3":

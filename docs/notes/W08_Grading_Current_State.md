@@ -1,5 +1,13 @@
 # AI grading integration — current state / changelog
 
+## Update 2026-12-16 — Automatic rubric and cumulative PCM
+
+The current integration adds server-default grading contexts, whole-answer
+levels, attempt deduplication and automatic cumulative skill updates. Teacher
+review is optional. See [the current handoff](../report/Automatic_Assessment_Implementation.md)
+and [ADR-005](../decisions/ADR-005-automatic-rubric-cumulative-assessment.md).
+The dated entries below retain their original historical scope and measurements.
+
 Date: **2026-11-20 (Asia/Saigon)**. Owner: **Phạm Yến Trân — AI & Algorithm Lead**.
 
 ## Integration W08-2026-11-20-v1

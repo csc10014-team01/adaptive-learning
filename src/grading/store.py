@@ -3,7 +3,7 @@
 import hashlib
 import json
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -11,8 +11,10 @@ from uuid import uuid4
 from src.api.data_adapter import ApiFailure
 from src.grading.engine import GRADING_REVISION
 from src.grading.pcm import assess
+from src.grading.assessment_store import AssessmentStore, attempt_identity, initialize_assessment
+from src.grading.rubric import RUBRIC_VERSION
 
-INTEGRATION_REVISION = "C03a-primary-skill-step0-v2"
+INTEGRATION_REVISION = "automatic-rubric-cumulative-pcm-v1"
 
 
 def now():
@@ -36,10 +38,20 @@ def fingerprint(payload):
     for question in body.get("questions", []):
         if question.get("target_skill_id") is None:
             question.pop("target_skill_id", None)
+        if question.get("rubric_version") == RUBRIC_VERSION:
+            question.pop("rubric_version", None)
+        if question.get("context_source") == "legacy":
+            question.pop("context_source", None)
+        if question.get("reference_status") == "supported":
+            question.pop("reference_status", None)
+        if question.get("context_issue") is None:
+            question.pop("context_issue", None)
+    if body.get("attempt_id") is None:
+        body.pop("attempt_id", None)
     return hashlib.sha256(encode(body).encode("utf-8")).hexdigest()
 
 
-class GradingStore:
+class GradingStore(AssessmentStore):
     def __init__(self, path: Path):
         self.path = path
 
@@ -69,6 +81,7 @@ class GradingStore:
                 question_id TEXT NOT NULL, compact_json TEXT NOT NULL,
                 progress_json TEXT NOT NULL, PRIMARY KEY(job_id, question_id),
                 UNIQUE(job_id, position))""")
+            initialize_assessment(db)
 
     def confirm_pcm(self, job_id, review, registry):
         with self.connection() as db:
@@ -77,6 +90,8 @@ class GradingStore:
             if job is None:
                 raise ApiFailure(404, "GRADING_JOB_NOT_FOUND", "Unknown grading job.")
             context = json.loads(job["context_json"])
+            if context.get("assessment_parameters") is not None:
+                raise ApiFailure(409, "PCM_AUTOMATIC_ASSESSMENT", "This job uses automatic rubric levels; manual confirmation is disabled.")
             if job["state"] != "COMPLETED" or context["mode"] != "approved_snapshot":
                 raise ApiFailure(409, "PCM_JOB_NOT_READY", "A completed approved submission is required.")
             previous = db.execute("SELECT review, result FROM pcm_reviews WHERE job_id=?", (job_id,)).fetchone()
@@ -103,10 +118,14 @@ class GradingStore:
                 return profile
             rows = db.execute("SELECT result FROM pcm_reviews WHERE student_id=? ORDER BY submitted, job_id",
                               (profile.student_id,)).fetchall()
+            has_automatic = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='skill_assessments'").fetchone()
+            accumulated = self.accumulated_skills(db, profile.student_id) if has_automatic else {}
+            history = self.runtime_history(db, profile.student_id) if has_automatic else []
         latest = {}
         for row in rows:
             latest.update(json.loads(row["result"])["skills"])
-        if not latest:
+        latest.update(accumulated)
+        if not latest and not history:
             return profile
         profile = profile.model_copy(deep=True)
         for skill in profile.skill_mastery:
@@ -114,7 +133,34 @@ class GradingStore:
                 score = latest[skill.skill_id]
                 skill.mastery_score = score["mastery_score"]
                 skill.evidence_count = score["evidence_count"]
+        profile.assessment_details = {
+            skill.skill_id: latest.get(skill.skill_id, {"source": "initial_profile"})
+            for skill in profile.skill_mastery
+        }
+        existing_ids = {item.test_id for item in profile.learning_history}
+        profile.learning_history.extend(item for item in history if item.test_id not in existing_ids)
         return profile
+
+    def latest_snapshot_jobs(self, student_id: str) -> dict:
+        if not self.path.exists():
+            return {}
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='grading_jobs'").fetchone():
+                return {}
+            rows = db.execute("""
+                SELECT json_extract(metadata_json, '$.test_id'),
+                       json_extract(metadata_json, '$.exam_revision'),
+                       state, request_json, result_json
+                FROM grading_jobs WHERE rowid IN (
+                    SELECT MAX(rowid) FROM grading_jobs
+                    WHERE json_extract(metadata_json, '$.mode') = 'approved_snapshot'
+                      AND json_extract(metadata_json, '$.student_id') = ?
+                    GROUP BY json_extract(metadata_json, '$.test_id'),
+                             json_extract(metadata_json, '$.exam_revision')
+                )
+            """, (student_id,))
+            return {(eid, rev): (state, json.loads(request), json.loads(result))
+                    for eid, rev, state, request, result in rows}
 
     def list_jobs(self, exam_id=None, limit=20):
         where = " WHERE json_extract(metadata_json, '$.mode')='approved_snapshot' AND json_extract(metadata_json, '$.test_id')=?" if exam_id else ""
@@ -129,8 +175,9 @@ class GradingStore:
     def existing(self, key, request_hash):
         with self.connection() as db:
             row = db.execute(
-                "SELECT job_id, request_hash FROM grading_jobs WHERE idempotency_key=?",
-                (key,),
+                "SELECT job_id,request_hash FROM grading_jobs WHERE idempotency_key=? "
+                "UNION ALL SELECT job_id,request_hash FROM grading_request_keys WHERE idempotency_key=?",
+                (key, key),
             ).fetchone()
         if row is None:
             return None
@@ -147,8 +194,9 @@ class GradingStore:
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             previous = db.execute(
-                "SELECT job_id, request_hash FROM grading_jobs WHERE idempotency_key=?",
-                (payload.idempotency_key,),
+                "SELECT job_id,request_hash FROM grading_jobs WHERE idempotency_key=? "
+                "UNION ALL SELECT job_id,request_hash FROM grading_request_keys WHERE idempotency_key=?",
+                (payload.idempotency_key, payload.idempotency_key),
             ).fetchone()
             if previous:
                 if previous["request_hash"] != body_hash:
@@ -159,6 +207,20 @@ class GradingStore:
                     )
                 job_id = previous["job_id"]
             else:
+                attempt_id = signature = None
+                if context.mode == "approved_snapshot":
+                    attempt_id, signature = attempt_identity(payload, context)
+                    existing_attempt = db.execute(
+                        "SELECT fingerprint,job_id FROM grading_attempts WHERE student_id=? AND attempt_id=?",
+                        (context.student_id, attempt_id)).fetchone()
+                    if existing_attempt:
+                        if existing_attempt[0] != signature:
+                            raise ApiFailure(409, "GRADING_ATTEMPT_CONFLICT", "A saved attempt cannot be replaced with different answers or revision.")
+                        db.execute("INSERT INTO grading_request_keys VALUES (?,?,?)",
+                                   (payload.idempotency_key, body_hash, existing_attempt[1]))
+                        saved = db.execute("SELECT metadata_json,result_json FROM grading_jobs WHERE job_id=?",
+                                           (existing_attempt[1],)).fetchone()
+                        return {"metadata": json.loads(saved[0]), "result": json.loads(saved[1])}
                 active = db.execute(
                     "SELECT COUNT(*) FROM grading_jobs WHERE state IN ('QUEUED','RUNNING')"
                 ).fetchone()[0]
@@ -189,6 +251,8 @@ class GradingStore:
                                 "num_predict",
                                 "num_ctx",
                                 "max_repairs",
+                                "rubric_enabled",
+                                "rubric_num_predict",
                             },
                         ),
                         "think": False,
@@ -206,6 +270,12 @@ class GradingStore:
                     "provider_failures": 0,
                     "error_code": None,
                     "questions": [],
+                    "attempt_id": attempt_id,
+                    "assessment": {
+                        "state": "pending" if context.assessment_parameters else
+                                 ("not_configured" if context.mode == "approved_snapshot" else "not_requested"),
+                        "rubric_version": RUBRIC_VERSION,
+                    },
                 }
                 result = {
                     "test_id": context.test_id,
@@ -226,6 +296,9 @@ class GradingStore:
                         encode(result),
                     ),
                 )
+                if attempt_id:
+                    db.execute("INSERT INTO grading_attempts VALUES (?,?,?,?)",
+                               (context.student_id, attempt_id, signature, job_id))
         return self.get(job_id)
 
     def get(self, job_id):

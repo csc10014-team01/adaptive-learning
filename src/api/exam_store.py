@@ -1,6 +1,8 @@
 """Application-owned storage. Never writes generated drafts into canonical M3 tables."""
 
+import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from src.api.data_adapter import ApiFailure
@@ -69,6 +71,18 @@ class SQLiteExamStore:
         if row is None:
             raise ApiFailure(404, "EXAM_REVISION_NOT_FOUND", "Không tìm thấy phiên bản đề đã yêu cầu.")
         return ExamResponse.model_validate_json(row[0])
+
+    def approved_history(self, student_id: str) -> list[dict]:
+        if not self.path.exists():
+            return []
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            rows = db.execute("""
+                SELECT body FROM exam_revisions
+                WHERE json_extract(body, '$.student_id') = ?
+                  AND json_extract(body, '$.status') = 'approved'
+                ORDER BY json_extract(body, '$.teacher_review.approved_at') DESC, rowid DESC
+            """, (student_id,))
+            return [json.loads(body) for (body,) in rows]
 
     def list_gradable_revisions(self) -> list[ExamResponse]:
         """Read approved revisions with complete grading contexts, newest first."""

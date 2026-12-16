@@ -50,9 +50,26 @@
     }));
   }
 
-  themeToggle.addEventListener("click", () => toggleThemePicker(themeOptions.hidden));
+  const picker = themeToggle.parentElement;
+  let preview = false;
+  picker.addEventListener("pointerenter", (event) => {
+    const history = document.getElementById("pf-log");
+    if (event.pointerType === "mouse" && history && !history.hidden && themeOptions.hidden) {
+      preview = true;
+      toggleThemePicker(true);
+    }
+  });
+  picker.addEventListener("pointerleave", () => {
+    if (preview && !themeOptions.contains(document.activeElement)) toggleThemePicker(false);
+    preview = false;
+  });
+  themeToggle.addEventListener("click", () => {
+    toggleThemePicker(preview || themeOptions.hidden);
+    preview = false;
+  });
   themeToggle.parentElement.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      preview = false;
       themeToggle.focus();
       toggleThemePicker(false);
     }

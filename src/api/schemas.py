@@ -5,7 +5,7 @@ from __future__ import annotations
 from math import isclose
 from typing import Annotated, Literal, Self
 
-from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field, model_serializer, model_validator
 
 from src.exam_generator.api.schemas import (
     ApproveExamRequest as ApproveExamRequest,  # noqa: PLC0414 -- Public compatibility re-export.
@@ -105,6 +105,14 @@ class StudentProfileResponse(StudentSummary):
     skill_mastery: list[SkillMastery]
     recommended_blueprint_mode: Mode = "adaptive"
     learning_history: list[LearningHistoryItem] = Field(default_factory=list)
+    assessment_details: dict[str, dict] = Field(default_factory=dict)
+
+    @model_serializer(mode="wrap")
+    def optional_assessment_details(self, handler):
+        value = handler(self)
+        if not self.assessment_details:
+            value.pop("assessment_details", None)
+        return value
 
     @model_validator(mode="after")
     def consistent_skills(self) -> Self:

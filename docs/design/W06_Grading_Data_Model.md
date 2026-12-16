@@ -17,13 +17,18 @@ từng câu hỏi.
 Thiết kế gồm hai tầng:
 
 1. **Tầng câu hỏi:** dùng Partial Credit Model (PCM) để tính xác suất đạt từng mức rubric; dùng Bayesian EAP để ước lượng năng lực đại diện `theta_eap` từ kết quả rubric của câu hỏi đó.
-2. **Tầng kỹ năng:** quy đổi `theta_eap` qua một bộ PCM tham chiếu chung thành `question_mastery_score`, rồi tổng hợp các bằng chứng của cùng `skill_id` để cập nhật `mastery_score`.
+2. **Tầng kỹ năng:** quy đổi `theta_eap` qua một bộ PCM tham chiếu chung thành `question_mastery_score`, rồi tổng hợp các bằng chứng~ của cùng `skill_id` để cập nhật `mastery_score`.
 
 > **Lưu ý học thuật:** PCM nguyên bản thường ước lượng năng lực từ một tập hợp câu hỏi. Thiết kế này áp dụng PCM ở cấp từng câu hỏi, kết hợp prior Bayesian để có thể xử lý một kết quả rubric đơn lẻ. Vì vậy, nên mô tả đây là cơ chế chấm điểm dựa trên PCM ở cấp câu hỏi, không phải quy trình ước lượng năng lực PCM nguyên bản trên toàn bài kiểm tra.
 
 ## 2. Quy ước và dữ liệu đầu vào
 
 ### 2.1. Rubric
+
+> **Cập nhật 16/12/2026:** Thiết kế tính mastery từng câu rồi lấy trung bình trong
+> tài liệu W06 này được giữ làm lịch sử. Luồng hiện hành dùng
+> [rubric mức đạt chung](Student_Answer_Rubric.md) và joint EAP trên observations
+> tích lũy theo [ADR-005](../decisions/ADR-005-automatic-rubric-cumulative-assessment.md).
 
 Rubric gồm các mức có thứ tự từ `0` đến `m`. Ví dụ rubric 0–4:
 

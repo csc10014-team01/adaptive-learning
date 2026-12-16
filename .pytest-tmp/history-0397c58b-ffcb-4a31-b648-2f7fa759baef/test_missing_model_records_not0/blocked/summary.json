@@ -1,0 +1,79 @@
+{
+  "phase": "pilot",
+  "run_status": "BLOCKED",
+  "planned_cases": 2,
+  "case_statuses": {
+    "NOT_RUN": 2
+  },
+  "attempted_cases": 0,
+  "qwen_calls": 0,
+  "transport_failures": 0,
+  "rejected_wordings": 0,
+  "bank_only_generated_cases": 0,
+  "human_quality_assessment": "PENDING",
+  "human_reviews": {
+    "status": "PENDING",
+    "reviewers": {
+      "R1": {
+        "assessed_cases": 0,
+        "generated_cases": 0,
+        "mean_score": null,
+        "pass_cases": 0,
+        "cases": {}
+      },
+      "R2": {
+        "assessed_cases": 0,
+        "generated_cases": 0,
+        "mean_score": null,
+        "pass_cases": 0,
+        "cases": {}
+      }
+    },
+    "verdict_disagreements": []
+  },
+  "w06_mean_score": null,
+  "cases": [
+    {
+      "case_id": "C01_S_s42_strict",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "strict",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "C02_S_s42_experimental",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "experimental",
+      "status": "NOT_RUN"
+    }
+  ],
+  "by_mode": {
+    "experimental": {
+      "attempted": 0,
+      "generated": 0,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": null
+    },
+    "strict": {
+      "attempted": 0,
+      "generated": 0,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": null
+    }
+  },
+  "by_profile": {
+    "S": {
+      "attempted": 0,
+      "generated": 0,
+      "failed": 0,
+      "qwen_calls": 0,
+      "wording_retries": 0,
+      "mean_seconds_all_attempted": null
+    }
+  }
+}

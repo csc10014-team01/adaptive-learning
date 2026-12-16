@@ -1,5 +1,9 @@
 # W08 — Bàn giao luồng giáo viên V1
 
+> **Bản hiện hành 16/12/2026:** [Rubric tự động và PCM tích lũy](Automatic_Assessment_Implementation.md)
+> bổ sung cho bản bàn giao lịch sử này. Không còn phải xác nhận mức riêng qua API
+> khi dùng registry tự động; giáo viên kiểm tra rubric tùy chọn.
+
 Ngày bàn giao: 21/11/2026. Phạm vi được chốt: **sinh → duyệt → chấm → lưu và mở lại kết quả**.
 V1 là bản bàn giao đầu tiên của luồng UI giáo viên đầy đủ trong phạm vi này.
 Integration: `W08-2026-11-21-teacher-workflow-v2`; engine kế thừa:
@@ -11,7 +15,7 @@ Integration: `W08-2026-11-21-teacher-workflow-v2`; engine kế thừa:
 |---|---|
 | Hồ sơ và cấu hình | UI mới đọc hồ sơ mẫu M3, hiển thị kế hoạch và phân phối câu hỏi. |
 | Sinh và xem đề | Sinh đề, xem câu hỏi/đáp án/lời giải, thay câu template, mở lại đề. |
-| Duyệt | Giáo viên kiểm tra reference, mô tả rubric và kỹ năng từng tiêu chí; backend lưu cùng revision đã duyệt. |
+| Duyệt | Giáo viên có thể kiểm tra và chỉnh sửa reference, mô tả rubric và kỹ năng từng tiêu chí nếu muốn; backend lưu context hợp lệ cùng revision đã duyệt. |
 | Nhập bài | Chuyển từ đề sang trang chấm với đúng học sinh/revision; nhập văn bản từng câu hoặc nhập JSON hàng loạt. |
 | Chấm | Tạo job bất đồng bộ, theo dõi từng câu, hiển thị verdict và nhận xét, tải JSON kết quả. |
 | Lưu và xem lại | SQLite giữ revision, bài nộp, context và kết quả; có lịch sử và mở lại sau restart. |
@@ -31,7 +35,8 @@ chấm của câu đó bị xóa và đề phải được duyệt lại trướ
    dùng transport Qwen giả lập; chưa chạy inference Qwen 4B thật trong lần bàn giao
    này vì kết nối Ollama bị từ chối. Bộ 30 đề ngày 14/11 dùng Qwen 1.7B; không dùng
    kết quả đó để kết luận chất lượng 4B. Cần chạy và chấm đánh giá lại với đúng tag.
-3. **Rubric chấm bài cần giáo viên xác nhận trước khi duyệt.** Gợi ý từ lời giải
+3. **Giáo viên tùy chọn kiểm tra và chỉnh sửa rubric trước khi duyệt.** Việc kiểm
+   tra nội dung rubric bằng tay không bắt buộc. Gợi ý từ lời giải
    chưa phải barem được chứng nhận. Không tự chuyển rubric chất lượng đề W06 hay
    `criteria/sub_score` thành rubric chấm. Context lưu mô tả và kỹ năng theo tiêu chí.
    Snapshot cũ thiếu context hợp lệ phải tạo bản nháp mới rồi duyệt lại.

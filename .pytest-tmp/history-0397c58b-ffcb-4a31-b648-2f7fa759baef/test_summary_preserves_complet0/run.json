@@ -1,0 +1,12 @@
+{
+  "phase": "pilot",
+  "status": "GENERATION_COMPLETE",
+  "cases": [
+    {
+      "case_id": "C01_S",
+      "student_id": "S",
+      "seed": 42,
+      "mode": "strict"
+    }
+  ]
+}

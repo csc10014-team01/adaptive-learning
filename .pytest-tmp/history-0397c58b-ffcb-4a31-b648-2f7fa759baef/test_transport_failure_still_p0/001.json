@@ -1,0 +1,27 @@
+{
+  "sequence": 1,
+  "started_at": "2026-12-16T00:19:41.161489+07:00",
+  "transport_status": "FAILED",
+  "attempt_index": 0,
+  "feedback": "",
+  "source_id": null,
+  "generate_type": "direct",
+  "validation": null,
+  "http_status": 200,
+  "error_type": "ApiFailure",
+  "error_code": "INVALID_QWEN_OUTPUT",
+  "error": "Ollama trả envelope không hợp lệ.",
+  "elapsed_seconds": 0.001186,
+  "finished_at": "2026-12-16T00:19:41.163250+07:00",
+  "ollama_metrics": {
+    "done": true,
+    "done_reason": "length",
+    "total_duration": null,
+    "load_duration": null,
+    "prompt_eval_count": null,
+    "prompt_eval_cached_count": null,
+    "prompt_eval_duration": null,
+    "eval_count": null,
+    "eval_duration": null
+  }
+}

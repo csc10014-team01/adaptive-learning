@@ -1,0 +1,912 @@
+{
+  "FE_21ad0c016f45404dbb5a5330c264a897": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_d18ba908264946089bf608b2749a7485",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_33360eee1e2342caa81a19847f2963f6",
+          "source_ref": {"kind": "template", "id": "EA0012"},
+          "skill_ids": ["A002", "A004"]
+        },
+        {
+          "question_id": "FQ_0585316c79a54efaaec5d07d91e0f4a3",
+          "source_ref": {"kind": "question", "id": "QA0101"},
+          "skill_ids": ["A002", "A004"]
+        },
+        {
+          "question_id": "FQ_3f95598941f24e76a47a9297e37f9b6a",
+          "source_ref": {"kind": "question", "id": "QA0117"},
+          "skill_ids": ["A004"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_d18ba908264946089bf608b2749a7485": 1,
+        "FQ_33360eee1e2342caa81a19847f2963f6": 2,
+        "FQ_0585316c79a54efaaec5d07d91e0f4a3": 0,
+        "FQ_3f95598941f24e76a47a9297e37f9b6a": 1
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0012": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0101": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0117": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_26959d2ab88b452e8d262ea1912364ce": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_efcf32dec87c48cfbebc0ce1c0c4b8fd",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_53c1eb51fea246929abf60e7244cb7e8",
+          "source_ref": {"kind": "template", "id": "EA0012"},
+          "skill_ids": ["A002", "A004"]
+        },
+        {
+          "question_id": "FQ_dc0ffa4731974963b3d23455492e4944",
+          "source_ref": {"kind": "question", "id": "QA0040"},
+          "skill_ids": ["A002"]
+        },
+        {
+          "question_id": "FQ_37fc30951fb24d939a1a7f306b9a4929",
+          "source_ref": {"kind": "question", "id": "QA0010"},
+          "skill_ids": ["A003"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_efcf32dec87c48cfbebc0ce1c0c4b8fd": 2,
+        "FQ_53c1eb51fea246929abf60e7244cb7e8": 0,
+        "FQ_dc0ffa4731974963b3d23455492e4944": 2,
+        "FQ_37fc30951fb24d939a1a7f306b9a4929": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0012": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0040": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0010": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_2cef9133bc8947a9bed204558e080311": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_577108f6c8024deea24c03bb01fd88ff",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_d7063b5095294bd28ad9b60c35d4e2fd",
+          "source_ref": {"kind": "template", "id": "EA0012"},
+          "skill_ids": ["A002", "A004"]
+        },
+        {
+          "question_id": "FQ_dd65681b2f934ea8b827ecd41c21e214",
+          "source_ref": {"kind": "question", "id": "QA0040"},
+          "skill_ids": ["A002"]
+        },
+        {
+          "question_id": "FQ_1d178e534b5848b29d50495c41c0d457",
+          "source_ref": {"kind": "question", "id": "QA0010"},
+          "skill_ids": ["A003"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_577108f6c8024deea24c03bb01fd88ff": 0,
+        "FQ_d7063b5095294bd28ad9b60c35d4e2fd": 1,
+        "FQ_dd65681b2f934ea8b827ecd41c21e214": 0,
+        "FQ_1d178e534b5848b29d50495c41c0d457": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0012": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0040": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0010": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_39383781aed944bd992678fdef2f4959": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_d023067e59274f87a5139a5346735cbc",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_80b7e06af3554ac3a09aef6c6eacdec0",
+          "source_ref": {"kind": "question", "id": "QA0052"},
+          "skill_ids": ["A002"]
+        },
+        {
+          "question_id": "FQ_0f21885c150f4470be653513454d17ba",
+          "source_ref": {"kind": "template", "id": "EA0017"},
+          "skill_ids": ["A002", "A003"]
+        },
+        {
+          "question_id": "FQ_22a82cc464bf4456a8d6cfbe5d00c3aa",
+          "source_ref": {"kind": "question", "id": "QA0101"},
+          "skill_ids": ["A002", "A004"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_d023067e59274f87a5139a5346735cbc": 1,
+        "FQ_80b7e06af3554ac3a09aef6c6eacdec0": 1,
+        "FQ_0f21885c150f4470be653513454d17ba": 0,
+        "FQ_22a82cc464bf4456a8d6cfbe5d00c3aa": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0052": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0017": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0101": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_5f69b88e993b4b2bbb84690a292b3d0f": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_2591f27aa35f4aafac8ddddd14031abd",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_75ec11ffb8694d39b31a02bf8ad28789",
+          "source_ref": {"kind": "question", "id": "QA0052"},
+          "skill_ids": ["A002"]
+        },
+        {
+          "question_id": "FQ_fd7a4f931fad47f4a28bd59b961ce644",
+          "source_ref": {"kind": "template", "id": "EA0017"},
+          "skill_ids": ["A002", "A003"]
+        },
+        {
+          "question_id": "FQ_195c55a930464f3aa3cae02fbfb40cfc",
+          "source_ref": {"kind": "question", "id": "QA0101"},
+          "skill_ids": ["A002", "A004"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_2591f27aa35f4aafac8ddddd14031abd": 2,
+        "FQ_75ec11ffb8694d39b31a02bf8ad28789": 0,
+        "FQ_fd7a4f931fad47f4a28bd59b961ce644": 1,
+        "FQ_195c55a930464f3aa3cae02fbfb40cfc": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0052": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0017": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0101": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_6391d4a53c4b466f88dc2af423e7aada": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_53e60290798940b8b0e10cc1c496eb39",
+          "source_ref": {"kind": "question", "id": "QA0001"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_d5e853d2792d4ce6a1313f73fed41905",
+          "source_ref": {"kind": "question", "id": "QA0118"},
+          "skill_ids": ["A005"]
+        },
+        {
+          "question_id": "FQ_1efc9ac7a0cb4132969bc9503350e54e",
+          "source_ref": {"kind": "question", "id": "QA0054"},
+          "skill_ids": ["A001", "A002"]
+        },
+        {
+          "question_id": "FQ_3f350784123344288706f3bedc51b243",
+          "source_ref": {"kind": "template", "id": "EA0012"},
+          "skill_ids": ["A002", "A004"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_53e60290798940b8b0e10cc1c496eb39": 1,
+        "FQ_d5e853d2792d4ce6a1313f73fed41905": 2,
+        "FQ_1efc9ac7a0cb4132969bc9503350e54e": 1,
+        "FQ_3f350784123344288706f3bedc51b243": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0001": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0118": {
+          "skill_id": "A005",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0054": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0012": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_67a1a73c4e1144118a8e57855fb4c9c1": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_35f81747b07440bdaaf2b9a542c6bb1b",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_d650fb45925644f3868410d60063ae2e",
+          "source_ref": {"kind": "question", "id": "QA0052"},
+          "skill_ids": ["A002"]
+        },
+        {
+          "question_id": "FQ_0a7dcf4bb9f941bba054a3b6e60fdbf1",
+          "source_ref": {"kind": "template", "id": "EA0017"},
+          "skill_ids": ["A002", "A003"]
+        },
+        {
+          "question_id": "FQ_991225105f1746de881b98db96355e7b",
+          "source_ref": {"kind": "question", "id": "QA0101"},
+          "skill_ids": ["A002", "A004"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_35f81747b07440bdaaf2b9a542c6bb1b": 2,
+        "FQ_d650fb45925644f3868410d60063ae2e": 1,
+        "FQ_0a7dcf4bb9f941bba054a3b6e60fdbf1": 2,
+        "FQ_991225105f1746de881b98db96355e7b": 1
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0052": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0017": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0101": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_68565e5bcfbb4f6fb110f0df718ea4ba": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_5115fddee83346d0804f3aba36abbc99",
+          "source_ref": {"kind": "template", "id": "EA0017"},
+          "skill_ids": ["A002", "A003"]
+        },
+        {
+          "question_id": "FQ_f0da5212b38c4df981a1d740b4019b51",
+          "source_ref": {"kind": "template", "id": "EA0018"},
+          "skill_ids": ["A002", "A003", "A007", "A009"]
+        },
+        {
+          "question_id": "FQ_76c308d4cc5d4ddb8b32dac0c0f83255",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_07b827d4ec2b4a01a65ba101bd6b1bcd",
+          "source_ref": {"kind": "question", "id": "QA0052"},
+          "skill_ids": ["A002"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_5115fddee83346d0804f3aba36abbc99": 1,
+        "FQ_f0da5212b38c4df981a1d740b4019b51": 2,
+        "FQ_76c308d4cc5d4ddb8b32dac0c0f83255": 1,
+        "FQ_07b827d4ec2b4a01a65ba101bd6b1bcd": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "template:EA0017": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0018": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0052": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_7608a191cd654896a3a9b706755a3345": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_ce0e44d4219f4d39a0717cfdf20b0d23",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_4ebb9bf5f41541b0a07a25f78c0d8e9a",
+          "source_ref": {"kind": "question", "id": "QA0052"},
+          "skill_ids": ["A002"]
+        },
+        {
+          "question_id": "FQ_a5e2f6345f964656abea7c4891b9d8ed",
+          "source_ref": {"kind": "template", "id": "EA0017"},
+          "skill_ids": ["A002", "A003"]
+        },
+        {
+          "question_id": "FQ_96db6395e9794df880096014fba33e81",
+          "source_ref": {"kind": "question", "id": "QA0101"},
+          "skill_ids": ["A002", "A004"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_ce0e44d4219f4d39a0717cfdf20b0d23": 1,
+        "FQ_4ebb9bf5f41541b0a07a25f78c0d8e9a": 2,
+        "FQ_a5e2f6345f964656abea7c4891b9d8ed": 1,
+        "FQ_96db6395e9794df880096014fba33e81": 2
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0052": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0017": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0101": {
+          "skill_id": "A004",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_7860a47895ec4169b23fca932ff531de": {
+    "snapshot": {
+      "questions": [
+        {
+          "question_id": "FQ_d70f07fbb7e44a9e97dd5b8ea37a4275",
+          "source_ref": {"kind": "question", "id": "QA0005"},
+          "skill_ids": ["A001"]
+        },
+        {
+          "question_id": "FQ_e4d5a54c003c4e51adac847a629f10bf",
+          "source_ref": {"kind": "template", "id": "EA0012"},
+          "skill_ids": ["A002", "A004"]
+        },
+        {
+          "question_id": "FQ_2d18d11e93d946c59138a1115582a506",
+          "source_ref": {"kind": "question", "id": "QA0010"},
+          "skill_ids": ["A003"]
+        },
+        {
+          "question_id": "FQ_7ffa7bbcd1564330845f05e8522a3e79",
+          "source_ref": {"kind": "question", "id": "QA0027"},
+          "skill_ids": ["A001", "A002"]
+        }
+      ]
+    },
+    "review": {
+      "parameter_version": "v1",
+      "levels": {
+        "FQ_d70f07fbb7e44a9e97dd5b8ea37a4275": 2,
+        "FQ_e4d5a54c003c4e51adac847a629f10bf": 1,
+        "FQ_2d18d11e93d946c59138a1115582a506": 2,
+        "FQ_7ffa7bbcd1564330845f05e8522a3e79": 1
+      }
+    },
+    "registry": {
+      "version": "v1",
+      "mastery_cuts": [-2, -1, 0, 1],
+      "items": {
+        "question:QA0005": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "template:EA0012": {
+          "skill_id": "A002",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0010": {
+          "skill_id": "A003",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        },
+        "question:QA0027": {
+          "skill_id": "A001",
+          "thresholds": [0.5, 1.0],
+          "categories": ["Incorrect", "Partially correct", "Correct"]
+        }
+      }
+    }
+  },
+  "FE_7d8f1d12d8f247ff9d12d8af602f9f70": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_a3f16a7a897446acb35d4e9e6c265815","source_ref":{"kind":"question","id":"QA0001"},"skill_ids":["A001"]},
+      {"question_id":"FQ_95e763440c7a495fb1b781bdafad76b4","source_ref":{"kind":"question","id":"QA0118"},"skill_ids":["A005"]},
+      {"question_id":"FQ_4ec2f9e0e36f435eb8aa1177d12a8af2","source_ref":{"kind":"question","id":"QA0054"},"skill_ids":["A001","A002"]},
+      {"question_id":"FQ_9810afa1238c4478b8518c65a3bc7c9a","source_ref":{"kind":"template","id":"EA0012"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_a3f16a7a897446acb35d4e9e6c265815":2,
+      "FQ_95e763440c7a495fb1b781bdafad76b4":1,
+      "FQ_4ec2f9e0e36f435eb8aa1177d12a8af2":2,
+      "FQ_9810afa1238c4478b8518c65a3bc7c9a":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0001":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0118":{"skill_id":"A005","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0054":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0012":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_87edc17ac3484ec68ff8544b8b5434c0": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_6e4f3b4e20164e45938290951f86c1d5","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_cc93b732958d4b2a9d70fa5f1c2a1d9f","source_ref":{"kind":"template","id":"EA0004"},"skill_ids":["A002","A009"]},
+      {"question_id":"FQ_7c6589ee734f40b6a377adac4044d01b","source_ref":{"kind":"question","id":"QA0010"},"skill_ids":["A003"]},
+      {"question_id":"FQ_8a38df6fe28e49e7a4d94044c7881e6a","source_ref":{"kind":"template","id":"EA0012"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_6e4f3b4e20164e45938290951f86c1d5":1,
+      "FQ_cc93b732958d4b2a9d70fa5f1c2a1d9f":2,
+      "FQ_7c6589ee734f40b6a377adac4044d01b":1,
+      "FQ_8a38df6fe28e49e7a4d94044c7881e6a":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0004":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0010":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0012":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_90013500b9214adfa6fa4c7510a052a6": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_65440450477846bca80549be65c6c77d","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_a98746f1be4f485d94c6e2e791a4b613","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_02d57e15c1ab4a728be92034fe992c83","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_fc4c2010b0424eeb9d6b7841e5715f55","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_65440450477846bca80549be65c6c77d":1,
+      "FQ_a98746f1be4f485d94c6e2e791a4b613":2,
+      "FQ_02d57e15c1ab4a728be92034fe992c83":1,
+      "FQ_fc4c2010b0424eeb9d6b7841e5715f55":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_904121b710cf4d9baeb4630b043c0cb2": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_067faee616cc46b1a56b8ae8c624e573","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_71ee84365ed34b3aac94fba70beca2ad","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_c7874fab8718456db15510ab96220edd","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_7fcc16a56a634c8ba2fd4129a760cb81","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_067faee616cc46b1a56b8ae8c624e573":2,
+      "FQ_71ee84365ed34b3aac94fba70beca2ad":2,
+      "FQ_c7874fab8718456db15510ab96220edd":2,
+      "FQ_7fcc16a56a634c8ba2fd4129a760cb81":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_914a5d852b3a4dd3bd26a642235679a8": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_93859b177d74469c95eb009b431322f9","source_ref":{"kind":"template","id":"EA0012"},"skill_ids":["A002","A004"]},
+      {"question_id":"FQ_9d7543f707b14bd1b55bffdf25d79a89","source_ref":{"kind":"template","id":"EA0004"},"skill_ids":["A002","A009"]},
+      {"question_id":"FQ_34bb134400da4d878c1400c28e5cc0cf","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_ca378f4db44c4504b8b45b3564a4a42d","source_ref":{"kind":"question","id":"QA0010"},"skill_ids":["A003"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_93859b177d74469c95eb009b431322f9":2,
+      "FQ_9d7543f707b14bd1b55bffdf25d79a89":2,
+      "FQ_34bb134400da4d878c1400c28e5cc0cf":1,
+      "FQ_ca378f4db44c4504b8b45b3564a4a42d":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "template:EA0012":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0004":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0010":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_a0ba1eb208ef40268be8134f09f657e2": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_f6e73968a5bb4b8a9dd5a8a008c15fce","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_81a59e087e0b4a6fa339d0be72ca3042","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_3006331c07584c579088e6fa0cd427a3","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_1cecfaddc901426cb95f135e98a0a2e0","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_f6e73968a5bb4b8a9dd5a8a008c15fce":2,
+      "FQ_81a59e087e0b4a6fa339d0be72ca3042":1,
+      "FQ_3006331c07584c579088e6fa0cd427a3":2,
+      "FQ_1cecfaddc901426cb95f135e98a0a2e0":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_a6ae589d4f3a465c82590de244143eba": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_69c968f7ba1b43e0ae0ca2d12e01fa21","source_ref":{"kind":"template","id":"EA0012"},"skill_ids":["A002","A004"]},
+      {"question_id":"FQ_a53ab67ec2df4728b2ed9ac243972088","source_ref":{"kind":"template","id":"EA0004"},"skill_ids":["A002","A009"]},
+      {"question_id":"FQ_95064a4aa870470b997407bad258ac9f","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_d5215c065d4449be98d1ef4483d0ffef","source_ref":{"kind":"question","id":"QA0010"},"skill_ids":["A003"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_69c968f7ba1b43e0ae0ca2d12e01fa21":2,
+      "FQ_a53ab67ec2df4728b2ed9ac243972088":2,
+      "FQ_95064a4aa870470b997407bad258ac9f":2,
+      "FQ_d5215c065d4449be98d1ef4483d0ffef":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "template:EA0012":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0004":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0010":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_b06a249b2b52465facfd156d5367f6b0": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_28c132a08d9d4c0ca38af0e59e876790","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_a76ef359623743159d1e52a4181445a2","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_2093ef57ffc54cccb23b40f32a141985","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_b40f2c6903414a8c97739bd487666d5d","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_28c132a08d9d4c0ca38af0e59e876790":2,
+      "FQ_a76ef359623743159d1e52a4181445a2":2,
+      "FQ_2093ef57ffc54cccb23b40f32a141985":2,
+      "FQ_b40f2c6903414a8c97739bd487666d5d":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_c0d8ea236b0945f1bdd92f6bac3e6dc6": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_4909a368114d4b129097bffd563777e2","source_ref":{"kind":"template","id":"EA0004"},"skill_ids":["A002","A009"]},
+      {"question_id":"FQ_aabdaf43232048caac03c61ac48185df","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_e5f29ea90b634e2395f2ff24427bb8b4","source_ref":{"kind":"question","id":"QA0054"},"skill_ids":["A001","A002"]},
+      {"question_id":"FQ_90238970d0d34fcdbe512eaeababe384","source_ref":{"kind":"question","id":"QA0027"},"skill_ids":["A001","A002"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_4909a368114d4b129097bffd563777e2":2,
+      "FQ_aabdaf43232048caac03c61ac48185df":1,
+      "FQ_e5f29ea90b634e2395f2ff24427bb8b4":1,
+      "FQ_90238970d0d34fcdbe512eaeababe384":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "template:EA0004":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0054":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0027":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_cf145c60859949a1a0c893ea8d912956": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_5ae24cc0c4aa4262a1aa36f876568f7e","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_27f76446aabe4d7d9170399fd1a00257","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_406b61d5f8264d1badff9b24b97bb0f2","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_011a0debc3e04ce9a175ff7d6585c3d2","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_5ae24cc0c4aa4262a1aa36f876568f7e":2,
+      "FQ_27f76446aabe4d7d9170399fd1a00257":1,
+      "FQ_406b61d5f8264d1badff9b24b97bb0f2":2,
+      "FQ_011a0debc3e04ce9a175ff7d6585c3d2":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_df6429c71442446dbfc27a4699f93015": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_cff64507bdcb4036beab467a83f4de0c","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_0031525602044747ac68a2dc8d66bf30","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_b110373952c8411a9205e6ad79fc4179","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_5aef345603784473bf1c5b593bc3012c","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_cff64507bdcb4036beab467a83f4de0c":2,
+      "FQ_0031525602044747ac68a2dc8d66bf30":2,
+      "FQ_b110373952c8411a9205e6ad79fc4179":2,
+      "FQ_5aef345603784473bf1c5b593bc3012c":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_e4024e4f5beb415c9cf89c47c3fbb2f8": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_e84894154b37450abce9fb4b64a08014","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_3161b2cbe5b2498982ff636232212d10","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_9ecba8dc83134f36ade54f3b586bbbfb","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_d2a9830ff1f9409298a9a0ac9bd4b6ed","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_e84894154b37450abce9fb4b64a08014":2,
+      "FQ_3161b2cbe5b2498982ff636232212d10":1,
+      "FQ_9ecba8dc83134f36ade54f3b586bbbfb":2,
+      "FQ_d2a9830ff1f9409298a9a0ac9bd4b6ed":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_e50f9b7a62ca4ddd885a19073842507a": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_c394114e68904a4b9319e59974f5ec1e","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_4408be26a0d14558a85617b4f1a8db02","source_ref":{"kind":"question","id":"QA0052"},"skill_ids":["A002"]},
+      {"question_id":"FQ_cc265833aa584355ba22c778a23758e1","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_d92d0525a1bd4ffd87e84adb068a9406","source_ref":{"kind":"question","id":"QA0101"},"skill_ids":["A002","A004"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_c394114e68904a4b9319e59974f5ec1e":2,
+      "FQ_4408be26a0d14558a85617b4f1a8db02":2,
+      "FQ_cc265833aa584355ba22c778a23758e1":1,
+      "FQ_d92d0525a1bd4ffd87e84adb068a9406":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0052":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0101":{"skill_id":"A004","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_f8d46cc083874fbdbb6047cdbfd0126c": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_79adca5d1cd149f5b8ffe17d7efe63fa","source_ref":{"kind":"question","id":"QA0005"},"skill_ids":["A001"]},
+      {"question_id":"FQ_c58b0068c8194f66a8213a52080a4105","source_ref":{"kind":"template","id":"EA0012"},"skill_ids":["A002","A004"]},
+      {"question_id":"FQ_b20687c468e94542a2ebb1c2ce58cdd4","source_ref":{"kind":"question","id":"QA0118"},"skill_ids":["A005"]},
+      {"question_id":"FQ_47e64fc84d384209bb66245f42f90728","source_ref":{"kind":"question","id":"QA0010"},"skill_ids":["A003"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_79adca5d1cd149f5b8ffe17d7efe63fa":1,
+      "FQ_c58b0068c8194f66a8213a52080a4105":1,
+      "FQ_b20687c468e94542a2ebb1c2ce58cdd4":2,
+      "FQ_47e64fc84d384209bb66245f42f90728":2
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "question:QA0005":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0012":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0118":{"skill_id":"A005","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0010":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  },
+  "FE_fdb7f537c24846e8a50cbe373977c337": {
+    "snapshot": {"questions": [
+      {"question_id":"FQ_986fa3532ca44135bfe42cb2d296b9fd","source_ref":{"kind":"template","id":"EA0004"},"skill_ids":["A002","A009"]},
+      {"question_id":"FQ_5215c9c3ad034f63b3f1b90ef4f673c1","source_ref":{"kind":"template","id":"EA0017"},"skill_ids":["A002","A003"]},
+      {"question_id":"FQ_084cb881a7044fc290b6917dca2021ef","source_ref":{"kind":"question","id":"QA0054"},"skill_ids":["A001","A002"]},
+      {"question_id":"FQ_a5fa760e55384046a2e418e401c4be28","source_ref":{"kind":"question","id":"QA0027"},"skill_ids":["A001","A002"]}
+    ]},
+    "review": {"parameter_version":"v1","levels":{
+      "FQ_986fa3532ca44135bfe42cb2d296b9fd":2,
+      "FQ_5215c9c3ad034f63b3f1b90ef4f673c1":2,
+      "FQ_084cb881a7044fc290b6917dca2021ef":1,
+      "FQ_a5fa760e55384046a2e418e401c4be28":1
+    }},
+    "registry": {"version":"v1","mastery_cuts":[-2,-1,0,1],"items":{
+      "template:EA0004":{"skill_id":"A002","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "template:EA0017":{"skill_id":"A003","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0054":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]},
+      "question:QA0027":{"skill_id":"A001","thresholds":[0.5,1.0],"categories":["Incorrect","Partially correct","Correct"]}
+    }}
+  }
+}

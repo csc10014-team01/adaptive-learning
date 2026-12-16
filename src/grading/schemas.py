@@ -2,7 +2,9 @@
 
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
+
+from src.grading.rubric import RUBRIC_VERSION
 
 ID = Annotated[
     str, Field(strict=True, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")
@@ -39,7 +41,7 @@ class RubricStep(Contract):
 class QuestionContext(Contract):
     question_id: ID
     question_text: Text
-    reference_answer: Annotated[str, Field(strict=True, min_length=1, max_length=180)]
+    reference_answer: Annotated[str, Field(strict=True, min_length=1, max_length=16000)]
     # The frozen prompt consumes reference reasoning through rubric descriptions.
     # Preserve a supplied solution, but do not add it to the frozen prompt.
     reference_solution: Text | None = None
@@ -48,6 +50,10 @@ class QuestionContext(Contract):
     # Same explicit primary target as ExamQuestion. Optional only for reading
     # legacy contexts; admission resolves a sole skill or rejects ambiguity.
     target_skill_id: Skill | None = None
+    rubric_version: ID = RUBRIC_VERSION
+    context_source: Literal["default", "teacher", "legacy"] = "legacy"
+    reference_status: Literal["supported", "unsupported"] = "supported"
+    context_issue: Literal["missing_primary_skill"] | None = None
 
     @model_validator(mode="after")
     def valid_context(self) -> Self:
@@ -62,6 +68,10 @@ class QuestionContext(Contract):
             raise ValueError(
                 "Rubric skills must belong to question skill_ids (A008 is implicit in v11)"
             )
+        if self.reference_status == "unsupported":
+            if self.context_source != "default":
+                raise ValueError("Unsupported references must be explicitly marked server defaults")
+            return self
         try:
             value(parse(self.reference_answer))
         except (
@@ -110,6 +120,7 @@ class ApprovedRequest(Contract):
     exam_id: ID
     exam_revision: Annotated[int, Field(strict=True, ge=1)]
     student_id: ID
+    attempt_id: ID | None = None
     answers: Annotated[list[AnswerRecord], Field(min_length=1, max_length=10)]
 
     @model_validator(mode="after")
@@ -142,6 +153,7 @@ class GradingContext(Contract):
     answers: list[AnswerRecord]
     # Only server-loaded authoritative data may populate this field.
     approved_snapshot: dict | None = None
+    assessment_parameters: dict | None = None
 
 
 class StepResult(Contract):
@@ -179,10 +191,36 @@ class AssessedAction(Contract):
     end: int
 
 
+class RubricAssessment(Contract):
+    rubric_version: ID
+    status: Literal["ASSESSED", "SKIPPED"]
+    observed_level: Annotated[int, Field(strict=True, ge=0, le=4)] | None = None
+    reason_code: str | None = None
+    rationale: str = ""
+    evidence: list[str] = Field(default_factory=list)
+    seconds: float = 0
+    inference_calls: int = 0
+    repair_calls: int = 0
+
+    @model_validator(mode="after")
+    def level_matches_status(self) -> Self:
+        if (self.status == "ASSESSED") != (self.observed_level is not None):
+            raise ValueError("An assessed answer must have a level; skipped answers must not")
+        return self
+
+
 class CompactSubmission(Contract):
     question_id: ID
     answer: list[AssessedAction]
     grading_result: GradingResult
+    rubric_assessment: RubricAssessment | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_output(self, handler):
+        value = handler(self)
+        if self.rubric_assessment is None:
+            value.pop("rubric_assessment", None)
+        return value
 
 
 class CompactExam(Contract):
@@ -204,6 +242,8 @@ class QuestionProgress(Contract):
             "provider_failure",
             "invalid_model_output",
             "unresolved_judgment",
+            "unsupported_reference",
+            "missing_primary_skill",
         ]
         | None
     )
@@ -231,6 +271,8 @@ class JobMetadata(Contract):
     provider_failures: int
     error_code: str | None
     questions: list[QuestionProgress]
+    attempt_id: str | None = None
+    assessment: dict = Field(default_factory=lambda: {"state": "not_requested"})
 
 
 class JobEnvelope(Contract):

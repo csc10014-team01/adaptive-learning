@@ -12,6 +12,8 @@ from src.grading.engine import (
     review_result,
 )
 from src.grading.schemas import CompactExam, GradingContext
+from src.grading.rubric import RUBRIC_VERSION
+from src.grading.rubric_assessment import assess_level
 from src.grading.store import GradingStore, ProcessLease, encode, fingerprint
 
 logger = logging.getLogger(__name__)
@@ -44,6 +46,9 @@ def blank_row(case):
 
 def compact(context, rows):
     output = exam_payload(rows, 1, len(context.questions))
+    for submission, row in zip(output["submissions"], rows):
+        if "rubric_assessment" in row:
+            submission["rubric_assessment"] = row["rubric_assessment"]
     # Synthetic benchmark identity/repeat/complete are not business inputs.
     return CompactExam(
         test_id=context.test_id,
@@ -54,6 +59,10 @@ def compact(context, rows):
 
 
 def question_issue(row):
+    if row.get("context_issue"):
+        return row["context_issue"]
+    if row.get("reference_status") == "unsupported":
+        return "unsupported_reference"
     if row.get("timed_out"):
         return "provider_timeout"
     kind = row.get("validation", {}).get("review_kind")
@@ -65,13 +74,14 @@ def question_issue(row):
 
 
 class GradingService:
-    def __init__(self, config, client, snapshots):
+    def __init__(self, config, client, snapshots, registry=None):
         self.config, self.client, self.snapshots = config, client, snapshots
         self.store = GradingStore(config.db_path)
         self.lease = ProcessLease(config.db_path)
         self.lock = RLock()
         self.wake, self.stopping = Event(), Event()
         self.thread = None
+        self.registry = registry
 
     def start(self):
         with self.lock:
@@ -93,6 +103,8 @@ class GradingService:
             try:
                 self.store.initialize()
                 self.store.finish_unfinished()
+                for job_id in self.store.pending_assessments():
+                    self.finalize(job_id)
                 self.thread = Thread(target=self._run, name="mira-grading", daemon=True)
                 self.thread.start()
             except Exception:
@@ -106,6 +118,17 @@ class GradingService:
         if existing:
             return existing
         context = normalize_request(payload, self.snapshots)
+        if (context.mode == "approved_snapshot" and self.config.rubric_enabled
+            and self.registry is not None and self.registry.rubric_version == RUBRIC_VERSION):
+            sources = {q["question_id"]: q["source_ref"] for q in context.approved_snapshot["questions"]}
+            for question in context.questions:
+                if question.reference_status == "unsupported" or question.context_issue:
+                    continue
+                item = self.registry.item_for(sources[question.question_id], question.target_skill_id)
+                if not item or item.skill_id != question.target_skill_id:
+                    raise ApiFailure(409, "PCM_CONTEXT_NOT_READY",
+                                     "Thiếu tham số PCM đúng kỹ năng chính cho câu " + question.question_id)
+            context.assessment_parameters = self.registry.model_dump(mode="json")
         with self.lock:
             if self.stopping.is_set():
                 raise ApiFailure(503, "GRADING_SHUTTING_DOWN", "Worker đang dừng.")
@@ -120,6 +143,16 @@ class GradingService:
     def list_jobs(self, exam_id=None, limit=20):
         self.start()
         return {"items": self.store.list_jobs(exam_id, limit)}
+
+    def finalize(self, job_id):
+        try:
+            return self.store.finalize_assessment(job_id)
+        except ApiFailure as exc:
+            self.store.assessment_failed(job_id, exc.code)
+        except Exception:
+            logger.error("Assessment update failed for job %s", job_id)
+            self.store.assessment_failed(job_id, "PCM_UPDATE_FAILED")
+        return self.store.get(job_id)["metadata"]["assessment"]
 
     def stop(self):
         with self.lock:
@@ -164,10 +197,13 @@ class GradingService:
                 return
             case = question.model_dump(exclude={"reference_solution"})
             case["student_answer"] = answers[question.question_id]
-            row = (
-                blank_row(case)
-                if not case["student_answer"].strip()
-                else grade_question(
+            if question.reference_status == "unsupported" or question.context_issue:
+                # Keep unsupported multi-part/symbolic reference text intact.
+                # It is a system capability limit, not a student mistake.
+                row = {**case, "grading_result": review_result(), "proposal": None,
+                       "validation": {}, "wall_seconds": 0, "calls": []}
+            else:
+                row = blank_row(case) if not case["student_answer"].strip() else grade_question(
                     case,
                     self.config.model,
                     budget=self.config.num_predict,
@@ -176,7 +212,6 @@ class GradingService:
                     max_repairs=self.config.max_repairs,
                     client=self.client,
                 )
-            )
             result = row["grading_result"]
             if (
                 result["grading_status"] == "AI_GRADED"
@@ -190,6 +225,12 @@ class GradingService:
                         # retain real assessed steps and their source spans.
                         error["step"] = 0
                         error["skill_ids"] = [question.target_skill_id]
+            assessment = assess_level(
+                {**question.model_dump(), "student_answer": answers[question.question_id]},
+                result["overall_result"], self.config, self.client,
+            )
+            if self.config.rubric_enabled:
+                row["rubric_assessment"] = assessment
             rows.append(row)
             output = compact(context, rows)
             if self.stopping.is_set():
@@ -200,9 +241,9 @@ class GradingService:
                 output["submissions"][-1],
                 {
                     "question_id": question.question_id,
-                    "seconds": row["wall_seconds"],
-                    "inference_calls": len(row["calls"]),
-                    "repair_calls": row.get("repair_calls", 0),
+                    "seconds": row["wall_seconds"] + assessment["seconds"],
+                    "inference_calls": len(row["calls"]) + assessment["inference_calls"],
+                    "repair_calls": row.get("repair_calls", 0) + assessment["repair_calls"],
                     "verdict": row["grading_result"]["overall_result"],
                     "issue": question_issue(row),
                 },
@@ -221,3 +262,5 @@ class GradingService:
                     logger.warning(
                         "Could not save optional grading diagnostics for %s", job_id
                     )
+        if not self.stopping.is_set() and self.store.get(job_id)["metadata"]["state"] == "COMPLETED":
+            self.finalize(job_id)
