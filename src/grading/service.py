@@ -22,6 +22,7 @@ from src.grading.schemas import (
 )
 from src.grading.rubric import RUBRIC_VERSION
 from src.grading.rubric_assessment import assess_level
+from src.grading.overall_feedback import build_overall_feedback
 from src.grading.store import GradingStore, ProcessLease, encode, fingerprint
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,12 @@ def blank_row(case):
 
 def compact(context, rows):
     output = exam_payload(rows, 1, len(context.questions))
+    if output["complete"]:
+        feedback_submissions = [
+            {**submission, "target_skill_id": question.target_skill_id}
+            for submission, question in zip(output["submissions"], context.questions)
+        ]
+        output["feedback"] = build_overall_feedback(feedback_submissions)
     for submission, row in zip(output["submissions"], rows):
         if "rubric_assessment" in row:
             submission["rubric_assessment"] = row["rubric_assessment"]
