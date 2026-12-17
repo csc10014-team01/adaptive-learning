@@ -1,7 +1,7 @@
 # W07 Kết quả kiểm thử tích hợp (bản nháp chạy thử)
 
 **Người phụ trách:** Hoài Thương · [Issue #60](https://github.com/csc10014-team01/adaptive-learning/issues/60)
-**Ngày chạy:** 20/11/2026 và 21/11/2026
+**Ngày chạy:** 20/11/2026, 21/11/2026 và 17/12/2026
 **Trạng thái:** Bản nháp. Đã chạy phần sinh và duyệt đề ở chế độ giả lập, qua API và qua giao diện (Hoài Thương chạy tay). Từ 21/11, `main` `10476c2` đã có trang và API chấm bài (PR #72); đã chạy thử trang `/grading` với Qwen3 4B thật (mục 2f).
 
 ## 1. Cấu hình chạy
@@ -154,17 +154,47 @@ Nhận xét:
 - Mẫu rất nhỏ (5 câu chấm), chưa đủ để nêu độ chính xác.
 - Chưa tạo được ca UNCERTAIN (chuyển giáo viên). Chưa xác nhận việc đọc lại kết quả sau khi dừng và chạy lại server (TC-W07-033). Chưa thử gửi lại cùng `idempotency_key` (TC-W07-032) và các ca gọi API không có token.
 
+## 2g. Chạy bổ sung ngày 17/12 (sau khi nộp báo cáo) trên trang `/grading`
+
+Cấu hình: `main` `94aa14c`, `python -m src.ui --fake --grading`, sinh đề giả lập (không gọi AI sinh đề), chấm bằng Qwen3 4B (`qwen3:4b-q4_K_M`) qua Ollama 0.40.22. Máy Windows chỉ chạy CPU (log Ollama: `id=cpu`, `total_vram=0 B`, RAM trống khoảng 5 GB). Đề `FE_bc315082…` revision 2 của ST001 (QA0005, QA0052, EA0017 n=5, QA0101), đã duyệt. Đây là dữ liệu thay thế cho bài mẫu TA0001: bốn mã `QA0007`, `QA0038`, `QA0064`, `QA0102` không có trong đề sinh ra (mục 4, phát hiện 1), nên TC-W07-025, 027, 032 không chạy được trên đúng dữ liệu mẫu.
+
+| Job | Bài làm | Kết quả | Thời gian |
+|---|---|---|---|
+| `G_494e4604…` (12:49 UTC) | `31 + 22 = 53 cách`; `43200`; `5! = 120`; `C(20,2) = 190` | Q1, Q3, Q4 CORRECT, mức 4/4; Q2 UNCERTAIN, chuyển giáo viên (đáp án 43200 đúng nhưng AI không đủ căn cứ kết luận) | 379,9 giây (Q1 96,6; Q2 109,1; Q3 78,3; Q4 95,8) |
+| `G_77493341…` (13:01 UTC, lượt làm mới, cùng bài) | giống job trên | giống hệt job trên, kể cả Q2 UNCERTAIN | 305,5 giây (Q1 66,3; Q2 67,8; Q3 83,5; Q4 87,9) |
+| `G_2cce9306…` (Ollama tắt) | Q1 `31 + 22 = 53 cách chọn`, ba câu còn lại như trên | cả 4 câu NEEDS_REVIEW, UNCERTAIN, rubric SKIPPED (`verdict_unresolved`) | 8,2 giây |
+| `G_54608d92…` (bài sai) | Q1 `31 × 22 = 682`; Q2 để trống; Q3 `5! = 25`; Q4 `20 × 19 = 380` | Q1 INCORRECT (A001), mức 2; Q2 INCORRECT (`INCOMPLETE_SOLUTION`), mức 0, không gọi model; Q3 INCORRECT (A008, "5! = 25; giá trị đúng là 120"), mức 3; Q4 UNCERTAIN, chuyển giáo viên | 782,8 giây (Q1 134,7; Q2 0,0; Q3 554,9; Q4 93,1) |
+
+Kết quả theo ca:
+
+| Ca | Kết quả | Căn cứ |
+|---|---|---|
+| TC-W07-002 | Đạt | 1 đề giả lập, 4 câu đúng; C1.1 3,75, C1.2 4,00, C1.3 3,25 (thang 0-4), không lỗi nặng. Một người chấm, có trợ lý AI hỗ trợ đề xuất mức |
+| TC-W07-046 | Đạt | 4 đề sinh lại; C3.2 = 3/4, không lặp câu trong đề; độ đa dạng thấp (đề 4 giống đề 2, hai bộ câu xen kẽ) |
+| TC-W07-025 | Đạt, kèm hạn chế | Mức trong miền 0-4, mức 0 hợp lệ, có nhận xét và `AI_GRADED`. Mức 2 và 3 ở hai câu sai không nhất quán với phán quyết |
+| TC-W07-027 | Đạt (dữ liệu thay thế) | 3 câu giữ nguyên khi mở lại, câu chờ giáo viên vẫn chờ |
+| TC-W07-029 | Đạt | Tắt Ollama: chuyển giáo viên, không có kết quả giả, không mất câu |
+| TC-W07-032 | Đạt (dữ liệu thay thế) | Chấm lại cùng nội dung không tạo bản ghi mới; lượt làm mới tạo job mới; danh sách có đúng hai dòng |
+
+Nhận xét:
+- Không có bài sai nào bị phán CORRECT: Q1 và Q3 INCORRECT với lỗi cụ thể, Q4 UNCERTAIN (kết quả 380 gấp đôi đáp án 190) và được chuyển giáo viên.
+- Mức rubric 0-4 do Qwen3 4B tạo ra không nhất quán với phán quyết: hai câu INCORRECT vẫn được mức 2 và 3 trong khi rubric W06 coi sai toán học là lỗi nặng. Nhận xét câu 1 còn tự mâu thuẫn ("kết quả cuối cùng đúng (682)" trước khi nêu đáp án đúng là 53). Giao diện ghi mức này không phải điểm thành phần. Nên xem mức là gợi ý cho giáo viên.
+- Câu 2 (đáp án đúng 43200) cả hai lần đều UNCERTAIN: hệ thống chọn chuyển giáo viên thay vì kết luận sai. Câu trống được xử lý bằng luật có sẵn, `inference_calls` = 0, dù nhãn là `AI_GRADED`.
+- Thời gian trên CPU: 305,5 đến 379,9 giây với bài đúng, 782,8 giây với bài sai. Riêng phần rubric của Q3 bài sai mất 514,6 giây chỉ với một lần gọi model.
+- Mẫu nhỏ (4 lượt, một đề), chỉ dùng để kiểm hành vi, không đủ để nêu độ chính xác.
+- Chưa chạy: TC-W07-008, 028, 043 (cần gây lỗi sinh đề), TC-W07-014 (cần kết quả Qwen sinh đề thật), TC-W07-036 (chưa chạy liền mạch và không có QA0102 trong đề).
+
 ## 3. Ca chưa chạy và lý do
 
 | Ca | Lý do |
 |---|---|
-| TC-W07-002 | Cần người đối chiếu đáp án và lời giải rồi chấm 0–4 theo rubric. Bộ sinh giả lập dùng câu có sẵn trong ngân hàng nên không thay cho kết quả Qwen thật |
+| TC-W07-002 | Đã chạy bổ sung 17/12 trên một đề giả lập (mục 2g). Bộ sinh giả lập dùng câu có sẵn trong ngân hàng nên không thay cho kết quả Qwen thật |
 | TC-W07-008, 043 | Chưa có cách gây lỗi sinh đề hoặc đề lỗi ở chế độ giả lập. TC-W07-009 chỉ có bằng chứng gián tiếp từ log 14/11 (mục 2c) |
 | TC-W07-011 | Đã chạy một phần với Qwen3 4B (mục 2e), chưa đối chiếu hết các câu còn lại |
 | TC-W07-014 | Chờ có kết quả Qwen thật để tách hai bảng |
-| TC-W07-046 | Báo cáo tự động chỉ ghi "cần giáo viên đánh giá" cho C3, chưa có cảnh báo trùng lặp để đối chiếu. Cần người đọc toàn đề |
+| TC-W07-046 | Đã chạy bổ sung 17/12 trên 4 đề giả lập (mục 2g). Báo cáo tự động vẫn chỉ ghi "cần giáo viên đánh giá" cho C3, chưa có cảnh báo trùng lặp |
 | TC-W07-047 | Cần mở giao diện trình duyệt để xem công thức |
-| TC-W07-015 đến 021, 025, 027 đến 029, 032 | Chưa chạy. API chấm bài đã có từ `main` `10476c2`, cần chạy tay hoặc qua API. TC-W07-025 có thể không còn áp dụng vì kết quả mới không có `observed_level` |
+| TC-W07-015 đến 021, 028 | Chưa ghi kết quả trong bản này. API chấm bài đã có từ `main` `10476c2`. TC-W07-025, 027, 029, 032 đã chạy ngày 17/12 (mục 2g); TC-W07-025 áp dụng lại được vì kết quả nay có `observed_level` |
 
 ## 4. Phát hiện cần báo nhóm
 
