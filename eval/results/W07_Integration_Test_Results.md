@@ -1,7 +1,7 @@
 # W07 Kết quả kiểm thử tích hợp (bản nháp chạy thử)
 
 **Người phụ trách:** Hoài Thương · [Issue #60](https://github.com/csc10014-team01/adaptive-learning/issues/60)
-**Ngày chạy:** 20/11/2026, 21/11/2026 và 17/12/2026
+**Ngày chạy:** 20/11/2026, 21/11/2026, 17/12/2026 và 18/12/2026
 **Trạng thái:** Bản nháp. Đã chạy phần sinh và duyệt đề ở chế độ giả lập, qua API và qua giao diện (Hoài Thương chạy tay). Từ 21/11, `main` `10476c2` đã có trang và API chấm bài (PR #72); đã chạy thử trang `/grading` với Qwen3 4B thật (mục 2f).
 
 ## 1. Cấu hình chạy
@@ -184,17 +184,40 @@ Nhận xét:
 - Mẫu nhỏ (4 lượt, một đề), chỉ dùng để kiểm hành vi, không đủ để nêu độ chính xác.
 - Chưa chạy: TC-W07-008, 028, 043 (cần gây lỗi sinh đề), TC-W07-014 (cần kết quả Qwen sinh đề thật), TC-W07-036 (chưa chạy liền mạch và không có QA0102 trong đề).
 
+## 2h. Chạy bổ sung ngày 18/12 (TC-W07-028 và TC-W07-043)
+
+Cấu hình: `main` `79577a6`, `python -m src.ui --fake` (TC-043) và `python -m src.ui --fake --grading` với `OLLAMA_BASE_URL=http://127.0.0.1:11435` trỏ tới dịch vụ Ollama giả `mock_ollama.py` (TC-028), sinh đề giả lập. Đề chấm: `FE_acc1cf84…` rev 2 của ST001 (QA0008, QA0056, EA0017, QA0101); bài làm 31; 15120; 6! = 720; C(20,2) = 190.
+
+| Ca | Gây lỗi | Kết quả |
+|---|---|---|
+| TC-W07-028, JSON hỏng | Dịch vụ giả trả chuỗi không phải JSON | Cả 4 câu NEEDS_REVIEW, UNCERTAIN, `requires_teacher` = true, không có `step_results` hay `errors`; rubric SKIPPED (`verdict_unresolved`); 8 lần gọi (2 lần mỗi câu) rồi dừng; 0,4 giây |
+| TC-W07-028, mức ngoài miền | Dịch vụ giả trả `observed_level` = 9 | Cả 4 câu vẫn AI_GRADED, CORRECT; rubric SKIPPED (`rubric_invalid_output`), `observed_level` = null, 2 lần gọi và 1 lần thử sửa mỗi câu; không chuyển giáo viên; 0,5 giây |
+| TC-W07-043 | Sửa đáp án câu 1 trong cơ sở dữ liệu trước khi duyệt | Duyệt bị từ chối: `EXAM_QUALITY_QUALITY_FAIL`, "W06 quality gate: QUALITY_FAIL"; nút duyệt không bị khóa sẵn |
+
+Kết quả theo ca:
+
+| Ca | Kết quả | Căn cứ |
+|---|---|---|
+| TC-W07-028 | Một phần | Đầu ra lỗi không bị lưu thành kết quả hợp lệ và có giới hạn thử lại. JSON hỏng thì chuyển giáo viên có lý do. Mức rubric ngoài miền thì bị bỏ nhưng câu không chuyển giáo viên, giáo viên không được báo. Chưa thử rubric chọn mã sai |
+| TC-W07-043 | Một phần | Quality Gate chặn đúng khi duyệt (409 `EXAM_QUALITY_QUALITY_FAIL`) nhưng giao diện không khóa nút duyệt sẵn. Đề lỗi tạo bằng sửa dữ liệu, chưa thử quota cứng |
+
+Nhận xét:
+- Với lỗi rubric, nên cân nhắc gắn cờ cho giáo viên hoặc ghi cảnh báo, vì hiện tại chỉ có `reason_code` trong kết quả.
+- Nút duyệt chỉ khóa theo `quality_report.approval_blocked` tính lúc sinh đề; đề bị sửa sau đó chỉ bị chặn ở bước gọi API.
+- Dịch vụ AI giả không thay cho Qwen thật; mẫu nhỏ (một đề, một lượt mỗi chế độ).
+- Chưa chạy: TC-W07-008 (không gây được lỗi sinh đề: khi Ollama không truy cập được, hệ thống vẫn trả đề đầy đủ từ ngân hàng câu hỏi), TC-W07-014, TC-W07-036.
+
 ## 3. Ca chưa chạy và lý do
 
 | Ca | Lý do |
 |---|---|
 | TC-W07-002 | Đã chạy bổ sung 17/12 trên một đề giả lập (mục 2g). Bộ sinh giả lập dùng câu có sẵn trong ngân hàng nên không thay cho kết quả Qwen thật |
-| TC-W07-008, 043 | Chưa có cách gây lỗi sinh đề hoặc đề lỗi ở chế độ giả lập. TC-W07-009 chỉ có bằng chứng gián tiếp từ log 14/11 (mục 2c) |
+| TC-W07-008 | Chưa gây được lỗi sinh đề: khi Ollama không truy cập được, hệ thống vẫn trả đề đầy đủ từ ngân hàng câu hỏi. TC-W07-043 đã chạy 18/12 (mục 2h). TC-W07-009 chỉ có bằng chứng gián tiếp từ log 14/11 (mục 2c) |
 | TC-W07-011 | Đã chạy một phần với Qwen3 4B (mục 2e), chưa đối chiếu hết các câu còn lại |
 | TC-W07-014 | Chờ có kết quả Qwen thật để tách hai bảng |
 | TC-W07-046 | Đã chạy bổ sung 17/12 trên 4 đề giả lập (mục 2g). Báo cáo tự động vẫn chỉ ghi "cần giáo viên đánh giá" cho C3, chưa có cảnh báo trùng lặp |
 | TC-W07-047 | Cần mở giao diện trình duyệt để xem công thức |
-| TC-W07-015 đến 021, 028 | Chưa ghi kết quả trong bản này. API chấm bài đã có từ `main` `10476c2`. TC-W07-025, 027, 029, 032 đã chạy ngày 17/12 (mục 2g); TC-W07-025 áp dụng lại được vì kết quả nay có `observed_level` |
+| TC-W07-015 đến 021 | Chưa ghi kết quả trong bản này (TC-W07-028 đã chạy 18/12, mục 2h). API chấm bài đã có từ `main` `10476c2`. TC-W07-025, 027, 029, 032 đã chạy ngày 17/12 (mục 2g); TC-W07-025 áp dụng lại được vì kết quả nay có `observed_level` |
 
 ## 4. Phát hiện cần báo nhóm
 
